@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2210-merkliste-nummern">
+<meta name="kayzo-version" content="2026-12-26-2214-anleitung-nummern">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -64,7 +64,7 @@ li.beat.cur{background:var(--surface2)}
 @keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .merk{border:1px solid var(--ice);background:linear-gradient(180deg,rgba(0,217,255,.10),var(--surface) 55%);border-radius:var(--r);padding:16px;margin-top:16px;box-shadow:0 0 0 1px rgba(155,234,255,.25),0 0 24px rgba(0,217,255,.28)}
 .merk h2{color:var(--ice);text-shadow:0 0 14px rgba(0,217,255,.55)}
-.merk .sub li::marker{color:var(--ice2);font-weight:800}
+.steps{display:grid;gap:8px;margin:10px 0 0}.step{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;color:var(--text)}.step b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ice);color:#02202b;font-size:17px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 16px rgba(0,217,255,.65)}
 .merk .btn.line{border-color:rgba(155,234,255,.55);color:var(--ice)}
 .merk .btn.line:hover{border-color:var(--ice);box-shadow:0 0 16px rgba(0,217,255,.35)}
 #favBtn.on{background:var(--ice);color:var(--ice-on);border-color:var(--ice);box-shadow:0 0 16px rgba(0,217,255,.45)}
@@ -146,7 +146,7 @@ li.beat.cur{border:0;box-shadow:none;outline:none}
 <section class="terms" aria-label="Nutzungsbedingungen"><h2>Nutzungsbedingungen</h2><p>Alle Beats sind urheberrechtlich geschützt. Der Download ist nur zum Anhören und Testen erlaubt und überträgt keine Nutzungsrechte.</p><p>Eine Veröffentlichung ist nur mit gekaufter Lizenz erlaubt. Weiterverkauf und Weitergabe sind untersagt.</p><p>Lizenz anfragen: DM an <b>@kayz01x</b>. Bei Veröffentlichung: <b>prod. by kayzo</b> nennen.</p></section>
 <section class="topinfo" aria-label="Preise und Infos"><h2>Preise</h2><ul class="prices" id="prices"></ul>
 </section>
-<section class="merk" id="merk"><h2 style="margin-top:0" id="merkTitle"></h2><ol class="sub" style="margin:6px 0 0;padding-left:20px;line-height:1.5"><li>Herz tippen = Beat merken</li><li>Version wählen = Preis steht da</li><li>„Nachricht kopieren“ tippen</li><li>In DM an @kayz01x einfügen + senden</li></ol><ul id="merkList" style="margin-top:8px"></ul>
+<section class="merk" id="merk"><h2 style="margin-top:0" id="merkTitle"></h2><div class="steps" aria-label="So geht es"><div class="step"><b>1.</b><span>Herz tippen = Beat merken</span></div><div class="step"><b>2.</b><span>Version wählen = Preis steht da</span></div><div class="step"><b>3.</b><span>„Nachricht kopieren“ tippen</span></div><div class="step"><b>4.</b><span>In DM an @kayz01x einfügen + senden</span></div></div><ul id="merkList" style="margin-top:8px"></ul>
 <p class="merkTotal" id="merkTotal"></p>
 <div class="row"><button class="btn" style="background:var(--ice);color:var(--ice-on);box-shadow:0 0 18px rgba(0,217,255,.45)" onclick="copyFavs()">Nachricht kopieren</button>
 <a class="btn line" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>DM an @kayz01x</a></div></section>
