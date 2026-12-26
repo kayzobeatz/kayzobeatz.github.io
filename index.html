@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0023-preview64-ziehen-fluessig">
+<meta name="kayzo-version" content="2026-12-27-0024-originale-ziehen-fluessig">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -622,12 +622,8 @@ const $=id=>document.getElementById(id), audio=$("audio");
 // - Bei waiting/stalled des laufenden Beats wird ein fremder Preload sofort
 //   abgebrochen; ein Preload des gewaehlten Beats selbst bleibt bestehen.
 const preloadEl=new Audio();preloadEl.preload="auto";
-// Beste Performance: Player/Preload/Seek/Waveform spielen die kleine
-// 64-kbps-Vorschau aus preview/ (gleicher Dateiname), Download bleibt
-// das Original aus beats/. Fehlt die Vorschau, faellt der Player unten
-// per error-Handler auf das Original zurueck.
-const previewFile=b=>b&&b.file?b.file.replace(/^beats\//,"preview/"):"";
-let previewFallbackId=null;
+// Player/Preload/Seek/Waveform spielen die Originaldateien aus beats/,
+// genau wie der Download.
 let pendingPreload=null,initialPreloadDone=false,preloadWait=null;
 const SPIN='<span class="spin" aria-hidden="true"></span>';
 let loadingId=null,intendedPlay=false;
@@ -653,14 +649,13 @@ function clearLoading(){
 }
 function preloadBeat(b){
  if(!b||!b.file)return;
- const pf=previewFile(b);
- if(preloadEl.dataset.file===pf)return;
+ if(preloadEl.dataset.file===b.file)return;
  preloadEl.preload="auto";
- preloadEl.dataset.file=pf;preloadEl.src=pf;
+ preloadEl.dataset.file=b.file;preloadEl.src=b.file;
  try{preloadEl.load()}catch(e){}
 }
 function stopPreloadExcept(b){
- if(preloadEl.dataset.file&&(!b||preloadEl.dataset.file!==previewFile(b)))cancelPreload();
+ if(preloadEl.dataset.file&&(!b||preloadEl.dataset.file!==b.file))cancelPreload();
 }
 function clearPreloadWait(){
  if(preloadWait){audio.removeEventListener("progress",preloadWait);audio.removeEventListener("canplaythrough",preloadWait);preloadWait=null}
@@ -699,10 +694,9 @@ let primedId=null;
 function primeBeat(id){
  if(current&&!audio.paused&&current.id!==id)return;
  const b=BEATS.find(x=>x.id===id);if(!b)return;
- const pf=previewFile(b);
- if(primedId===id&&audio.src.endsWith(pf))return;
+ if(primedId===id&&audio.src.endsWith(b.file))return;
  primedId=id;stopPreloadExcept(b);ensureAudioGraph();
- if(!audio.src.endsWith(pf)){audio.src=pf;try{audio.load()}catch(e){}}
+ if(!audio.src.endsWith(b.file)){audio.src=b.file;try{audio.load()}catch(e){}}
 }
 // Wechsel direkt und stabil, keine Verzögerung.
 let switchToken=0;
@@ -2018,9 +2012,7 @@ function startBeat(b){
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();setLoading(b.id);
  $("seek").value=0;$("seek").max=0;$("timeCur").textContent="0:00";$("timeDur").textContent="0:00";$("seek").style.setProperty("--seek","0%");$("notice").textContent="";
- const pf=previewFile(b);
- if(previewFallbackId!==b.id&&!audio.src.endsWith(pf)){audio.src=pf}
- else if(previewFallbackId===b.id&&!audio.src.endsWith(b.file)){audio.src=b.file}
+ if(!audio.src.endsWith(b.file)){audio.src=b.file}
  else{try{audio.currentTime=0}catch(e){}}
  primedId=b.id;ensureAudioGraph();const p=audio.play();
  showNowPanel(b);syncPlayer();updatePlayingUI();
@@ -2102,14 +2094,6 @@ audio.addEventListener("canplay",()=>{if(intendedPlay||seekTarget!==null)clearLo
 audio.addEventListener("seeked",()=>{if(!seekPointer)finishSeek();else clearLoading()});
 audio.addEventListener("pause",()=>{if(!intendedPlay)clearLoading()});
 audio.addEventListener("error",()=>{
- // Vorschau fehlt/kaputt: sofort Original laden und weiter abspielen.
- if(current&&current.id&&current.file&&audio.src.includes("/preview/")&&previewFallbackId!==current.id){
-  previewFallbackId=current.id;const t=audio.currentTime||0,want=intendedPlay;
-  audio.src=current.file;try{audio.load()}catch(e){}
-  if(t>0){const restore=()=>{try{audio.currentTime=t}catch(e){}audio.removeEventListener("loadedmetadata",restore)};audio.addEventListener("loadedmetadata",restore)}
-  if(want){const p=audio.play();if(p&&p.catch)p.catch(()=>{intendedPlay=false;clearLoading()})}
-  return;
- }
  intendedPlay=false;resetSeek();clearLoading();
 },true);
 ["waiting","stalled"].forEach(ev=>audio.addEventListener(ev,()=>{
