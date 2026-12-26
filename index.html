@@ -78,11 +78,21 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 .prow{display:flex;align-items:center;gap:8px}.pmeta{flex:1;min-width:0}.pmeta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:18px;line-height:1;padding:0}
 .bigplay{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on);font-weight:900;display:grid;place-items:center;line-height:1;padding:0}
-.seek{display:flex;align-items:center;gap:12px;margin-top:8px}.seek input{flex:1;accent-color:var(--accent);min-width:0}
-.vol{display:flex;align-items:center;gap:10px;margin-top:4px}.vol input{flex:1;accent-color:var(--accent);min-width:0;max-width:220px}
-.volbtn{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:16px}
-.vol label{font-size:12px;color:var(--dim);font-weight:600}.volpct{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums;min-width:36px}
-#pVersion{flex:1;max-width:240px}#pVerPrice{color:var(--accent);font-size:14px;min-width:48px}
+.seek,.vol{display:grid;grid-template-columns:48px minmax(0,1fr) 72px;align-items:center;column-gap:12px;margin-top:8px}
+.seek input,.vol input{width:100%;min-width:0;margin:0;accent-color:var(--accent)}
+.vol{margin-top:6px;min-height:38px}
+#volRow{grid-template-columns:32px 150px 42px;column-gap:8px;justify-content:start;min-height:30px;margin-top:4px}
+#volume{height:4px;cursor:pointer}
+#volume::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:var(--border)}
+#volume::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--accent);border:0}
+#volume::-moz-range-track{height:4px;border-radius:999px;background:var(--border)}
+#volume::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:0}
+.volbtn{width:30px;height:30px;justify-self:center;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:14px;line-height:1;padding:0}
+.vol label{font-size:11px;color:var(--dim);font-weight:600;text-align:center;line-height:1.15;overflow:hidden}
+.volpct,.time{text-align:right;justify-self:end}
+.volpct{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
+#pVersion{width:100%;min-width:0;margin:0}#pVerPrice{color:var(--accent);font-size:14px;font-weight:700}
+@media(max-width:480px){#player .in{padding:10px 12px}.seek,.vol{grid-template-columns:44px minmax(0,1fr) 64px;column-gap:10px}.bigplay{width:44px;height:44px}.prow{gap:6px}#player .icon,#player .fav{width:36px;height:36px}#player .dl{padding:0 9px}}
 .topinfo h2{margin-top:18px;font-size:20px}.topinfo .foot{margin:8px 0 0}
 .time{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
@@ -155,9 +165,9 @@ select,.filters select,.verSel{appearance:none;-webkit-appearance:none;backgroun
 <button class="fav" id="pFav" aria-label="Merken">♡</button>
 <button class="icon" aria-label="Player schließen" onclick="closePlayer()">✕</button></div>
 <div class="seek" id="seekRow"><button class="bigplay" id="bigPlay" aria-label="Abspielen"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
-<span class="time" id="time">0:00 / 0:00</span><input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"></div>
+<input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"><span class="time" id="time">0:00 / 0:00</span></div>
 <div class="vol" id="volRow"><button class="volbtn" id="volBtn" aria-label="Stumm schalten">🔊</button>
-<label for="volume">Lautstärke</label><input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100">
+<input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100">
 <span class="volpct" id="volPct">100%</span></div>
 <div class="vol" id="verRow"><label for="pVersion">Version</label><select class="verSel" id="pVersion" aria-label="Version für diesen Beat wählen"></select>
 <span class="volpct" id="pVerPrice"></span></div>
@@ -280,7 +290,7 @@ function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
   $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €"}
  $("bigPlay").innerHTML=audio.paused?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.6" height="14" rx="1.1"/></svg>'}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
-function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";$("volRow").style.display="flex";$("verRow").style.display="flex";ensureAudioGraph();
+function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="grid";$("volRow").style.display="grid";$("verRow").style.display="grid";ensureAudioGraph();
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
  else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
