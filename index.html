@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2341-panel-spotify-format">
+<meta name="kayzo-version" content="2026-12-26-2342-pitch-qualitaet">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -943,21 +943,113 @@ $("seek").onchange=e=>{audio.currentTime=+e.target.value;seeking=false};
 
 // Tempo + Key Changer: Pitch ändert nur die Tonhöhe, BPM bleibt gleich
 const NOTES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-let actx=null,gainNode=null,analyserNode=null,lastVol=100,pitchIn=null,pitchBypass=null,pitchVoices=[],pitchOscs=[],pitchSemis=0;
+let actx=null,gainNode=null,analyserNode=null,lastVol=100,pitchIn=null,pitchBypass=null,pitchVoices=[],pitchOscs=[],pitchSemis=0,pitchWorklet=null,pitchWorkletGain=null,pitchWorkletReady=false;
 const pitchCurve=(()=>{const c=new Float32Array(1025);for(let i=0;i<c.length;i++){const x=i/(c.length-1)*2-1;c[i]=Math.sqrt(Math.max(0,1-Math.abs(x)))}return c})();
 function sawWave(phaseShift){const n=256,real=new Float32Array(n),imag=new Float32Array(n);
  for(let k=1;k<n;k++){const a=(2/Math.PI)*((k%2)?1:-1)/k;imag[k]=a*Math.cos(k*phaseShift);real[k]=a*Math.sin(k*phaseShift)}
  return actx.createPeriodicWave(real,imag,{disableNormalization:true})}
+// Hochwertiger Pitch: granularer Multiband-Shifter im AudioWorklet.
+// Bass (lange Grains, glatt), Mitten, Hoehen (kurze Grains, Transienten bleiben tight).
+// BPM/Tempo werden nicht angefasst. Alter Delay-Shifter bleibt nur Fallback.
+const PITCH_WORKLET_CODE=`
+class KayzoPitch extends AudioWorkletProcessor{
+ constructor(){super();const sr=sampleRate;this.sr=sr;
+  this.layers=[{g:Math.round(sr*.096/4)*4},{g:Math.round(sr*.064/4)*4},{g:Math.round(sr*.032/4)*4}];
+  this.L=Math.ceil(this.layers[0].g*1.35);
+  this.inSize=262144;this.inMask=this.inSize-1;this.olaSize=65536;this.olaMask=this.olaSize-1;
+  this.bands=[];
+  for(let b=0;b<3;b++){const chans=[];for(let c=0;c<2;c++)chans.push(new Float32Array(this.inSize));this.bands.push(chans)}
+  this.layers.forEach((l,i)=>{l.h=l.g/4;l.next=0;l.ola=[new Float32Array(this.olaSize),new Float32Array(this.olaSize)];
+   l.range=[512,256,64][i];l.corr=[1024,512,256][i];l.cstep=[4,2,1][i];l.dstep=[4,2,1][i];
+   l.win=new Float32Array(l.g);for(let n=0;n<l.g;n++)l.win[n]=(.5-.5*Math.cos(2*Math.PI*n/l.g))*.5});
+  this.scratch=new Float32Array(1024);
+  this.lp1=[0,0];this.lp2=[0,0];
+  this.a1=1-Math.exp(-2*Math.PI*160/sr);this.a2=1-Math.exp(-2*Math.PI*2500/sr);
+  this.writePos=0;this.outPos=0;this.factor=1;this.target=1;
+  this.port.onmessage=e=>{const d=e.data||{};if(d.type==='semis')this.target=Math.pow(2,(d.semis||0)/12);else if(d.type==='flush')this.flush()};}
+ flush(){this.bands.forEach(chans=>chans.forEach(b=>b.fill(0)));
+  this.layers.forEach(l=>{l.ola.forEach(b=>b.fill(0));l.next=this.outPos+((l.h-(this.outPos%l.h))%l.h)});
+  this.lp1=[0,0];this.lp2=[0,0]}
+ search(layer,band,s,f,start){const range=layer.range,M=layer.corr,step=layer.cstep;
+  const ola=this.scratch;let olaE=0;
+  for(let n=0;n<M;n+=step){const idx=(s+n)&this.olaMask;
+   const o=layer.ola[0][idx]+layer.ola[1][idx];ola[n]=o;olaE+=o*o}
+  if(olaE<1e-7)return 0;
+  const b0=this.bands[band][0],b1=this.bands[band][1],mask=this.inMask;
+  const evalDelta=d=>{let dot=0,e=0,pos=start+d;
+   for(let n=0;n<M;n+=step){const pi=Math.round(pos)&mask;
+    const c=b0[pi]+b1[pi];dot+=c*ola[n];e+=c*c;pos+=f*step}
+   return dot/Math.sqrt(e+1e-12)};
+  let best=0,bestScore=-Infinity;
+  for(let d=-range;d<=range;d+=layer.dstep){const sc=evalDelta(d);
+   if(sc>bestScore){bestScore=sc;best=d}}
+  const lo=Math.max(-range,best-layer.dstep),hi=Math.min(range,best+layer.dstep);
+  for(let d=lo;d<=hi;d++){if(d%layer.dstep===0)continue;const sc=evalDelta(d);
+   if(sc>bestScore){bestScore=sc;best=d}}
+  return best;}
+ grain(layer,band,s,f){const G=layer.g,base=s+G/2-this.L-f*G/2;
+  let pos=base+this.search(layer,band,s,f,base);
+  const b0=this.bands[band][0],b1=this.bands[band][1],win=layer.win;
+  const o0=layer.ola[0],o1=layer.ola[1],mask=this.inMask,omask=this.olaMask;
+  for(let n=0;n<G;n++){const amp=win[n];
+   if(amp>.00005){const i=Math.floor(pos),t=pos-i,idx=(s+n)&omask;
+    let p0=b0[(i-1)&mask],p1=b0[i&mask],p2=b0[(i+1)&mask],p3=b0[(i+2)&mask];
+    o0[idx]+=(p1+0.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0))))*amp;
+    p0=b1[(i-1)&mask];p1=b1[i&mask];p2=b1[(i+1)&mask];p3=b1[(i+2)&mask];
+    o1[idx]+=(p1+0.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0))))*amp;}
+   pos+=f;}}
+ process(inputs,outputs){const input=inputs[0]||[],output=outputs[0];
+  if(!output||!output[0])return true;const block=output[0].length;
+  for(let i=0;i<block;i++){const idx=(this.writePos+i)&this.inMask;
+   for(let ch=0;ch<2;ch++){const src=input[Math.min(ch,Math.max(0,input.length-1))];const x=src?src[i]:0;
+    this.lp1[ch]+=this.a1*(x-this.lp1[ch]);const rest=x-this.lp1[ch];
+    this.lp2[ch]+=this.a2*(rest-this.lp2[ch]);const high=rest-this.lp2[ch];
+    this.bands[0][ch][idx]=this.lp1[ch];this.bands[1][ch][idx]=this.lp2[ch];this.bands[2][ch][idx]=high;}}
+  this.writePos+=block;
+  this.factor+=(this.target-this.factor)*.05;
+  if(Math.abs(this.target-this.factor)<.0005)this.factor=this.target;
+  this.layers.forEach((layer,band)=>{while(layer.next<this.outPos+block){
+   this.grain(layer,band,layer.next,this.factor);layer.next+=layer.h;}});
+  for(let i=0;i<block;i++){const idx=(this.outPos+i)&this.olaMask;let l=0,r=0;
+   this.layers.forEach(layer=>{l+=layer.ola[0][idx];r+=layer.ola[1][idx];
+    layer.ola[0][idx]=0;layer.ola[1][idx]=0;});
+   output[0][i]=l*.88;if(output[1])output[1][i]=r*.88;}
+  this.outPos+=block;return true;}
+}
+registerProcessor('kayzo-pitch',KayzoPitch);`;
+function rampPitchGain(param,target){if(!param||!actx)return;const t=actx.currentTime;
+ try{param.cancelScheduledValues(t);param.setValueAtTime(param.value,t);
+  param.linearRampToValueAtTime(target,t+.06)}catch(e){param.value=target}}
+function stopPitchOscs(){pitchOscs.forEach(o=>{try{if(o.stop)o.stop()}catch(e){}try{o.disconnect()}catch(e){}});pitchOscs=[]}
+function initPitchWorklet(){
+ if(!actx||!actx.audioWorklet||typeof AudioWorkletNode==="undefined")return;
+ let url=null;
+ try{url=URL.createObjectURL(new Blob([PITCH_WORKLET_CODE],{type:"application/javascript"}));
+  actx.audioWorklet.addModule(url).then(()=>{
+   pitchWorklet=new AudioWorkletNode(actx,"kayzo-pitch",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});
+   pitchWorkletGain=actx.createGain();pitchWorkletGain.gain.value=0;
+   pitchIn.connect(pitchWorklet);pitchWorklet.connect(pitchWorkletGain);pitchWorkletGain.connect(analyserNode);
+   pitchWorkletReady=true;try{URL.revokeObjectURL(url)}catch(e){}
+   setPitch(pitchSemis);
+  }).catch(()=>{try{URL.revokeObjectURL(url)}catch(e){}});
+ }catch(e){/* Fallback: Delay-Shifter */}
+}
 function setPitch(semis){pitchSemis=semis;if(!actx||!pitchIn)return;
- pitchOscs.forEach(o=>{try{o.stop()}catch(e){}try{o.disconnect()}catch(e){}});pitchOscs=[];
- if(!semis){pitchBypass.gain.value=1;pitchVoices.forEach(v=>v.gain.gain.value=0);return}
- pitchBypass.gain.value=0;
+ if(pitchWorkletReady&&pitchWorklet){
+  try{pitchWorklet.port.postMessage({type:"semis",semis})}catch(e){}
+  stopPitchOscs();pitchVoices.forEach(v=>v.gain.gain.value=0);
+  rampPitchGain(pitchBypass.gain,semis?0:1);
+  rampPitchGain(pitchWorkletGain.gain,semis?1:0);
+  return}
+ stopPitchOscs();
+ if(!semis){rampPitchGain(pitchBypass.gain,1);pitchVoices.forEach(v=>v.gain.gain.value=0);return}
+ rampPitchGain(pitchBypass.gain,0);
  const f=Math.pow(2,semis/12),D=.08,T=D/Math.abs(1-f);
  pitchVoices.forEach((v,i)=>{v.delay.delayTime.value=D/2;v.gain.gain.value=0;
   const osc=actx.createOscillator();osc.setPeriodicWave(sawWave(i*Math.PI));osc.frequency.value=1/T;
   const mod=actx.createGain();mod.gain.value=(1-f)>0?D/2:-D/2;osc.connect(mod);mod.connect(v.delay.delayTime);
   const shaper=actx.createWaveShaper();shaper.curve=pitchCurve;osc.connect(shaper);shaper.connect(v.gain.gain);
-  osc.start();pitchOscs.push(osc)})}
+  osc.start();pitchOscs.push(osc,mod,shaper)})}
 function shiftedKey(key,semis){const m=String(key||"").match(/^([A-G]#?)\s*(.*)$/);if(!m)return key;const i=NOTES.indexOf(m[1]);if(i<0)return key;return NOTES[(i+semis%12+12)%12]+" "+m[2]}
 // Getrennt: Tempo steuert allein Geschwindigkeit + BPM-Anzeige.
 // Key/Pitch fasst weder playbackRate noch die BPM-Anzeige an -> BPM bleibt beim Pitchen gleich.
@@ -976,6 +1068,7 @@ $("tempo").oninput=applyTempo;$("keyShift").oninput=()=>{ensureAudioGraph();appl
 $("tempoReset").onclick=()=>{$("tempo").value=100;applyTempo()};
 $("keyReset").onclick=()=>{$("keyShift").value=0;applyKey()};
 audio.addEventListener("loadedmetadata",applyFx);applyFx();
+audio.addEventListener("seeking",()=>{if(pitchWorkletReady&&pitchWorklet)try{pitchWorklet.port.postMessage({type:"flush"})}catch(e){}});
 // Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
 try{const v=parseInt(localStorage.getItem("kayzo-volume"),10);if(isFinite(v))lastVol=Math.min(100,Math.max(0,v))}catch(e){}
 function ensureAudioGraph(){
@@ -985,7 +1078,7 @@ function ensureAudioGraph(){
    gainNode=actx.createGain();analyserNode=actx.createAnalyser();analyserNode.fftSize=256;analyserNode.smoothingTimeConstant=.82;
    pitchIn=actx.createGain();pitchBypass=actx.createGain();src.connect(pitchIn);pitchIn.connect(pitchBypass);pitchBypass.connect(analyserNode);
    pitchVoices=[0,1].map(()=>{const delay=actx.createDelay(1),gain=actx.createGain();gain.gain.value=0;pitchIn.connect(delay);delay.connect(gain);gain.connect(analyserNode);return{delay,gain}});
-   analyserNode.connect(gainNode);gainNode.connect(actx.destination);setPitch(pitchSemis)}
+   analyserNode.connect(gainNode);gainNode.connect(actx.destination);setPitch(pitchSemis);initPitchWorklet()}
   if(actx.state==="suspended")actx.resume();
   applyVolume(+$("volume").value);
  }catch(e){/* Fallback: audio.volume */}
