@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2256-spotify-oben-raus">
+<meta name="kayzo-version" content="2026-12-26-2303-scroll-leicht">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -248,6 +248,42 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 #seek:hover::-moz-range-progress{background:var(--accent)}
 #seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 @media(max-width:480px){.controls{column-gap:8px}.wave{height:36px}.skip{width:40px;height:40px}.skip svg{width:24px;height:24px}.bigplay{width:54px;height:54px}}
+
+/* Performance + Zoom-Fix (iPhone): kein backdrop-blur auf vielen Karten,
+   kein animiertes Riesen-Logo mit Filtern, kein fixed-Background.
+   Pinch-Zoom musste sonst dutzende Blur-Layer neu rendern -> Absturz. */
+body{background-attachment:scroll}
+body::before{animation:none!important;width:min(640px,124vw);filter:grayscale(1) contrast(1.15) brightness(1.1);opacity:.17}
+body::after{mix-blend-mode:normal;background:radial-gradient(120% 92% at 50% 36%,transparent 55%,rgba(0,0,0,.5) 100%)}
+.pill,.song,.price,.filters,li.beat,.socials a,input[type=search],select,.merk,.terms,.tabs,#player{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.pill,.song,.price,.filters,.socials a,input[type=search],select{box-shadow:0 6px 18px rgba(0,0,0,.25)}
+li.beat{box-shadow:0 6px 18px rgba(0,0,0,.25);content-visibility:auto;contain-intrinsic-size:auto 92px}
+li.beat.cur{box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tabs{background:rgba(10,17,12,.97);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+#player{background:rgba(10,17,12,.98);box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+@media(max-width:640px){body::before{width:124vw;opacity:.13}li.beat{contain-intrinsic-size:auto 88px}input[type=search],select{font-size:16px}}
+
+/* Scroll leicht: schnelles Scrollen darf das Handy nicht ueberfordern.
+   Farben/Text/Funktionen bleiben, nur teure Mal-Arbeit faellt weg:
+   keine festen Vollbild-Glow-Layer, keine Schatten auf allen Zeilen,
+   kein content-visibility (macht auf iOS Hoehen-Spruenge beim Fast-Scroll),
+   keine Reveal-/Hover-Animationen waehrend des Scrollens. */
+html{scroll-behavior:auto;overscroll-behavior-y:none}
+body{background-image:linear-gradient(180deg,#08100b 0%,#030605 420px,#020403 100%);background-attachment:scroll}
+body::before{position:absolute;top:330px;width:min(560px,118vw);opacity:.14;filter:none;-webkit-mask-image:none;mask-image:none;animation:none!important}
+body::after{display:none}
+h1,.kicker,.merk h2,.merkTotal b,.terms h2{text-shadow:none}
+.pill,.song,.price,.filters,li.beat,li.beat.cur,.socials a,input[type=search],select,.merk,.terms,.tabs,#player,.cover,.dl,.bigplay{box-shadow:none}
+li.beat{content-visibility:visible;contain-intrinsic-size:none;background:#0a110c}
+li.beat.cur{background:#121c13}
+.song,.price,.filters,.pill,input[type=search],select{background:#0a110c}
+.tabs{background:#0a110c}
+#player{background:#0a110c}
+.fav.on{filter:none}
+.reveal,.reveal.in{opacity:1;transform:none;transition:none}
+.socials a,.price,.song,.tab,.chip,.cover,.fav,.bigplay,.dl,.merkActions .btn,input[type=search],select{transition:none}
+button:active,.btn:active,.socials a:active{transform:none}
+@media(hover:none){li.beat:hover,.song:hover,.price:hover,.socials a:hover,.cover:hover,.fav:hover,.bigplay:hover,.chip:hover,.tab:hover{transform:none}}
 </style></head><body>
 <main id="main">
 <header>
@@ -325,24 +361,33 @@ const versionOf=id=>VERSIONS.some(v=>v[0]===versions[id])?versions[id]:"MP3 Leas
 const versionPrice=name=>(VERSIONS.find(v=>v[0]===name)||VERSIONS[0])[1];
 const versionOptions=id=>VERSIONS.map(v=>`<option value="${v[0]}"${versionOf(id)===v[0]?" selected":""}>${v[0]} · ${v[1]} €</option>`).join("");
 const $=id=>document.getElementById(id), audio=$("audio");
-// Schneller Start: nächste/sichtbare Beats leise im Hintergrund vorladen (Browser-Cache),
-// aber nicht alle 46 auf einmal, damit Handy und Netz nicht vollaufen.
-const preloadCache=new Map();
+// Cleaner Start: Preloads duerfen dem laufenden Beat nie Bandbreite wegnehmen.
+// Nur EIN Preload-Element, nur Metadaten; der naechste Beat wird erst vorgeladen,
+// wenn der aktuelle genug gepuffert hat.
+const preloadEl=new Audio();preloadEl.preload="auto";
+let preloadTimer=0,pendingPreload=null;
 function preloadBeat(b){
- if(!b||!b.file||preloadCache.has(b.file))return;
- if(preloadCache.size>=8){const first=preloadCache.keys().next().value;const old=preloadCache.get(first);try{old.removeAttribute("src");old.load()}catch(e){}preloadCache.delete(first)}
- const a=new Audio();a.preload="auto";a.src=b.file;preloadCache.set(b.file,a);
- try{a.load()}catch(e){}
+ if(!b||!b.file)return;
+ if(current&&current.id&&!audio.paused&&current.id!==b.id){pendingPreload=b;return}
+ if(preloadEl.dataset.file===b.file)return;
+ preloadEl.dataset.file=b.file;preloadEl.src=b.file;
+ try{preloadEl.load()}catch(e){}
 }
 function preloadAround(b){
+ clearTimeout(preloadTimer);
  const list=queue.length?queue:BEATS;const i=list.findIndex(x=>x.id===(b&&b.id));
- if(i<0){list.slice(0,4).forEach(preloadBeat);return}
- [list[i+1],list[i-1],list[i+2]].filter(Boolean).forEach(preloadBeat);
+ const next=i>=0?list[i+1]:list[0];if(!next)return;
+ const tryLoad=()=>{
+  if(!current||current.id!==b.id)return;
+  let buffered=0;try{if(audio.buffered.length)buffered=audio.buffered.end(audio.buffered.length-1)-audio.currentTime}catch(e){}
+  if(audio.paused||buffered>6||audio.readyState>=4)preloadBeat(next);
+  else preloadTimer=setTimeout(tryLoad,3000);
+ };
+ preloadTimer=setTimeout(tryLoad,1500);
 }
 function preloadVisible(list){
- preloadBeat(list[0]);preloadBeat(list[1]);
- const run=()=>list.slice(2,6).forEach((b,i)=>setTimeout(()=>preloadBeat(b),i*220));
- if("requestIdleCallback" in window)requestIdleCallback(run,{timeout:900});else setTimeout(run,250);
+ if(current&&!audio.paused)return;
+ preloadBeat(list[0]);
 }
 // Wechsel direkt und stabil, keine Verzögerung.
 let switchToken=0;
@@ -378,8 +423,8 @@ $("bpmChips").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;bpmF
 [...new Set(BEATS.map(b=>b.key))].sort().forEach(k=>$("keySel").insertAdjacentHTML("beforeend",`<option>${esc(k)}</option>`));
 [...new Set(BEATS.flatMap(b=>b.co.split(/\s*&\s*/).filter(Boolean)))].sort().forEach(k=>$("coSel").insertAdjacentHTML("beforeend",`<option>${esc(k)}</option>`));
 $("keySel").onchange=e=>{keyF=e.target.value;render()};$("coSel").onchange=e=>{coF=e.target.value;render()};
-$("search").oninput=render;$("sort").onchange=render;
-$("filterBtn").onclick=()=>{const f=$("filters");f.hidden=!f.hidden;$("filterBtn").setAttribute("aria-expanded",!f.hidden);render()};
+let searchTimer=0;$("search").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120)};$("sort").onchange=render;
+$("filterBtn").onclick=()=>{const f=$("filters");f.hidden=!f.hidden;$("filterBtn").setAttribute("aria-expanded",!f.hidden);const chev=$("filterBtn").querySelector(".chev");if(chev)chev.classList.toggle("up",!f.hidden)};
 $("favBtn").onclick=()=>{onlyFavs=!onlyFavs;render()};
 $("tabBeat").onclick=()=>{cat="beat";render()};$("tabSong").onclick=()=>{cat="song";render()};
 $("reset").onclick=resetFilters;
@@ -411,7 +456,7 @@ function render(){
  const list=visible();queue=list;
  $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
  $("list").innerHTML=list.map(b=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,fav=favs.includes(b.id),h=hue(b.title);
-  return `<li class="beat${cur?" cur":""}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})" onpointerenter="preloadBeat(BEATS.find(x=>x.id===${b.id}))" ontouchstart="preloadBeat(BEATS.find(x=>x.id===${b.id}))" onfocus="preloadBeat(BEATS.find(x=>x.id===${b.id}))"
+  return `<li class="beat${cur?" cur":""}" data-id="${b.id}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})" onpointerenter="preloadBeat(BEATS.find(x=>x.id===${b.id}))" ontouchstart="preloadBeat(BEATS.find(x=>x.id===${b.id}))" onpointerdown="preloadBeat(BEATS.find(x=>x.id===${b.id}))" onfocus="preloadBeat(BEATS.find(x=>x.id===${b.id}))"
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</button>
   <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
@@ -450,10 +495,34 @@ function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
   $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €"}
  $("bigPlay").innerHTML=audio.paused?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.6" height="14" rx="1.1"/></svg>'}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
+const PLAY_SVG='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>';
+function updatePlayingUI(){
+ document.querySelectorAll("#list .beat[data-id]").forEach(li=>{
+  const cur=current&&+li.dataset.id===current.id,playing=cur&&!audio.paused;
+  li.classList.toggle("cur",!!cur);
+  const cover=li.querySelector(".cover");
+  if(cover){const want=playing?"eq":"play";
+   if(cover.dataset.icon!==want){cover.dataset.icon=want;
+    cover.innerHTML=playing?'<span class="eq"><i></i><i></i><i></i></span>':PLAY_SVG}}
+ });
+}
+function microFade(action){
+ // 25ms Gain-Rampe: entfernt Klicks/Pops beim Stoppen, ohne hoerbares Ausblenden.
+ if(!gainNode||!actx||audio.paused||audio.muted){action();return}
+ const t=actx.currentTime,target=+$("volume").value/100;
+ try{gainNode.gain.cancelScheduledValues(t);gainNode.gain.setValueAtTime(gainNode.gain.value,t);
+  gainNode.gain.linearRampToValueAtTime(0,t+.025)}catch(e){action();return}
+ setTimeout(()=>{action();
+  try{const t2=actx.currentTime;gainNode.gain.cancelScheduledValues(t2);
+   gainNode.gain.setValueAtTime(0,t2);gainNode.gain.linearRampToValueAtTime(target,t2+.04)}catch(e){}
+ },30);
+}
+function cancelPreload(){try{preloadEl.pause();preloadEl.removeAttribute("src");preloadEl.load()}catch(e){}delete preloadEl.dataset.file}
 function startBeat(b){
  const token=++switchToken;
+ clearTimeout(preloadTimer);pendingPreload=null;
+ if(preloadEl.dataset.file&&preloadEl.dataset.file!==b.file)cancelPreload();
  ensureAudioGraph();
- preloadBeat(b);
  current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
@@ -461,14 +530,18 @@ function startBeat(b){
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();
  $("seek").value=0;$("seek").max=0;$("timeCur").textContent="0:00";$("timeDur").textContent="0:00";$("seek").style.setProperty("--seek","0%");$("notice").textContent="";
- if(!audio.src.endsWith(b.file)){audio.src=b.file}else{try{audio.currentTime=0}catch(e){}}
+ syncPlayer();updatePlayingUI();
+ if(!audio.src.endsWith(b.file)){audio.src=b.file}
+ else{try{audio.currentTime=0}catch(e){}}
  const p=audio.play();
  if(p&&p.catch)p.catch(()=>{if(token===switchToken)$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."});
  preloadAround(b);
- syncPlayer();render();
 }
 function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
- if(current&&current.id===id){switchToken++;if(audio.paused){audio.play().catch(()=>{})}else{audio.pause()}syncPlayer();render();return}startBeat(b)}
+ if(current&&current.id===id){switchToken++;ensureAudioGraph();
+  if(audio.paused){audio.play().catch(()=>{})}
+  else{microFade(()=>audio.pause())}
+  syncPlayer();updatePlayingUI();return}startBeat(b)}
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
 function playSong(i){const s=SONGS[i];switchToken++;audio.pause();current={title:s.title};
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
@@ -479,11 +552,16 @@ function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
  const i=current?list.findIndex(b=>b.id===current.id):-1;
  startBeat(list[i<0?(d===1?0:list.length-1):(i+d+list.length)%list.length])}
 $("bigPlay").onclick=()=>{if(current&&current.id)toggleBeat(current.id)};
-audio.onplay=audio.onpause=()=>{syncPlayer();render()};
-audio.ontimeupdate=()=>{$("timeCur").textContent=fmt(audio.currentTime);$("timeDur").textContent=fmt(audio.duration);$("seek").style.setProperty("--seek",(audio.duration?audio.currentTime/audio.duration*100:0)+"%");
+audio.onplay=audio.onpause=()=>{syncPlayer();updatePlayingUI()};
+let seeking=false;
+audio.ontimeupdate=()=>{if(seeking)return;
+ $("timeCur").textContent=fmt(audio.currentTime);$("timeDur").textContent=fmt(audio.duration);$("seek").style.setProperty("--seek",(audio.duration?audio.currentTime/audio.duration*100:0)+"%");
  $("seek").max=audio.duration||0;$("seek").value=audio.currentTime};
 audio.onloadedmetadata=audio.ontimeupdate;audio.onended=()=>step(1);
-$("seek").oninput=e=>{audio.currentTime=+e.target.value};
+$("seek").oninput=e=>{seeking=true;const v=+e.target.value;
+ $("timeCur").textContent=fmt(v);
+ $("seek").style.setProperty("--seek",(audio.duration?v/audio.duration*100:0)+"%")};
+$("seek").onchange=e=>{audio.currentTime=+e.target.value;seeking=false};
 
 // Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
 let actx=null,gainNode=null,analyserNode=null,lastVol=100;
@@ -519,7 +597,7 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
  const L=$("waveL"),R=$("waveR");if(!L||!R)return;
  const data=new Uint8Array(128);let level=new Array(28).fill(0);
  function drawOne(cv,flip){
-  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  const dpr=1,w=cv.clientWidth,h=cv.clientHeight;
   if(!w||!h)return;
   if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
@@ -533,9 +611,16 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
    if(c.roundRect){c.beginPath();c.roundRect(x,y,bw,bh,bw/2);c.fill()}else c.fillRect(x,y,bw,bh);
   }
  }
+ let frame=0,running=false,scrollingUntil=0;
+ // Beim schnellen Scrollen Waveform kurz pausieren: Scrollen hat Vorrang.
+ addEventListener("scroll",function(){scrollingUntil=Date.now()+140},{passive:true});
+ function start(){if(!running){running=true;requestAnimationFrame(tick)}}
+ audio.addEventListener("play",start);
  function tick(){
+  if($("player").hidden||(audio.paused&&level.every(v=>v<.01))){running=false;return}
   requestAnimationFrame(tick);
-  if($("player").hidden)return;
+  if(++frame%3)return; // 20fps reichen, weniger CPU = saubereres Audio
+  if(Date.now()<scrollingUntil)return; // nicht gegen das Scrollen malen
   if(analyserNode&&!audio.paused){
    analyserNode.getByteFrequencyData(data);
    for(let i=0;i<level.length;i++){
@@ -548,7 +633,6 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   }
   drawOne(L,false);drawOne(R,true);
  }
- tick();
 })();
 render();
 
