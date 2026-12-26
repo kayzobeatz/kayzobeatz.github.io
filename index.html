@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0020-vorspulen-direkt">
+<meta name="kayzo-version" content="2026-12-27-0021-text-uebernehmen-raus">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -592,7 +592,7 @@ html{scroll-behavior:auto!important}
 <span class="volpct" id="pVerPrice"></span></div>
 <div id="lyricsDrag" role="button" tabindex="0" aria-label="Lyrics hochziehen für mehr Platz zum Schreiben"><span class="grip" aria-hidden="true"></span><span>Lyrics hochziehen</span></div>
 <div class="lyricsBar" id="lyricsBar"><button id="lyricsBtn" type="button" aria-expanded="false" aria-controls="lyricsBox">Lyrics schreiben</button><span id="lyricsSaved"></span></div>
-<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div class="lyricsTools"><label for="lyricsFrom">Text von anderem Beat übernehmen (zum Ausprobieren)</label><select id="lyricsFrom" aria-label="Beat auswählen, von dem der Text übernommen wird"></select><button id="lyricsImport" type="button">Übernehmen</button></div><button id="rhymeToggle" type="button" aria-expanded="false" aria-controls="rhymePanel">Reim-Helfer öffnen</button><div id="rhymePanel" hidden><div class="lyricsTools"><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
+<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><button id="rhymeToggle" type="button" aria-expanded="false" aria-controls="rhymePanel">Reim-Helfer öffnen</button><div id="rhymePanel" hidden><div class="lyricsTools"><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
 <div id="embed"></div>
 </div></div>
 <audio id="audio" preload="auto" playsinline></audio>
@@ -836,11 +836,6 @@ function syncLyrics(){
  if(!lyricsOpen&&typeof setRhymeOpen==="function"&&rhymeOpen)setRhymeOpen(false);
  document.body.classList.toggle("lyrics-open",lyricsOpen);
  $("lyricsSaved").textContent=has?"Gespeichert":"";syncNowPanel();
- const sel=$("lyricsFrom");const prev=sel.value;
- const src=BEATS.filter(b=>(!current||b.id!==current.id)&&lyrics[b.id]&&lyrics[b.id].trim());
- sel.innerHTML=src.length?src.map(b=>`<option value="${b.id}">Text von: ${b.title}</option>`).join(""):'<option value="">Noch kein Text</option>';
- if(src.some(b=>String(b.id)===prev))sel.value=prev;
- $("lyricsImport").disabled=!src.length;
 }
 $("lyricsBtn").onclick=()=>{lyricsOpen=!lyricsOpen;syncLyrics();if(lyricsOpen)$("lyricsText").focus({preventScroll:true})};
 $("lyricsText").addEventListener("input",e=>{
@@ -853,17 +848,6 @@ $("lyricsCopy").onclick=async()=>{
  if(!t){$("lyricsHint").textContent="Erst Text schreiben, dann kopieren.";return}
  try{await navigator.clipboard.writeText(t);$("lyricsHint").textContent="Lyrics kopiert."}
  catch(e){$("lyricsText").select();$("lyricsHint").textContent="Text ist markiert – jetzt kopieren."}
-};
-$("lyricsImport").onclick=()=>{
- if(!current||!current.id)return;
- const from=$("lyricsFrom").value;const src=from?lyrics[from]:"";
- if(!src||!src.trim()){$("lyricsHint").textContent="Erst auf einem anderen Beat Text schreiben.";return}
- const ta=$("lyricsText");const cur=ta.value;
- ta.value=cur.trim()?cur.replace(/\s+$/,"")+"\n\n"+src:src;
- ta.dispatchEvent(new Event("input",{bubbles:true}));
- const b=BEATS.find(x=>String(x.id)===String(from));
- $("lyricsHint").textContent="Text von "+(b?b.title:"anderem Beat")+" übernommen – Original bleibt dort gespeichert.";
- ta.focus({preventScroll:true});
 };
 const RHYME_FAMILIES={
 "nacht":["Mitternacht","Sternennacht","Winternacht","Sommernacht","überdacht","durchdacht","vollbracht","dargebracht","entfacht","erwacht","abgemacht","angebracht"],
