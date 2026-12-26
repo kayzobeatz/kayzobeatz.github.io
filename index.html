@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2335-pitch-bpm-gleich">
+<meta name="kayzo-version" content="2026-12-26-2338-bpm-anzeige-pitch">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -916,17 +916,22 @@ function setPitch(semis){pitchSemis=semis;if(!actx||!pitchIn)return;
   const shaper=actx.createWaveShaper();shaper.curve=pitchCurve;osc.connect(shaper);shaper.connect(v.gain.gain);
   osc.start();pitchOscs.push(osc)})}
 function shiftedKey(key,semis){const m=String(key||"").match(/^([A-G]#?)\s*(.*)$/);if(!m)return key;const i=NOTES.indexOf(m[1]);if(i<0)return key;return NOTES[(i+semis%12+12)%12]+" "+m[2]}
-function applyFx(){const tempo=+$("tempo").value/100,semis=+$("keyShift").value;
+// Getrennt: Tempo steuert allein Geschwindigkeit + BPM-Anzeige.
+// Key/Pitch fasst weder playbackRate noch die BPM-Anzeige an -> BPM bleibt beim Pitchen gleich.
+function applyTempo(){const tempo=+$("tempo").value/100;
  audio.preservesPitch=true;audio.mozPreservesPitch=true;audio.webkitPreservesPitch=true;
  audio.playbackRate=tempo;
- setPitch(semis);
  $("tempoOut").textContent=current&&current.bpm?Math.round(current.bpm*tempo)+" BPM":$("tempo").value+"%";
+ try{localStorage.setItem("kayzo-tempo",$("tempo").value)}catch(e){}}
+function applyKey(){const semis=+$("keyShift").value;
+ setPitch(semis);
  $("keyOut").textContent=semis===0?"Original":(semis>0?"+":"")+semis+" · "+(current&&current.key?shiftedKey(current.key,semis):"");
- try{localStorage.setItem("kayzo-tempo",$("tempo").value);localStorage.setItem("kayzo-key",$("keyShift").value)}catch(e){}}
+ try{localStorage.setItem("kayzo-key",$("keyShift").value)}catch(e){}}
+function applyFx(){applyTempo();applyKey()}
 try{const t=parseInt(localStorage.getItem("kayzo-tempo"),10),k=parseInt(localStorage.getItem("kayzo-key"),10);if(isFinite(t))$("tempo").value=Math.min(150,Math.max(50,t));if(isFinite(k))$("keyShift").value=Math.min(6,Math.max(-6,k))}catch(e){}
-$("tempo").oninput=applyFx;$("keyShift").oninput=()=>{ensureAudioGraph();applyFx()};
-$("tempoReset").onclick=()=>{$("tempo").value=100;applyFx()};
-$("keyReset").onclick=()=>{$("keyShift").value=0;applyFx()};
+$("tempo").oninput=applyTempo;$("keyShift").oninput=()=>{ensureAudioGraph();applyKey()};
+$("tempoReset").onclick=()=>{$("tempo").value=100;applyTempo()};
+$("keyReset").onclick=()=>{$("keyShift").value=0;applyKey()};
 audio.addEventListener("loadedmetadata",applyFx);applyFx();
 // Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
 try{const v=parseInt(localStorage.getItem("kayzo-volume"),10);if(isFinite(v))lastVol=Math.min(100,Math.max(0,v))}catch(e){}
