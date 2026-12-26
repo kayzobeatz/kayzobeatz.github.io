@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2243-schnell-cleaner-wechsel">
+<meta name="kayzo-version" content="2026-12-26-2244-play-mitte-gruen">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -229,6 +229,13 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 .pmeta.switching{opacity:.25;transform:translateY(3px)}
 #seek{transition:opacity .16s ease}
 #player.switching #seek{opacity:.45}
+
+/* Play-Button Mitte + Grün wie vorher */
+.seek{grid-template-columns:72px minmax(0,1fr) 72px;grid-template-areas:"seek seek time" ". play .";row-gap:8px}
+#seek{grid-area:seek}
+.seek .time{grid-area:time;align-self:center}
+.bigplay{grid-area:play;justify-self:center;background:var(--accent);color:var(--on);box-shadow:0 8px 24px rgba(43,255,98,.35)}
+@media(max-width:480px){.seek{grid-template-columns:64px minmax(0,1fr) 64px}}
 </style></head><body>
 <main id="main">
 <header>
