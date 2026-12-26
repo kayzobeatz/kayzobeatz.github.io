@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2241-spotify-play-button">
+<meta name="kayzo-version" content="2026-12-26-2243-schnell-cleaner-wechsel">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -225,6 +225,10 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 .reveal{opacity:1;transform:none}
 }
 
+.pmeta{transition:opacity .16s ease,transform .16s ease}
+.pmeta.switching{opacity:.25;transform:translateY(3px)}
+#seek{transition:opacity .16s ease}
+#player.switching #seek{opacity:.45}
 </style></head><body>
 <main id="main">
 <header>
@@ -304,6 +308,46 @@ const versionOf=id=>VERSIONS.some(v=>v[0]===versions[id])?versions[id]:"MP3 Leas
 const versionPrice=name=>(VERSIONS.find(v=>v[0]===name)||VERSIONS[0])[1];
 const versionOptions=id=>VERSIONS.map(v=>`<option value="${v[0]}"${versionOf(id)===v[0]?" selected":""}>${v[0]} · ${v[1]} €</option>`).join("");
 const $=id=>document.getElementById(id), audio=$("audio");
+// Schneller Start: nächste/sichtbare Beats leise im Hintergrund vorladen (Browser-Cache),
+// aber nicht alle 46 auf einmal, damit Handy und Netz nicht vollaufen.
+const preloadCache=new Map();
+function preloadBeat(b){
+ if(!b||!b.file||preloadCache.has(b.file))return;
+ if(preloadCache.size>=8){const first=preloadCache.keys().next().value;const old=preloadCache.get(first);try{old.removeAttribute("src");old.load()}catch(e){}preloadCache.delete(first)}
+ const a=new Audio();a.preload="auto";a.src=b.file;preloadCache.set(b.file,a);
+ try{a.load()}catch(e){}
+}
+function preloadAround(b){
+ const list=queue.length?queue:BEATS;const i=list.findIndex(x=>x.id===(b&&b.id));
+ if(i<0){list.slice(0,4).forEach(preloadBeat);return}
+ [list[i+1],list[i-1],list[i+2]].filter(Boolean).forEach(preloadBeat);
+}
+function preloadVisible(list){
+ preloadBeat(list[0]);preloadBeat(list[1]);
+ const run=()=>list.slice(2,6).forEach((b,i)=>setTimeout(()=>preloadBeat(b),i*220));
+ if("requestIdleCallback" in window)requestIdleCallback(run,{timeout:900});else setTimeout(run,250);
+}
+// Cleaner Wechsel: kurz ausblenden, dann neuen Beat einblenden.
+let fadeLevel=1,fadeRaf=0,switchToken=0;
+function setFade(v){
+ fadeLevel=Math.min(1,Math.max(0,v));
+ const vol=+$("volume").value;
+ if(typeof gainNode!=="undefined"&&gainNode)gainNode.gain.value=(vol/100)*fadeLevel;
+ try{audio.volume=(vol/100)*fadeLevel}catch(e){}
+ audio.muted=vol===0||fadeLevel===0;
+}
+function animateFade(target,ms,done){
+ cancelAnimationFrame(fadeRaf);
+ const from=fadeLevel,start=performance.now();
+ const tick=now=>{
+  const t=ms?Math.min(1,(now-start)/ms):1;
+  const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  setFade(from+(target-from)*e);
+  if(t<1)fadeRaf=requestAnimationFrame(tick);else if(done)done();
+ };
+ fadeRaf=requestAnimationFrame(tick);
+}
+
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ICO={
  spotify:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>',
@@ -368,7 +412,7 @@ function render(){
  const list=visible();queue=list;
  $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
  $("list").innerHTML=list.map(b=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,fav=favs.includes(b.id),h=hue(b.title);
-  return `<li class="beat${cur?" cur":""}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})"
+  return `<li class="beat${cur?" cur":""}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})" onpointerenter="preloadBeat(BEATS.find(x=>x.id===${b.id}))" ontouchstart="preloadBeat(BEATS.find(x=>x.id===${b.id}))" onfocus="preloadBeat(BEATS.find(x=>x.id===${b.id}))"
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</button>
   <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
@@ -376,7 +420,7 @@ function render(){
 </div>
   <a class="dl" href="${b.file}" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${ICO.heart(fav)}</button></li>`}).join("");
- renderMerk()}
+ preloadVisible(list);renderMerk()}
 function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=false;
  $("merkTitle").innerHTML=ICO.heart(true)+"Deine Merkliste ("+items.length+")";
  $("merkList").innerHTML=items.length?items.map((b,i)=>`<li class="merkItem"><span class="mNum" aria-label="Nummer ${i+1}">${i+1}.</span><span class="mTitle"><b>${esc(b.title)}</b>${b.artist?` <span style="color:var(--dim)">· ${esc(b.artist)}</span>`:""} <span style="color:var(--accent)">· ${b.bpm} BPM</span></span>
@@ -400,26 +444,45 @@ async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
  catch(e){$("notice").textContent="Kopieren ging nicht – bitte nochmal auf „Nachricht kopieren“ tippen."}}
 
 function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
-function closePlayer(){audio.pause();current=null;$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
+function closePlayer(){switchToken++;cancelAnimationFrame(fadeRaf);setFade(1);audio.pause();current=null;document.querySelector(".pmeta").classList.remove("switching");$("player").classList.remove("switching");$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
 function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("pFav").innerHTML=ICO.heart(fav);$("pFav").classList.toggle("on",fav);
  if(current.id){$("pVersion").value=versionOf(current.id);
   $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €"}
  $("bigPlay").innerHTML=audio.paused?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.6" height="14" rx="1.1"/></svg>'}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
-function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="grid";$("volRow").style.display="grid";$("verRow").style.display="grid";ensureAudioGraph();
- $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
- if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
- else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
- const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
- showPlayer();
- if(!audio.src.endsWith(b.file)){audio.src=b.file;audio.load()}else audio.currentTime=0;
- audio.play().catch(()=>{$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."});
- syncPlayer();render()}
+function startBeat(b){
+ const token=++switchToken;
+ const wasPlaying=current&&current.id&&current.id!==b.id&&!audio.paused;
+ ensureAudioGraph();
+ const begin=()=>{
+  if(token!==switchToken)return;
+  current=b;$("embed").innerHTML="";$("seekRow").style.display="grid";$("volRow").style.display="grid";$("verRow").style.display="grid";
+  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
+  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
+  else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
+  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
+  showPlayer();
+  $("seek").value=0;$("seek").max=0;$("time").textContent="0:00 / 0:00";$("notice").textContent="";
+  if(!audio.src.endsWith(b.file)){audio.src=b.file}else{try{audio.currentTime=0}catch(e){}}
+  setFade(0);
+  const p=audio.play();
+  const fadeIn=()=>{if(token!==switchToken)return;document.querySelector(".pmeta").classList.remove("switching");$("player").classList.remove("switching");animateFade(1,190)};
+  if(p&&p.then)p.then(fadeIn).catch(()=>{if(token===switchToken){setFade(1);document.querySelector(".pmeta").classList.remove("switching");$("player").classList.remove("switching");$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."}});
+  else fadeIn();
+  preloadAround(b);
+  syncPlayer();render();
+ };
+ if(wasPlaying){
+  document.querySelector(".pmeta").classList.add("switching");$("player").classList.add("switching");
+  preloadBeat(b);
+  animateFade(0,130,begin);
+ }else begin();
+}
 function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
- if(current&&current.id===id){audio.paused?audio.play():audio.pause();syncPlayer();render();return}startBeat(b)}
+ if(current&&current.id===id){switchToken++;if(audio.paused){setFade(0);audio.play().then(()=>animateFade(1,160)).catch(()=>setFade(1))}else{animateFade(0,110,()=>{audio.pause();setFade(1);syncPlayer();render()})}syncPlayer();render();return}startBeat(b)}
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
-function playSong(i){const s=SONGS[i];audio.pause();current={title:s.title};
+function playSong(i){const s=SONGS[i];switchToken++;cancelAnimationFrame(fadeRaf);setFade(1);audio.pause();current={title:s.title};
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
  $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
@@ -427,7 +490,7 @@ function playSong(i){const s=SONGS[i];audio.pause();current={title:s.title};
 function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
  const i=current?list.findIndex(b=>b.id===current.id):-1;
  startBeat(list[i<0?(d===1?0:list.length-1):(i+d+list.length)%list.length])}
-$("bigPlay").onclick=()=>{if(!current||!current.id)return;audio.paused?audio.play():audio.pause()};
+$("bigPlay").onclick=()=>{if(current&&current.id)toggleBeat(current.id)};
 audio.onplay=audio.onpause=()=>{syncPlayer();render()};
 audio.ontimeupdate=()=>{$("time").textContent=fmt(audio.currentTime)+" / "+fmt(audio.duration);
  $("seek").max=audio.duration||0;$("seek").value=audio.currentTime};
@@ -449,9 +512,9 @@ function ensureAudioGraph(){
 const volIcon=v=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/>'+(v===0?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9.5 5 5m0-5-5 5"/>':v<50?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6"/>':'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/>')+'</svg>';
 function applyVolume(v){
  v=Math.min(100,Math.max(0,v));
- if(gainNode)gainNode.gain.value=v/100;
- try{audio.volume=v/100}catch(e){}
- audio.muted=v===0;
+ if(gainNode)gainNode.gain.value=(v/100)*fadeLevel;
+ try{audio.volume=(v/100)*fadeLevel}catch(e){}
+ audio.muted=v===0||fadeLevel===0;
  $("volume").style.setProperty("--vol",v+"%");
  $("volBtn").innerHTML=volIcon(v);
  $("volBtn").setAttribute("aria-label",v===0?"Ton an":"Stumm schalten");
