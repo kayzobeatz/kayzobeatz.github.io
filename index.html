@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0014-schneller-start">
+<meta name="kayzo-version" content="2026-12-27-0016-fuenf-stile-lyrics-fix">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -349,9 +349,9 @@ button:active,.btn:active,.socials a:active{transform:none}
  #nowPanel{display:none!important}
 }
 
-.lyricsBar{position:relative;display:flex;align-items:center;justify-content:center;margin-top:10px}
-#lyricsBtn{flex:1 1 auto;width:100%;height:42px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 16px;box-sizing:border-box}
-#lyricsSaved{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:12px;font-weight:700;white-space:nowrap;text-align:right;pointer-events:none}
+.lyricsBar{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;margin-top:10px}
+#lyricsBtn{flex:0 0 auto;width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 16px;box-sizing:border-box}
+#lyricsSaved{position:static;display:block;min-height:16px;color:var(--dim);font-size:12px;line-height:1.35;font-weight:700;white-space:normal;text-align:center;pointer-events:none}
 #lyricsDrag{margin-top:10px;height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:grab;touch-action:none!important;user-select:none;-webkit-user-select:none;color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.04em}
 #lyricsDrag:active{cursor:grabbing;color:var(--accent)}
 #lyricsDrag .grip{width:52px;height:5px;border-radius:999px;background:rgba(255,255,255,.35)}
@@ -783,7 +783,7 @@ audio.addEventListener("loadedmetadata",syncNowPanel);
 function syncLyrics(){
  const has=!!(current&&current.id&&lyrics[current.id]&&lyrics[current.id].trim());
  if(current&&current.id)$("lyricsText").value=lyrics[current.id]||"";
- $("lyricsBtn").textContent=lyricsOpen?"Lyrics schließen":(has?"Lyrics öffnen · Text gespeichert":"Lyrics schreiben");
+ $("lyricsBtn").textContent=lyricsOpen?"Lyrics schließen":(has?"Lyrics öffnen":"Lyrics schreiben");
  $("lyricsBtn").setAttribute("aria-expanded",lyricsOpen?"true":"false");
  $("lyricsBox").hidden=!lyricsOpen;
  if(!lyricsOpen&&typeof setRhymeOpen==="function"&&rhymeOpen)setRhymeOpen(false);
@@ -1120,9 +1120,10 @@ const RHYME_FAMILIES={
 "flugzeug":["Werkzeug","Spielzeug","Fahrzeug","Feuerzeug","Schlagzeug","Rüstzeug","Bettzeug","Strickzeug","Nähzeug","Angelzeug","Campingzeug","Badezeug","Turnzeug","Schulzeug","Arbeitszeug","Winterzeug","Sommerzeug"]
 };
 
-// Lyrische Stil-Ebene: eigene, originale Hilfswörter/Phrasen.
-// Themen: melancholischer Luxus, Nachtstadt, kaltes Herz, Narben,
-// Familie, Loyalität, Neid, Ruhm, Vergänglichkeit. Mehrsilbige
+// Lyrische Stil-Ebene: eigene, originale Hilfswörter/Phrasen in
+// fuenf Richtungen: 1) Wortspiele und Reimketten, 2) melancholischer
+// Luxus und Bilder, 3) Punchlines und saubere Technik, 4) emotional
+// und melodisch, 5) dichte Geschichten und Atmosphaere. Mehrsilbige
 // Endreime und Komposita stehen vorne; keine kopierten Textzeilen.
 const RHYME_STYLE_FAMILIES={
 "nacht":["Neon in der Mitternacht","Marmorherz in Sternennacht","Champagner um Mitternacht","Designerjacke, Winternacht","kalte Blicke, wohl durchdacht","Seelenfrieden dargebracht","Feuer im Herzen entfacht","letzte Runde, vollbracht"],
@@ -1167,10 +1168,64 @@ const RHYME_STYLE_FAMILIES={
 "ehen":["Engelsstimme, Wiedersehen","kalte Blicke, Ansehen","Marmorherzen, missverstehen","Neonlichter, Weltgeschehen","Seelenfrieden, Zeitgeschehen"],
 "eben":["Penthouse und Doppelleben","Neonlichter, Nachtleben","Marmorherzen, Seelenleben","kalte Blicke, Innenleben","Engelsstimme, Überleben","Narbenherzen, Machtstreben"]
 };
+
+// Fuenf-Stile-Familien: Die ersten vier Eintraege mischen bewusst
+// Wortspiel/Reimkette, Luxusbild, Punchline/Technik, Gefuehl/Melodie
+// und konkrete Szene. Alle Phrasen sind eigene Formulierungen.
+const RHYME_FIVE_STYLE_FAMILIES={
+"nacht":["Kopfkino in der Mitternacht","Marmorherz in Sternennacht","letzte Zeile, wohl durchdacht","Treppenhauslicht in Winternacht","Mutterstimme in Sommernacht","Silbenfeuer, neu entfacht","Abschiedsbrief, dargebracht","kalte Blicke, vollbracht","Penthouseblick, überdacht","Kindheitstraum, erwacht"],
+"herz":["Kopfkino, Herzschmerz","Marmorherz, Seelenschmerz","letzte Zeile, Weltschmerz","Treppenhaus, abwärts","Mutterherz, vorwärts","Silbenfeuer, seitwärts","Engelsstimme, rückwärts","Narbenherz, auswärts"],
+"schmerz":["Reimketten, Herzschmerz","Marmorherz, Seelenschmerz","klare Zeilen, Weltschmerz","Treppenhaus, Kopfschmerz","Muttertränen, Trennungsschmerz","Engelsstimme, Phantomschmerz","Silbenfeuer, Liebesschmerz","Abschiedsbrief, Abschiedsschmerz"],
+"geld":["Wortspiel mit Schweigegeld","Designeruhren, Kopfgeld","klare Zeilen, Blutgeld","Hinterhof, Schattenwelt","Muttertränen, Zwischenwelt","Penthouse über Parallelwelt","kalte Hände, Wechselgeld","Neonlichter, Unterwelt"],
+"welt":["Kopfkino, Schattenwelt","Marmorflure, Unterwelt","klare Zeilen, Gegenwelt","Treppenhaus, Zwischenwelt","Mutterstimme, Parallelwelt","Designerträume, Traumwelt","Neidblicke, Außenwelt","Seelenfrieden, Innenwelt"],
+"straße":["Silben auf der Großstadtstraße","Designerläden, Einbahnstraße","Wortgefecht auf Nebenstraße","Regen über Hintergasse","Mutter wartet, Seitengasse","Neonlichter, Sackgasse","Kindheit in der Schulstraße","kalte Blicke, Königstraße"],
+"benz":["Wortakrobat, Existenz","schwarze Seele, Konkurrenz","klare Technik, Intelligenz","Hinterhof bis Residenz","Muttertränen, Dekadenz","Penthouse-Leben, Audienz","Silbenfeuer, Präsenz","kalte Blicke, Essenz"],
+"mama":["Wortspiel hinterm Panorama","Engelsstimme, Melodrama","letzte Zeile, Diorama","Blumen für dich, Drama","Kindheit im Pyjama","Mutterherz, Alabama","Neonherzen, Dalai-Lama","Abschiedsbrief, Panorama"],
+"paris":["Wortkino, Paradies","Marmorherzen, Verlies","klare Zeilen, Paradies","Hinterhof, Verlies","Mutterstimme, Paradies","Designerträume, Verlies"],
+"hotel":["Wortspiel, Karussell","Marmorböden, Karamell","letzte Zeile, Duell","Kindheitstraum, Modell","Mutterstimme, Aquarell","Neonlichter, Bordell"],
+"diamant":["Wortakrobat, dominant","Tränen wie Rohdiamant","klare Technik, elegant","Hinterhof bis arrogant","Mutterherz, konstant","Champagner, interessant","Silbenfeuer, brillant","kalte Blicke, signifikant"],
+"kette":["Reimkette, Goldkette","Diamanten, Silberkette","letzte Zeile, Etikette","Treppenhaus, Zigarette","Mutterherz, Marionette","Neonlichter, Silhouette","Designerleben, Perlenkette","kalte Finger, Lederkette"],
+"seele":["Wortgefecht, Künstlerseele","Engelsstimme, Silberkehle","klare Zeilen, Wanderseele","Treppenhaus, Kinderseele","Mutterherz, Herzensseele","Rauch in der Raucherkehle","Neonherzen, Nachtseele","Abschiedsbrief, Seelenkehle"],
+"narben":["Reimketten, Kriegsnarben","Engelsflügel, Herzensnarben","letzte Zeile, Herbstfarben","Treppenhaus, Regenbogenfarben","Muttertränen, Lieblingsfarben","Neonfarben, Wasserfarben","kalte Hände, Seelenfarben","Kindheit, Narbenfarben"],
+"dämon":["Wortkino, Babylon","kalte Herzen, Marathon","klare Technik, Pentagon","Hinterhof, Lexikon","Mutterstimme, Telefon","Neonlichter, Mikrophon","Silbenfeuer, Saxophon","Seelenfrieden, Babylon"],
+"million":["Reimketten, Illusion","Champagner, Explosion","klare Zeilen, Dimension","Treppenhaus, Isolation","Mutterherz, Ambition","Neidblicke, Konfrontation","Designerträume, Faszination","Kindheit, Generation"],
+"ion":["Reimketten, Illusion","Champagner, Explosion","klare Zeilen, Dimension","Treppenhaus, Isolation","Mutterherz, Ambition","Neidblicke, Konfrontation","Designerträume, Faszination","Kindheit, Generation"],
+"boss":["Wortspiel, Traumschloss","Marmorherz, Luftschloss","letzte Zeile, Jagdschloss","Hinterhof, Wasserschloss","Mutterstimme, Königsschloss","Neonlichter, Felsenschloss","Silbenfeuer, Bergschloss","kalte Blicke, Schloss"],
+"papier":["Reimkette, Revier","Marmorflure, Quartier","klare Technik, Visier","Treppenhaus, Klavier","Mutterstimme, Passagier","Champagner, Turnier","Silbenfeuer, Manier","Designerträume, Atelier"],
+"blumen":["Wortspiel, Grabblumen","Engelsflügel, Rosenblumen","letzte Zeile, Parfümen","Treppenhaus, Volumen","Mutterherz, Frühlingsblumen","Tränen auf den Wiesenblumen","Neonlichter, Nachtblumen","Abschiedsbrief, Trauerblumen"],
+"liebe":["Reimketten, Hassliebe","Mutterherz, Mutterliebe","klare Zeilen, Selbstliebe","Treppenhaus, Fernliebe","Engelsstimme, Herzensliebe","Narbenherzen, Seelenliebe","Abschiedsbrief, Jugendliebe","kalte Nächte, Winterliebe"],
+"zeit":["Wortkino, Einsamkeit","Marmorflure, Vergangenheit","klare Zeilen, Wirklichkeit","Treppenhaus, Dunkelheit","Mutterstimme, Geborgenheit","Neonlichter, Zerrissenheit","Silbenfeuer, Unendlichkeit","Kindheitstraum, Vergänglichkeit"],
+"heit":["Wortkino, Einsamkeit","Marmorflure, Vergangenheit","klare Zeilen, Wirklichkeit","Treppenhaus, Dunkelheit","Mutterstimme, Geborgenheit","Neonlichter, Zerrissenheit","Silbenfeuer, Unendlichkeit","Kindheitstraum, Vergänglichkeit"],
+"allein":["Reimketten, mutterseelenallein","Neonlichter, Augenschein","klare Zeilen, Widerschein","Treppenhaus, Heiligenschein","Mutterherz, Edelstein","Narbenherzen, Meilenstein","Silbenfeuer, Feuerstein","Abschiedsbrief, Bernstein"],
+"licht":["Wortspiel, Mondlicht","Marmorflure, Zwielicht","klare Zeilen, Gegenlicht","Treppenhaus, Kerzenlicht","Mutterstimme, Tageslicht","Neonherzen, Blaulicht","Silbenfeuer, Gleichgewicht","Kindheitstraum, Morgenlicht"],
+"tod":["Reimketten, Heldentod","kalte Hände, Atemnot","klare Zeilen, Seelennot","Treppenhaus, Morgenrot","Muttertränen, Kontaktverbot","Neonlichter, Abendrot","Silbenfeuer, Wassertod","Abschiedsbrief, Liebestod"],
+"leben":["Wortkino, Doppelleben","Neonlichter, Nachtleben","klare Zeilen, Innenleben","Treppenhaus, Überleben","Mutterherz, Seelenleben","Penthouse, Machtstreben","Silbenfeuer, Weiterleben","Kindheitstraum, Landleben"],
+"eben":["Wortkino, Doppelleben","Neonlichter, Nachtleben","klare Zeilen, Innenleben","Treppenhaus, Überleben","Mutterherz, Seelenleben","Penthouse, Machtstreben","Silbenfeuer, Weiterleben","Kindheitstraum, Landleben"],
+"hand":["Reimketten, Widerstand","Diamanten, Rohdiamant","klare Zeilen, Sachverstand","Hinterhof, Flächenbrand","Mutterherz, stadtbekannt","Neonlichter, weltbekannt","Silbenfeuer, Herzensbrand","Abschiedsbrief, Widerstand"],
+"stadt":["Reimketten, Großstadt","Designerläden, Innenstadt","klare Zeilen, Heimatstadt","Regen über Satellitenstadt","Mutter wartet, Kleinstadt","Neonlichter, Nachtstadt","Treppenhaus, Plattenbaustadt","Kindheit in der Hafenstadt"],
+"block":["Wortgefecht im Wohnblock","Neonlichter, Plattenblock","klare Zeilen, Häuserblock","Treppenhaus im Altbaublock","Mutterstimme, Straßenblock","Silbenfeuer, Betonblock","Abschiedsbrief, Hochhausblock","Designerträume, Hinterhofblock"],
+"regen":["Reimketten, Sommerregen","Neonlichter, Straßenregen","klare Zeilen, Dauerregen","Hinterhof im Herbstregen","Muttertränen, Tränenregen","Engelsstimme, Segensregen","Silbenfeuer, Feuerregen","Kindheitstraum, Frühlingsregen"],
+"feuer":["Wortgefecht, Kreuzfeuer","Champagner, Herzensfeuer","klare Zeilen, Silbenfeuer","Treppenhaus, Lagerfeuer","Mutterherz, Liebesfeuer","Neonlichter, Leuchtfeuer","Narbenherzen, Seelenfeuer","Abschiedsbrief, Winterfeuer"],
+"eis":["Reimketten, Gletschereis","kalte Blicke, Trockeneis","klare Zeilen, Teufelskreis","Treppenhaus, Zauberkreis","Mutterherz, schneeweiß","Designerträume, kreideweiß","Silbenfeuer, Gegenbeweis","Abschiedsbrief, Liebesbeweis"],
+"gold":["Wortspiel, Blattgold","Designeruhren, Rotgold","klare Zeilen, Weißgold","Hinterhof, Katzengold","Mutterliebe, Herzgold","Champagner, Feingold","Silbenfeuer, Rheingold","Tränen aus Muschelgold"],
+"könig":["Reimketten, Schattenkönig","Marmorherz, Herzenskönig","klare Zeilen, Wortkönig","Treppenhaus, Straßenkönig","Mutterherz, Engelskönig","Neonlichter, Nachtkönig","Silbenfeuer, Silbenkönig","Abschiedsbrief, Winterkönig"],
+"bruder":["Reimketten, Seelenbruder","Designerjacke, Waffenbruder","klare Zeilen, Blutsbruder","Treppenhaus, Herzensbruder","Mutterherz, Lieblingsbruder","Neonlichter, Nachtbruder","Silbenfeuer, Wortbruder","Abschiedsbrief, Jugendbruder"],
+"flow":["Silben im Overflow","Neonherzen, Afterglow","klare Zeilen, Undertow","Treppenhaus, Overflow","Mutterstimme, Afterglow","Designerträume, Undertow"],
+"auto":["Wortkino, Flamingo","Neonlichter, Vertigo","klare Zeilen, Tornado","Hinterhof, Chicago","Mutterstimme, Monaco","Designerträume, Eldorado","Silbenfeuer, Desperado","Abschiedsbrief, Colorado"],
+"handy":["Reimketten, Candy","Champagner, Brandy","klare Zeilen, Dandy","Treppenhaus, Sandy","Mutterstimme, Randy","Neonlichter, Shandy","Silbenfeuer, Mandy","Abschiedsbrief, Andy"],
+"whisky":["Wortspiel, risky","Neonherzen, frisky","klare Zeilen, risky","Treppenhaus, frisky"],
+"computer":["Reimketten, Scooter","Designerträume, Router","klare Zeilen, Tutor","Treppenhaus, Recruiter","Neonlichter, Promoter","Abschiedsbrief, Commuter"],
+"schwester":["Reimketten, Fenster","Engelsflügel, Gespenster","klare Zeilen, Münster","Treppenhaus, Monster","Mutterherz, Hamster","Neonlichter, Gangster","Abschiedsbrief, Fenster"],
+"berlin":["Reimketten, Königin","Marmorherzen, Kriegerin","klare Zeilen, Herrscherin","Treppenhaus, Prinzessin","Mutterstimme, Heldin","Neonlichter, Zauberin","Silbenfeuer, Künstlerin","Abschiedsbrief, Freundin"],
+"ieren":["Reimketten dominieren","Marmorherzen hypnotisieren","klare Zeilen polarisieren","Treppenhaus visualisieren","Mutterstimme kristallisieren","Neonlichter revolutionieren","Silbenfeuer improvisieren","Abschiedsbrief archivieren"],
+"assen":["Wortspiel, gottverlassen","kalte Herzen, menschenverlassen","klare Zeilen, gelassen","Treppenhaus, Nebenstraßen","Mutterherz, Einbahnstraßen","Neonlichter, zurücklassen","Silbenfeuer, loslassen","Abschiedsbrief, verlassen"],
+"unden":["Reimketten, Seelenwunden","kalte Nächte, Schrecksekunden","klare Zeilen, Ehrenrunden","Treppenhaus, wiedergefunden","Mutterstimme, zeitgebunden","Neonlichter, spurlos verschwunden","Silbenfeuer, Seelenwunden","Abschiedsbrief, wiedergefunden"],
+"ehen":["Wortspiel, Wiedersehen","kalte Blicke, Ansehen","klare Zeilen, Weltgeschehen","Treppenhaus, Zeitgeschehen","Mutterstimme, Wiedersehen","Neonlichter, missverstehen","Silbenfeuer, Weltgeschehen","Abschiedsbrief, Wiedersehen"]
+};
 // Themen-Stämme: Kandidaten mit diesen Bildern steigen in jeder
 // Liste nach oben (auch bei Wörtern ohne eigene Familie).
-const RHYME_STYLE_STEMS=["neon","marmor","champagner","diamant","designer","penthouse","narben","seelen","engels","herz","nacht","winter","kalte","kaltes","tränen","blumen","mutter","familien","loyal","brüder","neid","ruhmes","gold","silber","velvet","samt","hotel","paris","benz","kette","uhr","ringe","krone","könig","teufel","himmel","hölle","geister","schatten","mond","stern","regen","stadt","straßen","grossstadt","großstadt","blut","feuer","eis","stein","traum","leben","tod","krieg","frieden","liebes","schmerz","einsam","sehnsucht","hoffnung","erinnerung","kindheit","heimat","ehren","freiheits","wahrheits","mitternacht","dämmerung","morgenrot","abendrot","glas","rauch","zigaretten","whisky","rosen","parfüm","seide","leder","pelz","juwelen","kristall","spiegel","masken","flügel","wunden","dämon","babylon","million","papier","boss","schloss","revier","quartier"];
-const RHYME_STYLE_LEXICON=`Neonlichter Marmorherzen Champagnerglas Diamantenkette Designerjacke Penthouseleben Narbenherzen Seelenfrieden Engelsflügel Tränenregen Blumenmeer Mutterherz Familienbande Loyalität Neidblicke Ruhmesglanz Goldketten Silberringe Samtvorhang Hotelzimmer Parisnächte Benzschlüssel Uhrenkette Kronleuchter Königskrone Teufelskreis Himmelstor Höllenfeuer Geisterschatten Mondschein Sternenregen Stadtlichter Blutlinie Feuerherz Eisblumen Steinherzen Traumfänger Lebenslinie Todeskuss Kriegsnarben Friedensengel Liebesbrief Schmerzensgeld Einsamkeit Sehnsuchtsort Hoffnungslicht Erinnerungsfoto Kindheitsstraße Heimatstadt Ehrenrunde Freiheitsdrang Wahrheitsliebe Mitternachtsstadt Dämmerungslicht Morgenrotglanz Abendrotglanz Glashaus Rauchwolken Zigarettenrauch Whiskyglas Rosenblätter Parfümwolke Seidenhemd Lederjacke Pelzmantel Juwelenkette Kristallglas Spiegelbild Maskenball Flügelschlag Wunderschmerz Dämonenherz Babylonstadt Millionenträume Papiergeld Bossleben Schlossmauern Revierkampf Quartierstraße Velvetnacht Samtnacht Marmorboden Neonherz Kaltherz Winterherz Sommernacht Winternacht Sternennacht Mitternacht Schattenwelt Unterwelt Zwischenwelt Parallelwelt Schweigegeld Kopfgeld Blutgeld Wechselgeld Großstadtstraße Einbahnstraße Nebenstraße Sackgasse Seitengasse Hintergasse Existenz Konkurrenz Dekadenz Residenz Audienz Panorama Melodrama Diorama Paradies Verlies Karamell Karussell Aquarell Rohdiamant Brillant Goldkette Silberkette Perlenkette Zigarette Etikette Silhouette Marionette Künstlerseele Kinderseele Wanderseele Silberkehle Kriegsnarben Herzensnarben Regenbogenfarben Herbstfarben Babylon Marathon Pentagon Lexikon Illusion Explosion Dimension Ambition Isolation Generation Konfrontation Faszination Traumschloss Luftschloss Wasserschloss Jagdschloss Revier Quartier Visier Turnier Manier Grabblumen Rosenblumen Parfümen Volumen Mutterliebe Hassliebe Fernliebe Selbstliebe Herzensdiebe Zeitdiebe Schicksalshiebe Einsamkeit Vergangenheit Dunkelheit Geborgenheit Zerrissenheit Unendlichkeit Wirklichkeit mutterseelenallein Augenschein Widerschein Heiligenschein Edelstein Meilenstein Mondlicht Zwielicht Gegenlicht Blaulicht Kerzenlicht Tageslicht Gleichgewicht Heldentod Atemnot Seelennot Morgenrot Kontaktverbot Doppelleben Nachtleben Seelenleben Innenleben Überleben Machtstreben Widerstand Sachverstand Flächenbrand stadtbekannt weltbekannt Flamingo Vertigo Tornado Chicago Monaco`;
+const RHYME_STYLE_STEMS=["neon","marmor","champagner","diamant","designer","penthouse","narben","seelen","engels","herz","nacht","winter","kalte","kaltes","tränen","blumen","mutter","familien","loyal","brüder","neid","ruhmes","gold","silber","velvet","samt","hotel","paris","benz","kette","uhr","ringe","krone","könig","teufel","himmel","hölle","geister","schatten","mond","stern","regen","stadt","straßen","grossstadt","großstadt","blut","feuer","eis","stein","traum","leben","tod","krieg","frieden","liebes","schmerz","einsam","sehnsucht","hoffnung","erinnerung","kindheit","heimat","ehren","freiheits","wahrheits","mitternacht","dämmerung","morgenrot","abendrot","glas","rauch","zigaretten","whisky","rosen","parfüm","seide","leder","pelz","juwelen","kristall","spiegel","masken","flügel","wunden","dämon","babylon","million","papier","boss","schloss","revier","quartier","kopfkino","wortspiel","reimkett","wortakrobat","wortgefecht","silben","doppeldeut","meisterklass","klare zeilen","letzte zeile","technik","präzision","treppenhaus","hinterhof","küchen","kinderzimmer","schulhof","bushaltestelle","mietshaus","plattenbau","laternen","zigarettenqualm","regenmantel","mutterstimme","vaterfigur","bruderherz","schwesterherz","familienfoto","abschiedsbrief","liebeskummer","herzenswunde","seelenwunde","melodie"];
+const RHYME_STYLE_LEXICON=`Neonlichter Marmorherzen Champagnerglas Diamantenkette Designerjacke Penthouseleben Narbenherzen Seelenfrieden Engelsflügel Tränenregen Blumenmeer Mutterherz Familienbande Loyalität Neidblicke Ruhmesglanz Goldketten Silberringe Samtvorhang Hotelzimmer Parisnächte Benzschlüssel Uhrenkette Kronleuchter Königskrone Teufelskreis Himmelstor Höllenfeuer Geisterschatten Mondschein Sternenregen Stadtlichter Blutlinie Feuerherz Eisblumen Steinherzen Traumfänger Lebenslinie Todeskuss Kriegsnarben Friedensengel Liebesbrief Schmerzensgeld Einsamkeit Sehnsuchtsort Hoffnungslicht Erinnerungsfoto Kindheitsstraße Heimatstadt Ehrenrunde Freiheitsdrang Wahrheitsliebe Mitternachtsstadt Dämmerungslicht Morgenrotglanz Abendrotglanz Glashaus Rauchwolken Zigarettenrauch Whiskyglas Rosenblätter Parfümwolke Seidenhemd Lederjacke Pelzmantel Juwelenkette Kristallglas Spiegelbild Maskenball Flügelschlag Wunderschmerz Dämonenherz Babylonstadt Millionenträume Papiergeld Bossleben Schlossmauern Revierkampf Quartierstraße Velvetnacht Samtnacht Marmorboden Neonherz Kaltherz Winterherz Sommernacht Winternacht Sternennacht Mitternacht Schattenwelt Unterwelt Zwischenwelt Parallelwelt Schweigegeld Kopfgeld Blutgeld Wechselgeld Großstadtstraße Einbahnstraße Nebenstraße Sackgasse Seitengasse Hintergasse Existenz Konkurrenz Dekadenz Residenz Audienz Panorama Melodrama Diorama Paradies Verlies Karamell Karussell Aquarell Rohdiamant Brillant Goldkette Silberkette Perlenkette Zigarette Etikette Silhouette Marionette Künstlerseele Kinderseele Wanderseele Silberkehle Kriegsnarben Herzensnarben Regenbogenfarben Herbstfarben Babylon Marathon Pentagon Lexikon Illusion Explosion Dimension Ambition Isolation Generation Konfrontation Faszination Traumschloss Luftschloss Wasserschloss Jagdschloss Revier Quartier Visier Turnier Manier Grabblumen Rosenblumen Parfümen Volumen Mutterliebe Hassliebe Fernliebe Selbstliebe Herzensdiebe Zeitdiebe Schicksalshiebe Einsamkeit Vergangenheit Dunkelheit Geborgenheit Zerrissenheit Unendlichkeit Wirklichkeit mutterseelenallein Augenschein Widerschein Heiligenschein Edelstein Meilenstein Mondlicht Zwielicht Gegenlicht Blaulicht Kerzenlicht Tageslicht Gleichgewicht Heldentod Atemnot Seelennot Morgenrot Kontaktverbot Doppelleben Nachtleben Seelenleben Innenleben Überleben Machtstreben Widerstand Sachverstand Flächenbrand stadtbekannt weltbekannt Flamingo Vertigo Tornado Chicago Monaco Kopfkino Wortgefecht Reimkette Silbenfeuer Doppeldeutung Meisterklasse Wortakrobat Treppenhauslicht Hinterhofregen Küchenfenster Kinderzimmer Schulhof Bushaltestelle Mietshaus Plattenbau Laternenlicht Zigarettenqualm Regenmantel Mutterstimme Vaterfigur Bruderherz Schwesterherz Familienfoto Abschiedsbrief Liebeskummer Herzenswunde Seelenwunde Melodieherz Wortkino Silbenkönig Wortkönig Nachtkönig Schattenkönig Herzenskönig Seelenbruder Blutsbruder Herzensbruder Wohnblock Häuserblock Betonblock Hochhausblock Sommerregen Dauerregen Herbstregen Tränenregen Kreuzfeuer Lagerfeuer Leuchtfeuer Gletschereis Trockeneis Teufelskreis Zauberkreis Blattgold Katzengold Feingold Rheingold`;
 const RHYME_0815=new Set(["schmerz","macht","pracht","wacht","gedacht","gemacht","gebracht","stein","klein","fein","rein","bein","wein","bereit","weit","haus","maus","raus","hand","land","wand","sand","geld","welt","held","feld","licht","gesicht","pflicht","nicht","sohn","lohn","thron","tod","not","rot","brot","fluss","kuss","schluss","leben","geben","nehmen","sehen","gehen","stehen","lassen","fassen","passen","hassen","kommen","singen","springen","bringen","stunden","wunden","feuer","teuer","fall","ball","knall","bass","spass","krass","weg","dreck","preis","eis","heiss","block","schock","spur","natur","zahl","wahl","qual","jahr","klar","wahr","lang","gang","klang","jung","team","dream","flow","show","life","knife","wife","night","light","right","fight","money","honey","name","fame","game","shame","real","deal","love","hart","start","street","beat","heat","back","track","deep","sleep","ride","side","pain","rain","gold","cold","traum","raum","baum","leute","heute","seite","freude","leere","ehre","leise","reise","zeile","weile","gefühle","brüder","lieder","wieder","männer","kenner","lange","bange","beste","feste","nächte","mächte","hände","wände","sätze","plätze","schätze","wörter","mörder","augen","glauben","zeichen","reichen","gleichen","träume","räume","bäume","fehler","seele","träne","pläne","szene"]);
 function rhymePhon(w){let x=rhymeNorm(w.split(/\s+/).pop());x=x.replace(/oney|unny/g,"ani").replace(/sch/g,"§").replace(/ch/g,"ç").replace(/qu/g,"kv").replace(/x/g,"ks").replace(/c(?=[ei])/g,"ts").replace(/c/g,"k").replace(/y/g,"i").replace(/ie/g,"i").replace(/ei|ai|ey|ay/g,"ai").replace(/eu|äu/g,"oi").replace(/ä/g,"e").replace(/tz|ts|z/g,"ts").replace(/ph/g,"f").replace(/v/g,"f").replace(/ck/g,"k").replace(/([aeiouäöü])h/g,"$1").replace(/(.)\1+/g,"$1");x=x.replace(/d$/,"t").replace(/g$/,"k").replace(/b$/,"p");return x}
 function rhymeTail(w){const x=rhymePhon(w);const m=[...x.matchAll(/[aeiouöü]+/g)];if(!m.length)return x;let i=m.length-1;const last=m[i];const rest=x.slice(last.index+last[0].length);if(i>0&&(last[0]==="e"&&(rest===""||rest==="n"||rest==="m"))){i--}return x.slice(m[i].index)}
@@ -1524,7 +1579,7 @@ Ekt Selbstrespekt Heidenrespekt Dominoeffekt Schmetterlingseffekt Placeboeffekt 
 Eiß schneeweiß kreideweiß Trockeneis Gletschereis Teufelskreis Zauberkreis Gegenbeweis Liebesbeweis
 Erzen Seelenschmerzen Kopfschmerzen Trennungsschmerzen Phantomschmerzen Weltschmerzen
 Arben Kriegsnarben Herzensnarben Regenbogenfarben Herbstfarben Lieblingsfarben Wasserfarben`;
-const RHYME_PREFIXES=["Neon","Marmor","Champagner","Diamanten","Designer","Penthouse","Narben","Engels","Samt","Kristall","Spiegel","Masken","Rosen","Seiden","Leder","Juwelen","Kronen","Königs","Teufels","Geister","Schatten","Nacht","Herz","Seelen","Welt","Traum","Großstadt","Straßen","Lebens","Todes","Blut","Feuer","Mond","Sternen","Schatten","Geister","Königs","Engels","Teufels","Winter","Sommer","Morgen","Abend","Kinder","Jugend","Familien","Heimat","Kriegs","Friedens","Liebes","Schmerz","Gedanken","Zukunfts","Gold","Silber","Eis","Stein","Berg","Meeres","Himmels","Höllen","Sonnen","Regen","Sturm","Wind","Wald","Stadt","Land","Kunst","Musik","Film","Buch","Zeit","Raum","Licht","Dunkel","Kampf","Sieges","Ehren","Freiheits","Wahrheits","Kindheits","Erinnerungs","Sehnsuchts","Hoffnungs","Verzweiflungs","Einsamkeits","Mitternachts","Dämmerungs","Morgengrauen","Abendrot","Blutrot","Feuerrot"];
+const RHYME_PREFIXES=["Kopfkino","Neon","Wortspiel","Marmor","Treppenhaus","Mutter","Silben","Champagner","Hinterhof","Engels","Reimketten","Designer","Kindheits","Narben","Küchen","Penthouse","Seelen","Wort","Kristall","Familien","Schatten","Herz","Heimat","Diamanten","Nacht","Liebes","Großstadt","Spiegel","Mond","Schmerz","Straßen","Masken","Winter","Rosen","Jugend","Gold","Sternen","Seiden","Kriegs","Silber","Traum","Leder","Friedens","Eis","Welt","Juwelen","Gedanken","Stein","Lebens","Kronen","Zukunfts","Berg","Todes","Königs","Ehren","Meeres","Blut","Teufels","Freiheits","Himmels","Feuer","Geister","Wahrheits","Höllen","Regen","Erinnerungs","Sonnen","Sturm","Sehnsuchts","Wind","Hoffnungs","Wald","Verzweiflungs","Stadt","Einsamkeits","Land","Mitternachts","Kunst","Dämmerungs","Musik","Morgengrauen","Film","Abendrot","Buch","Blutrot","Zeit","Feuerrot","Raum","Licht","Dunkel","Kampf","Sieges"];
 let rhymeLexCache=null;
 function rhymeLexicon(){
  if(rhymeLexCache)return rhymeLexCache;
@@ -1532,6 +1587,7 @@ function rhymeLexicon(){
  const JUNK=new Set(["lich","ieren","ange","arben","ette","aris","ow","zu","af","ut","opf","eufel","immel","erne","ond","onne","egen","ind","eer","önig","uder","utter","inder","eunde","einde","ieg","ieden","urst","oney","ame2","umen","otel","las","apier","aße","aß","ekt","eiß","erzen","der","wahre","endlose","in","sich","spurlos","sterbliche","dunkle","lebende","immer","aus","voller","viel","wenig","auf","streng","noch","minuten","city","lights","neon","dark","bright","other","tour","guide","left","right","never","again","ice","old","sold","from","next","on","repeat","panic","champagne","slow","motion","side","attack","geheim","geradeaus","penthouse","ühl","ünge","eck","inschranken","sichbedanken"]);
  const add=x=>{const n=rhymeNorm(x);if(n.length<3||seen.has(n)||JUNK.has(n))return;seen.add(n);words.push(x)};
  Object.values(RHYME_FAMILIES).flat().forEach(add);
+ Object.values(RHYME_FIVE_STYLE_FAMILIES).flat().forEach(x=>add(x.split(/\s+/).pop()));
  Object.values(RHYME_STYLE_FAMILIES).flat().forEach(x=>add(x.split(/\s+/).pop()));
  RHYME_STYLE_LEXICON.split(/\s+/).forEach(add);
  RHYME_LEXICON.split(/\s+/).forEach(add);
@@ -1556,6 +1612,13 @@ function rhymeEdit(a,b){
   prev=cur}
  return prev[n];
 }
+const RHYME_STYLE_GROUPS=[
+["kopfkino","wortspiel","reimkett","wortakrobat","wortgefecht","silben","doppeldeut","wortkino"],
+["neon","marmor","champagner","diamant","designer","penthouse","gold","silber","hotel","paris","benz","kette","krone","samt","kristall","juwelen"],
+["klare zeilen","letzte zeile","technik","präzision","meisterklass","silbenfeuer","konkurrenz","dominant","intelligenz"],
+["mutter","engels","tränen","blumen","herz","seele","liebe","abschiedsbrief","familie","schwester","bruder","vater"],
+["treppenhaus","hinterhof","küchen","kinderzimmer","schulhof","bushaltestelle","mietshaus","plattenbau","laternen","regen","zigaretten","kindheit","heimat","straße","block","quartier","revier"]
+];
 function rhymeQuality(x,word){
  // Hoeher = besser: mehrsilbig + laenger + aehnliche Silbenzahl bevorzugen
  let q=0;const syl=rhymeSyllables(x),ws=rhymeSyllables(word);
@@ -1564,7 +1627,11 @@ function rhymeQuality(x,word){
  q-=Math.abs(syl-ws)*8;
  if(/^[A-ZÄÖÜ]/.test(x))q+=2;
  const nx=rhymeNorm(x);
- for(const stem of RHYME_STYLE_STEMS){if(nx.includes(rhymeNorm(stem))){q+=26;break}}
+ for(const stem of RHYME_STYLE_STEMS){if(nx.includes(rhymeNorm(stem))){q+=18;break}}
+ let groupsHit=0;
+ for(const group of RHYME_STYLE_GROUPS){if(group.some(stem=>nx.includes(rhymeNorm(stem))))groupsHit++}
+ q+=groupsHit*14;
+ if(groupsHit>=2)q+=10;
  return q;
 }
 function rhymeLexPool(word,allow0815){
@@ -1622,9 +1689,9 @@ function findRhymePool(word){
  const w=rhymeNorm(word);if(!w)return[];
  const seen=new Set();const seenLast=new Set();const pool=[];
  const pushAll=list=>{list.forEach(x=>{const n=rhymeNorm(x);const last=rhymeNorm(x.split(/\s+/).pop());if(!seen.has(n)&&!seenLast.has(last)){seen.add(n);seenLast.add(last);pool.push(x)}})};
- // 1) Lyrische Stil-Phrasen zuerst, dann kuratierte Familien
+ // 1) Fuenf-Stile-Phrasen zuerst, dann Stil- und kuratierte Familien
  // (beste Qualitaet, keine 0815-Reime, echte Endreime)
- for(const fam of [RHYME_STYLE_FAMILIES,RHYME_FAMILIES]){
+ for(const fam of [RHYME_FIVE_STYLE_FAMILIES,RHYME_STYLE_FAMILIES,RHYME_FAMILIES]){
   const keys=Object.keys(fam).sort((a,b)=>b.length-a.length);
   for(const k of keys){const kk=rhymeNorm(k);if(w.endsWith(kk)&&w.length>=kk.length){
     const list=rhymeClean(fam[k],word);
