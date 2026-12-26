@@ -7,13 +7,24 @@
 <style>
 :root{color-scheme:dark;--bg:#040805;--surface:#0c120d;--surface2:#141d15;--text:#fff;--dim:#a8b8ab;--border:#22301f;--accent:#2bff62;--on:#03170a;--accent2:#c6ff00;--r:14px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif}
-main{max-width:768px;margin:auto;padding:32px 16px 48px}main.playing{padding-bottom:380px}
+main{max-width:768px;margin:auto;padding:32px 16px 48px}main.playing{padding-bottom:430px}
 a{color:inherit}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;min-height:36px}
 .kicker{color:var(--accent);font-weight:700;font-size:14px;margin:0}
 h1{font-size:60px;line-height:1;margin:4px 0;font-weight:900;letter-spacing:-.02em}h1 span{color:var(--accent)}
 .desc{color:var(--dim);font-size:15px;max-width:450px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.pill{background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px}.pill b{color:var(--accent)}
-.btn{display:inline-block;border-radius:999px;padding:10px 20px;font-weight:700;font-size:14px;text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 20px;font-weight:700;font-size:14px;text-decoration:none}
+.ico{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+.socials{display:flex;gap:8px;margin:14px 0 2px;flex-wrap:wrap}
+.socials a{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;text-decoration:none;color:var(--text)}
+.socials a:hover{border-color:var(--accent);color:var(--accent)}
+.socials .ico{width:20px;height:20px}
+h2 .ico,.pill .ico,.tab .ico{margin-right:6px}
+.usedLink .ico{width:21px;height:21px}
+.foot a{display:inline-flex;align-items:center;gap:5px}
+.price.cta a{display:inline-flex;align-items:center;gap:8px}
+#pUsed a{display:inline-flex;align-items:center;gap:5px;color:#1db954;text-decoration:none}
+#pUsed .ico{width:15px;height:15px}
 .btn.green{background:var(--accent);color:var(--on)}.btn.line{border:1px solid var(--border)}
 h2{font-size:24px;font-weight:800;margin:28px 0 4px}.sub{color:var(--dim);font-size:14px;margin:0 0 12px}
 .songs{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}@media(max-width:639px){.songs{grid-template-columns:1fr}}
@@ -46,6 +57,12 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 @keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .merk{border:1px solid var(--accent2);background:var(--surface);border-radius:var(--r);padding:16px;margin-top:16px}
 .merk li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.merk li.merkItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px}
+.merkItem .mTitle{min-width:0}
+.verSel{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;min-width:0}
+.merkItem .verSel{grid-column:1/-1;width:100%}
+.verSel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.merkTotal{margin:12px 0 0;font-weight:800}.merkTotal b{color:var(--accent)}
 .prices{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 .price{background:var(--surface);border-radius:var(--r);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;height:100%;min-height:56px;min-width:0}.price span{min-width:0}.price b{white-space:nowrap}.price.cta{grid-column:1/-1;justify-content:center;text-align:center}
 .price b{color:var(--accent);font-size:18px}.price.cta{background:var(--accent)}.price.cta a{color:var(--on);text-decoration:none}
@@ -59,6 +76,7 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 .vol{display:flex;align-items:center;gap:10px;margin-top:4px}.vol input{flex:1;accent-color:var(--accent);min-width:0;max-width:220px}
 .volbtn{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:16px}
 .vol label{font-size:12px;color:var(--dim);font-weight:600}.volpct{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums;min-width:36px}
+#pVersion{flex:1;max-width:240px}#pVerPrice{color:var(--accent);font-size:14px;min-width:48px}
 .topinfo h2{margin-top:18px;font-size:20px}.topinfo .foot{margin:8px 0 0}
 .time{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
@@ -69,19 +87,27 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 <header>
 <p class="kicker">kayzo made another one</p><h1>KAYZO<span>.</span></h1>
 <p class="desc">Hör dir die neuesten Beats an und markiere deine Favoriten.</p>
+<nav class="socials" aria-label="kayzo auf anderen Plattformen">
+<a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer" aria-label="Instagram @kayz01x" title="Instagram"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg></a>
+<a href="https://www.tiktok.com/@kayzobeatz" target="_blank" rel="noreferrer" aria-label="TikTok @kayzobeatz" title="TikTok"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3-.05.6-.07.88-.03V9.4a6.33 6.33 0 0 0-1-.05A6.34 6.34 0 0 0 5.92 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.96-.1z"/></svg></a>
+<a href="https://www.youtube.com/@kayz01x" target="_blank" rel="noreferrer" aria-label="YouTube @kayz01x" title="YouTube"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg></a>
+<a href="#spotify" aria-label="Songs auf Spotify" title="Spotify"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg></a>
+<a href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer" aria-label="Linktree kayz01x" title="Linktree"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 22v-8"/><path d="M12 14L4.5 6.5"/><path d="M12 14l7.5-7.5"/><path d="M12 10V2.5"/><path d="M8.5 22h7"/></svg></a>
+</nav>
 <section class="topinfo" aria-label="Preise und Infos"><h2>Preise</h2><ul class="prices" id="prices"></ul>
-<p class="foot">Custom Beat oder Exclusive? Schreib kayzo direkt. <a href="https://www.tiktok.com/@kayzobeatz" target="_blank" rel="noreferrer">TikTok @kayzobeatz</a> · <a href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer">Linktree</a></p></section>
-<section class="merk" id="merk"><h2 style="margin-top:0" id="merkTitle"></h2><ul id="merkList" style="margin-top:8px"></ul>
+<p class="foot">Custom Beat oder Exclusive? Schreib kayzo direkt. <a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>Instagram @kayz01x</a> · <a href="https://www.tiktok.com/@kayzobeatz" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3-.05.6-.07.88-.03V9.4a6.33 6.33 0 0 0-1-.05A6.34 6.34 0 0 0 5.92 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.96-.1z"/></svg>TikTok @kayzobeatz</a> · <a href="https://www.youtube.com/@kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>YouTube @kayz01x</a> · <a href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 22v-8"/><path d="M12 14L4.5 6.5"/><path d="M12 14l7.5-7.5"/><path d="M12 10V2.5"/><path d="M8.5 22h7"/></svg>Linktree</a></p></section>
+<section class="merk" id="merk"><h2 style="margin-top:0" id="merkTitle"></h2><p class="sub" style="margin:4px 0 0">Version pro Beat wählen – sie steht dann in der Nachricht.</p><ul id="merkList" style="margin-top:8px"></ul>
+<p class="merkTotal" id="merkTotal"></p>
 <div class="row"><button class="btn" style="background:var(--accent2);color:#000" onclick="copyFavs()">Liste kopieren für DM</button>
-<a class="btn line" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">DM an @kayz01x</a></div></section>
-<div class="pills"><span class="pill"><b id="nBeats"></b> Beats</span><span class="pill"><b>3</b> Songs auf Spotify</span><span class="pill"><b id="nMp3"></b> Beats als MP3 direkt abspielbar</span></div>
-<div class="row" style="margin:0"><a class="btn green" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">Beat anfragen · DM @kayz01x</a><a class="btn line" href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer">Alle Links</a></div>
+<a class="btn line" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>DM an @kayz01x</a></div></section>
+<div class="pills"><span class="pill"><b id="nBeats"></b> Beats</span><span class="pill"><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg><b>3</b> Songs auf Spotify</span><span class="pill"><b id="nMp3"></b> Beats als MP3 direkt abspielbar</span></div>
+<div class="row" style="margin:0"><a class="btn green" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>Beat anfragen · DM @kayz01x</a><a class="btn line" href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 22v-8"/><path d="M12 14L4.5 6.5"/><path d="M12 14l7.5-7.5"/><path d="M12 10V2.5"/><path d="M8.5 22h7"/></svg>Alle Links</a></div>
 <p class="notice" id="notice" role="status"></p>
 </header>
 
-<section aria-label="Songs auf Spotify"><h2>Songs auf Spotify</h2><p class="sub">Releases mit kayzo Beats – direkt anhören.</p><div class="songs" id="songs"></div></section>
+<section id="spotify" aria-label="Songs auf Spotify"><h2><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>Songs auf Spotify</h2><p class="sub">Releases mit kayzo Beats – direkt anhören.</p><div class="songs" id="songs"></div></section>
 
-<nav class="tabs" aria-label="Kategorien"><button class="tab on" id="tabBeat"></button><button class="tab" id="tabSong">Songs auf Spotify (3)</button></nav>
+<nav class="tabs" aria-label="Kategorien"><button class="tab on" id="tabBeat"></button><button class="tab" id="tabSong"><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>Songs auf Spotify (3)</button></nav>
 <div class="row"><input type="search" id="search" aria-label="Suchen" placeholder="Beat, Type, BPM (z. B. 130), Tonart suchen …">
 <select id="sort" aria-label="Sortieren">
 <option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option>
@@ -117,18 +143,29 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 <div class="vol" id="volRow"><button class="volbtn" id="volBtn" aria-label="Stumm schalten">🔊</button>
 <label for="volume">Lautstärke</label><input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100">
 <span class="volpct" id="volPct">100%</span></div>
+<div class="vol" id="verRow"><label for="pVersion">Version</label><select class="verSel" id="pVersion" aria-label="Version für diesen Beat wählen"></select>
+<span class="volpct" id="pVerPrice"></span></div>
 <div id="embed"></div>
 </div></div>
 <audio id="audio" preload="auto"></audio>
 
 <script>
 const BEATS=[{"id": 1, "title": "Drop", "artist": "DonDeno x BSD x Matteozz Type", "co": "Aight08", "bpm": 103, "key": "C Minor", "date": "26.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/%5BDonDeno%20x%20BSD%20x%20Matteozz%20Type%5D%20Drop%20103%20%23Cm%20%40kayzo%20%40Aight08.mp3", "order": 0}, {"id": 2, "title": "Free", "artist": "Matteozz x BSD Type", "co": "Banksy", "bpm": 112, "key": "A Minor", "date": "25.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/%5BMatteozz%20x%20BSD%20Type%5D%20Free%20112%20%23Am%20%40kayzo%20%40Banksy.mp3", "order": 1}, {"id": 3, "title": "Aura", "artist": "Kardo x Bojan Type", "co": "fourtyfivee & Harty", "bpm": 108, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BKardo%20x%20Bojan%20Type%5D%20Aura%20108%20%23Dm%20%40kayzo%20%40fourtyfivee%20%40Harty.mp3", "order": 2}, {"id": 4, "title": "Sprite", "artist": "Mucco x Bojan Type", "co": "Aight08", "bpm": 112, "key": "F Minor", "date": "23.12.2026", "usedIn": "Raphaa – Dont Stop", "usedUrl": "https://open.spotify.com/track/2XnZj81aeeab2TartslzKa", "file": "beats/%5BMucco%20x%20Bojan%20Type%5D%20Sprite%20112%20%23Fm%20%40kayzo%20%40Aight08.mp3", "order": 3}, {"id": 5, "title": "Frost", "artist": "Saliou x Marlo Type", "co": "Sana", "bpm": 106, "key": "D Minor", "date": "20.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/%5BSaliou%20x%20Marlo%20Type%5D%20Frost%20106%20%23Dm%20%40kayzo%20%40Sana.mp3", "order": 4}, {"id": 6, "title": "Fan", "artist": "Saliou x Jazeek Type", "co": "Maggaz", "bpm": 122, "key": "E Minor", "date": "15.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/%5BSaliou%20x%20Jazeek%20Type%5D%20Fan%20122%20%23Em%20%40kayzo%20%40Maggaz.mp3", "order": 5}, {"id": 7, "title": "Death", "artist": "THIZZY52 x Saliou Type · Hoodtrap", "co": "Banksy", "bpm": 130, "key": "D# Minor", "date": "14.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/%5BTHIZZY52%20x%20Saliou%20Type%20Hoodtrap%5D%20Death%20130%20%23D%23m%20%40kayzo%20%40Banksy.mp3", "order": 6}, {"id": 8, "title": "Block", "artist": "Mucco Type", "co": "m2ik8l", "bpm": 105, "key": "C Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BMucco%20Type%5D%20Block%20105%20%23Cm%20%40kayzo%20%40m2ik8l.mp3", "order": 7}, {"id": 9, "title": "Black", "artist": "Jazeek x Luciano Type", "co": "Abija", "bpm": 108, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BJazeek%20x%20Luciano%20Type%5D%20Black%20108%20%23Dm%20%40kayzo%20%40Abija.mp3", "order": 8}, {"id": 10, "title": "Simplicity", "artist": "Pajel Type", "co": "DVDN", "bpm": 125, "key": "E Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BPajel%20Type%5D%20Simplicity%20125%20%23Em%20%40kayzo%20%40DVDN.mp3", "order": 9}, {"id": 11, "title": "Unfair", "artist": "Pepino Type", "co": "", "bpm": 140, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BPepino%20Type%5D%20Unfair%20140%20%23Bm%20%40kayzo.mp3", "order": 10}, {"id": 12, "title": "Connect", "artist": "Saliou x Jazeek Type", "co": "Sana", "bpm": 125, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BSaliou%20x%20Jazeek%20Type%5D%20Connect%20125%20%23Bm%20%40kayzo%20%40Sana.mp3", "order": 11}, {"id": 13, "title": "Eclipse", "artist": "Dardan x Mero Type", "co": "m2ik8l", "bpm": 115, "key": "G Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BDardan%20x%20Mero%20Type%5D%20Eclipse%20115%20%23Gm%20%40kayzo%20%40m2ik8l.mp3", "order": 12}, {"id": 14, "title": "Bentega", "artist": "Jazeek Type", "co": "Besi", "bpm": 105, "key": "D# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BJazeek%20Type%5D%20Bentega%20105%20%23D%23m%20%40kayzo%20%40Besi.mp3", "order": 13}, {"id": 15, "title": "VVS", "artist": "Saliou Type", "co": "Oryen", "bpm": 132, "key": "C Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BSaliou%20Type%5D%20VVS%20132%20%23Cm%20%40kayzo%20%40Oryen.mp3", "order": 14}, {"id": 16, "title": "Invest", "artist": "Bojan x Mucco Type", "co": "stxrm808", "bpm": 112, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BBojan%20x%20Mucco%20Type%5D%20Invest%20112%20%23Fm%20%40kayzo%20%40stxrm808.mp3", "order": 15}, {"id": 17, "title": "600 PS", "artist": "Bojan x Avie Type", "co": "Besi", "bpm": 95, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BBojan%20x%20Avie%20Type%5D%20600%20PS%2095%20%23Fm%20%40kayzo%20%40Besi.mp3", "order": 16}, {"id": 18, "title": "CC", "artist": "Bojan Type", "co": "stxrm808", "bpm": 110, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BBojan%20Type%5D%20CC%20110%20%23Bm%20%40kayzo%20%40stxrm808.mp3", "order": 17}, {"id": 19, "title": "Smoke", "artist": "Sosa La M x Thizzy Type", "co": "Oryen", "bpm": 125, "key": "C# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BSosa%20La%20M%20x%20Thizzy%20Type%5D%20Smoke%20125%20%23C%23m%20%40kayzo%20%40Oryen.mp3", "order": 18}, {"id": 20, "title": "Afterparty", "artist": "Saliou x Marlo Type", "co": "Aight08", "bpm": 115, "key": "A Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BSaliou%20x%20Marlo%20Type%5D%20Afterparty%20115%20%23Am%20%40kayzo%20%40Aight08.mp3", "order": 19}, {"id": 21, "title": "EY", "artist": "Luciano x Jazeek Type", "co": "m2ik8l", "bpm": 105, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BLuciano%20x%20Jazeek%20Type%5D%20EY%20105%20%23Dm%20%40kayzo%20%40m2ik8l.mp3", "order": 20}, {"id": 22, "title": "Gib mir noch mehr", "artist": "Bojan Type", "co": "Banksy", "bpm": 110, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BBojan%20Type%5D%20Gib%20mir%20noch%20mehr%20110%20%23Fm%20%40kayzo%20%40Banksy.mp3", "order": 21}, {"id": 23, "title": "Comeback", "artist": "Omar x Azet Type", "co": "stxrm808", "bpm": 122, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BOmar%20x%20Azet%20Type%5D%20Comeback%20122%20%23Fm%20%40kayzo%20%40stxrm808.mp3", "order": 22}, {"id": 24, "title": "HMM HMM 2", "artist": "Dardan x Azet Type", "co": "stxrm808", "bpm": 105, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BDardan%20x%20Azet%20Type%5D%20HMM%20HMM%202%20105%20%23Bm%20%40kayzo%20%40stxrm808.mp3", "order": 23}, {"id": 25, "title": "Vision", "artist": "BSD x DonDeno Type", "co": "Aight08", "bpm": 108, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BBSD%20x%20DonDeno%20Type%5D%20Vision%20108%20%23Bm%20%40kayzo%20%40Aight08.mp3", "order": 24}, {"id": 26, "title": "Dope Dealn", "artist": "BSD x DonDeno Type", "co": "Besi", "bpm": 100, "key": "D# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BBSD%20x%20DonDeno%20Type%5D%20Dope%20Dealn%20100%20%23D%23m%20%40kayzo%20%40Besi.mp3", "order": 25}, {"id": 27, "title": "Sorry", "artist": "Cave x Amo Type", "co": "Nyklace", "bpm": 114, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BCave%20x%20Amo%20Type%5D%20Sorry%20114%20%23Bm%20%40kayzo%20%40Nyklace.mp3", "order": 26}, {"id": 28, "title": "Blend", "artist": "Jerk Drill Type", "co": "Hory", "bpm": 140, "key": "C# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BJerk%20Drill%20Type%5D%20Blend%20140%20%23C%23m%20%40kayzo%20%40Hory.mp3", "order": 27}, {"id": 29, "title": "Trap", "artist": "Saliou x Jazeek Type", "co": "Aight08", "bpm": 120, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BSaliou%20x%20Jazeek%20Type%5D%20Trap%20120%20%23Bm%20%40kayzo%20%40Aight08.mp3", "order": 28}, {"id": 30, "title": "Face", "artist": "Luciano x Thizzy Type", "co": "nøire", "bpm": 137, "key": "A# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BLuciano%20x%20Thizzy%20Type%5D%20Face%20137%20%23A%23m%20%40kayzo%20%40n%C3%B8ire.mp3", "order": 29}, {"id": 31, "title": "Club", "artist": "Bojan x Samra Type", "co": "stxrm808", "bpm": 108, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BBojan%20x%20Samra%20Type%5D%20Club%20108%20%23Bm%20%40kayzo%20%40stxrm808.mp3", "order": 30}, {"id": 32, "title": "DAMN", "artist": "", "co": "stxrm808", "bpm": 97, "key": "F# Minor", "date": "", "usedIn": "NURI59 & Kibo – FÜNFNEUN", "usedUrl": "https://open.spotify.com/track/4BFq352VdsoU5r1ghTKNd6", "file": "beats/DAMN%2097%20%23F%23m%20%40kayzo%20%40stxrm808.mp3", "order": 31}, {"id": 33, "title": "Motion", "artist": "", "co": "YvngMonty", "bpm": 125, "key": "F Minor", "date": "", "usedIn": "Berko – KOPFF1CKS", "usedUrl": "https://open.spotify.com/track/0l57yiBwlaQRkNyKTexjX7", "file": "beats/Motion%20125%20%23Fm%20%40kayzo%20%40YvngMonty.mp3", "order": 32}, {"id": 34, "title": "Simple", "artist": "Rap", "co": "NMD", "bpm": 100, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%20Simple%20100%20%23Bm%20%40kayzo%20%40NMD.mp3", "order": 33}, {"id": 35, "title": "CL", "artist": "Rap", "co": "Besi", "bpm": 100, "key": "D# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%20CL%20100%20%23D%23m%20%40kayzo%20%40Besi.mp3", "order": 34}, {"id": 36, "title": "Redline", "artist": "Rap", "co": "stxrm808", "bpm": 113, "key": "C Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%20Redline%20113%20%23Cm%20%40kayzo%20%40stxrm808.mp3", "order": 35}, {"id": 37, "title": "16", "artist": "Rap", "co": "schockzprod", "bpm": 110, "key": "E Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%2016%20110%20%23Em%20%40kayzo%20%40schockzprod.mp3", "order": 36}, {"id": 38, "title": "008", "artist": "Rap", "co": "Aight08", "bpm": 110, "key": "E Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%20008%20110%20%23Em%20%40kayzo%20%40Aight08.mp3", "order": 37}, {"id": 39, "title": "Build", "artist": "Trap", "co": "stxrm808", "bpm": 120, "key": "G Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BTrap%5D%20Build%20120%20%23Gm%20%40kayzo%20%40stxrm808.mp3", "order": 38}, {"id": 40, "title": "Corazon", "artist": "Club", "co": "Sana & m61", "bpm": 120, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BClub%5D%20Corazon%20120%20%23Bm%20%40kayzo%20%40Sana%20%40m61.mp3", "order": 39}, {"id": 41, "title": "Freestyle", "artist": "Rap", "co": "Aight08", "bpm": 100, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%20Freestyle%20100%20%23Dm%20%40kayzo%20%40Aight08.mp3", "order": 40}, {"id": 42, "title": "woo", "artist": "Hoodtrap", "co": "Nyklace", "bpm": 135, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BHoodtrap%5D%20woo%20135%20%23Bm%20%40kayzo%20%40Nyklace.mp3", "order": 41}, {"id": 43, "title": "Flames Boi", "artist": "Rap", "co": "stxrm808", "bpm": 96, "key": "A# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%20Flames%20Boi%2096%20%23A%23m%20%40kayzo%20%40stxrm808.mp3", "order": 42}, {"id": 44, "title": "Next", "artist": "Club", "co": "noel385", "bpm": 128, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BClub%5D%20Next%20128%20%23Dm%20%40kayzo%20%40noel385.mp3", "order": 43}, {"id": 45, "title": "Bang", "artist": "Club", "co": "Aight08", "bpm": 112, "key": "G Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BClub%5D%20Bang%20112%20%23Gm%20%40kayzo%20%40Aight08.mp3", "order": 44}, {"id": 46, "title": "Thirteen", "artist": "Rap", "co": "Aight08", "bpm": 99, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/%5BRap%5D%20Thirteen%2099%20%23Bm%20%40kayzo%20%40Aight08.mp3", "order": 45}], SONGS=[{"title": "KOPFF1CKS", "artist": "Berko", "beat": "Motion", "spotify": "0l57yiBwlaQRkNyKTexjX7"}, {"title": "FÜNFNEUN", "artist": "NURI59 & Kibo", "beat": "DAMN", "spotify": "4BFq352VdsoU5r1ghTKNd6"}, {"title": "Dont Stop", "artist": "Raphaa", "beat": "Sprite", "spotify": "2XnZj81aeeab2TartslzKa"}];
-const PRICES=[["MP3 Lease","40 €"],["WAV Lease","80 €"],["Stems","120 €"],["Unlimited","250 €"],["Exclusive","auf Anfrage"]];
+const VERSIONS=[["MP3 Lease",40],["WAV Lease",80],["Stems",120],["Unlimited",250]];
+const PRICES=[...VERSIONS.map(v=>[v[0],v[1]+" €"]),["Exclusive","auf Anfrage"]];
 const RANGES=[["all","Alle BPM",()=>true],["u110","unter 110",b=>b<110],["110-120","110–120",b=>b>=110&&b<=120],["121-130","121–130",b=>b>=121&&b<=130],["o130","über 130",b=>b>130]];
 let cat="beat",typeF="",bpmF="all",keyF="",coF="",onlyFavs=false,current=null,queue=[];
 let favs=[];try{favs=JSON.parse(localStorage.getItem("kayzo-favs")||"[]")}catch(e){}
+let versions={};try{versions=JSON.parse(localStorage.getItem("kayzo-versions")||"{}")}catch(e){}
+const versionOf=id=>VERSIONS.some(v=>v[0]===versions[id])?versions[id]:"MP3 Lease";
+const versionPrice=name=>(VERSIONS.find(v=>v[0]===name)||VERSIONS[0])[1];
+const versionOptions=id=>VERSIONS.map(v=>`<option value="${v[0]}"${versionOf(id)===v[0]?" selected":""}>${v[0]} · ${v[1]} €</option>`).join("");
 const $=id=>document.getElementById(id), audio=$("audio");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICO={
+ spotify:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>',
+ instagram:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>'
+};
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const fmt=s=>isFinite(s)&&s>0?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 const types=a=>a.replace(/·.*$/,"").replace(/\bType\b/gi,"").split(/\s+x\s+|\s*&\s*|,/i).map(s=>s.trim()).filter(s=>s.length>1);
@@ -138,10 +175,12 @@ const dlName=b=>{const type=b.artist.replace(/\s*·\s*/g," ").trim(),key="#"+b.k
 $("nBeats").textContent=BEATS.length;$("nMp3").textContent=BEATS.length+"/"+BEATS.length;
 $("tabBeat").textContent="Beats ("+BEATS.length+")";
 $("songs").innerHTML=SONGS.map((s,i)=>`<div class="song"><button class="play" aria-label="${esc(s.title)} auf Spotify anhören" onclick="playSong(${i})">▶</button>
-<p style="font-weight:700;margin-top:8px">${esc(s.title)}</p><p style="color:var(--dim);font-size:14px">${esc(s.artist)}</p>
+<p style="font-weight:700;margin-top:8px">${esc(s.title)}</p><p style="color:#1db954;font-size:14px">${ICO.spotify}<span style="color:var(--dim)">${esc(s.artist)}</span></p>
 <button class="beatbtn" onclick="playBeatByTitle('${esc(s.beat)}')">Beat: ${esc(s.beat)} ▶</button></div>`).join("");
 $("prices").innerHTML=PRICES.map(p=>`<li class="price"><span>${p[0]}</span><b>${p[1]}</b></li>`).join("")
- +`<li class="price cta"><a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">Beat sichern → DM @kayz01x</a></li>`;
+ +`<li class="price cta"><a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">${ICO.instagram}Beat sichern → DM @kayz01x</a></li>`;
+$("pVersion").innerHTML=VERSIONS.map(v=>`<option value="${v[0]}">${v[0]}</option>`).join("");
+$("pVersion").onchange=e=>{if(current&&current.id)setVersion(current.id,e.target.value,true)};
 
 const typeMap=new Map();BEATS.forEach(b=>types(b.artist).forEach(t=>typeMap.set(t,(typeMap.get(t)||0)+1)));
 $("typeChips").innerHTML=`<button class="chip on" data-t="">Alle</button>`+[...typeMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"de"))
@@ -180,7 +219,7 @@ function render(){
  $("reset").hidden=!(active||$("search").value);
  if(cat==="song"){$("list").innerHTML=SONGS.map((s,i)=>`<li class="beat"><button class="cover" style="background:#1db954;color:#000" aria-label="${esc(s.title)} anhören" onclick="playSong(${i})">▶</button>
   <div class="meta"><p class="title">${esc(s.title)}</p><p class="artist">${esc(s.artist)} · prod. kayzo</p>
-<p class="tags"><span class="mp3">Beat: ${esc(s.beat)}</span></p></div><span class="usedSpacer"></span></li>`).join("");
+<p class="tags"><span class="mp3">Beat: ${esc(s.beat)}</span></p></div><a class="usedLink" href="https://open.spotify.com/track/${s.spotify}" target="_blank" rel="noreferrer" aria-label="${esc(s.title)} auf Spotify öffnen" title="Auf Spotify öffnen">${ICO.spotify}</a></li>`).join("");
   $("hits").textContent=SONGS.length+" Treffer";$("empty").hidden=true;renderMerk();return}
  const list=visible();queue=list;
  $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
@@ -189,32 +228,46 @@ function render(){
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':"▶"}</button>
   <div class="meta"><p class="title">${esc(b.title)}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
-  <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.date?`<span class="date">${b.date}</span>`:""}<span class="mp3">MP3 direkt</span></p>
+  <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.date?`<span class="date">${b.date}</span>`:""}<span class="mp3">${fav?esc(versionOf(b.id))+" · "+versionPrice(versionOf(b.id))+" €":"MP3 direkt"}</span></p>
 </div>
-  ${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">♫</a>`:`<span class="usedSpacer" aria-hidden="true"></span>`}
+  ${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:`<span class="usedSpacer" aria-hidden="true"></span>`}
   <a class="dl" href="${b.file}" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${fav?"♥":"♡"}</button></li>`}).join("");
  renderMerk()}
 function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=false;
  $("merkTitle").textContent="♥ Deine Merkliste ("+items.length+")";
- $("merkList").innerHTML=items.length?items.map(b=>`<li><span><b>${esc(b.title)}</b>${b.artist?` <span style="color:var(--dim)">· ${esc(b.artist)}</span>`:""} <span style="color:var(--accent)">· ${b.bpm} BPM</span></span>
- <button aria-label="${esc(b.title)} entfernen" onclick="toggleFav(${b.id})" style="color:var(--dim);padding:0 8px">✕</button></li>`).join(""):`<li style="color:var(--dim)">Noch nichts markiert – Herz bei einem Beat tippen.</li>`}
+ $("merkList").innerHTML=items.length?items.map(b=>`<li class="merkItem"><span class="mTitle"><b>${esc(b.title)}</b>${b.artist?` <span style="color:var(--dim)">· ${esc(b.artist)}</span>`:""} <span style="color:var(--accent)">· ${b.bpm} BPM</span></span>
+ <button aria-label="${esc(b.title)} entfernen" onclick="toggleFav(${b.id})" style="color:var(--dim);padding:0 8px">✕</button>
+ <select class="verSel" aria-label="Version für ${esc(b.title)} wählen" onchange="setVersion(${b.id},this.value)">${versionOptions(b.id)}</select></li>`).join(""):`<li style="color:var(--dim)">Noch nichts markiert – Herz bei einem Beat tippen.</li>`;
+ const total=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);
+ $("merkTotal").innerHTML=items.length?`Gesamt: <b>${total} €</b>`:""}
+function saveFavs(){try{localStorage.setItem("kayzo-favs",JSON.stringify(favs))}catch(e){}}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
- try{localStorage.setItem("kayzo-favs",JSON.stringify(favs))}catch(e){}render();syncPlayer()}
+ saveFavs();render();syncPlayer()}
+function setVersion(id,version,fromPlayer){if(!VERSIONS.some(v=>v[0]===version))return;
+ versions[id]=version;try{localStorage.setItem("kayzo-versions",JSON.stringify(versions))}catch(e){}
+ if(fromPlayer&&!favs.includes(id)){favs=[...favs,id];saveFavs();
+  const b=BEATS.find(x=>x.id===id);$("notice").textContent=(b?b.title:"Beat")+" als "+version+" gemerkt."}
+ render();syncPlayer()}
 async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
- const text="Yo kayzo, ich feier diese Beats:\n"+items.map(b=>`• ${b.title}${b.artist?" ("+b.artist+")":""} – ${b.bpm} BPM, ${b.key}${b.usedIn?" (benutzt in "+b.usedIn+")":""}`).join("\n")+"\nWas geht preislich?";
- try{await navigator.clipboard.writeText(text);$("notice").textContent="Merkliste kopiert – einfach in die DM einfügen."}
- catch(e){$("notice").textContent="Kopieren ging nicht. Merkliste steht unten."}}
+ if(!items.length){$("notice").textContent="Erst einen Beat mit Herz markieren und Version wählen.";return}
+ const total=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);
+ const text="Yo kayzo, ich feier diese Beats:\n"+items.map(b=>`• ${b.title}${b.artist?" ("+b.artist+")":""} – ${b.bpm} BPM, ${b.key} – Version: ${versionOf(b.id)} (${versionPrice(versionOf(b.id))} €)${b.usedIn?" (benutzt in "+b.usedIn+")":""}`).join("\n")+`\nGesamt: ${total} €\nGeht das so klar?`;
+ try{await navigator.clipboard.writeText(text);$("notice").textContent="Merkliste mit Versionen kopiert – einfach in die DM einfügen."}
+ catch(e){$("notice").textContent="Kopieren ging nicht. Merkliste steht oben."}}
 
 function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
 function closePlayer(){audio.pause();current=null;$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
 function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("pFav").textContent=fav?"♥":"♡";$("pFav").classList.toggle("on",fav);
+ if(current.id){$("pVersion").value=versionOf(current.id);
+  $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €"}
  $("bigPlay").textContent=audio.paused?"▶":"❚❚"}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
-function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";$("volRow").style.display="flex";ensureAudioGraph();
+function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";$("volRow").style.display="flex";$("verRow").style.display="flex";ensureAudioGraph();
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
- $("pUsed").innerHTML="";if(b.usedIn)$("pSub").textContent+=" · Benutzt in: "+b.usedIn;
+ if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
+ else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();
  if(!audio.src.endsWith(b.file)){audio.src=b.file;audio.load()}else audio.currentTime=0;
@@ -224,8 +277,8 @@ function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
  if(current&&current.id===id){audio.paused?audio.play():audio.pause();syncPlayer();render();return}startBeat(b)}
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
 function playSong(i){const s=SONGS[i];audio.pause();current={title:s.title};
- $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").textContent="";
- $("seekRow").style.display="none";$("volRow").style.display="none";$("pDl").hidden=true;showPlayer();
+ $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
+ $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
  render()}
 function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
