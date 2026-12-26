@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2239-lizenz-streams">
+<meta name="kayzo-version" content="2026-12-26-2241-spotify-play-button">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -86,8 +86,8 @@ li.beat.cur{background:var(--surface2)}
 #player .in{max-width:768px;margin:auto;padding:12px 16px}
 .prow{display:flex;align-items:center;gap:8px}.pmeta{flex:1;min-width:0}.pmeta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:18px;line-height:1;padding:0}
-.bigplay{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on);font-weight:900;display:grid;place-items:center;line-height:1;padding:0}
-.seek,.vol{display:grid;grid-template-columns:48px minmax(0,1fr) 72px;align-items:center;column-gap:12px;margin-top:8px}
+.bigplay{width:64px;height:64px;flex:none;border:0;border-radius:50%;background:#fff;color:#000;font-weight:900;display:grid;place-items:center;line-height:1;padding:0;cursor:pointer}
+.seek{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;align-items:center;column-gap:14px;margin-top:10px}.vol{display:grid;grid-template-columns:48px minmax(0,1fr) 72px;align-items:center;column-gap:12px;margin-top:8px}
 .seek input,.vol input{width:100%;min-width:0;margin:0;accent-color:var(--accent)}
 .vol{margin-top:6px;min-height:38px}
 #volRow{grid-template-columns:32px 150px;column-gap:4px;justify-content:start;min-height:32px;margin-top:2px}
@@ -107,14 +107,14 @@ li.beat.cur{background:var(--surface2)}
 .volpct,.time{text-align:right;justify-self:end}
 .volpct{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 #pVersion{width:100%;min-width:0;margin:0}#pVerPrice{color:var(--accent);font-size:14px;font-weight:700}
-@media(max-width:480px){#player .in{padding:10px 12px}.seek,.vol{grid-template-columns:44px minmax(0,1fr) 64px;column-gap:10px}.bigplay{width:44px;height:44px}.prow{gap:6px}#player .icon,#player .fav{width:36px;height:36px}#player .dl{padding:0 9px}}
+@media(max-width:480px){#player .in{padding:10px 12px}.seek{grid-template-columns:60px minmax(0,1fr) 64px;column-gap:12px}.vol{grid-template-columns:44px minmax(0,1fr) 64px;column-gap:10px}.bigplay{width:60px;height:60px}.prow{gap:6px}#player .icon,#player .fav{width:36px;height:36px}#player .dl{padding:0 9px}}
 .topinfo h2{margin-top:18px;font-size:20px}.topinfo .foot{margin:8px 0 0}
 .time{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 .notice{color:var(--accent);font-size:14px;font-weight:600}
 .arrow{display:block;flex:none}
 .play .arrow{width:19px;height:19px}.cover .arrow{width:21px;height:21px}
-.bigplay .arrow{width:21px;height:21px}.icon .arrow{width:21px;height:21px}
+.bigplay .arrow{width:28px;height:28px}.icon .arrow{width:21px;height:21px}
 .beatbtn{display:inline-flex;align-items:center;gap:6px}.beatbtn .arrow{width:11px;height:11px}
 .price.cta .arrow{width:16px;height:16px}
 #filterBtn{display:inline-flex;align-items:center;gap:6px;line-height:1}
@@ -190,7 +190,7 @@ li.beat.cur{border-color:rgba(43,255,98,.22)}
 .fav{transition:transform .2s ease,color .2s ease,filter .2s ease}
 #player{background:rgba(10,17,12,.88);border-top:1px solid rgba(43,255,98,.16);border-radius:24px 24px 0 0;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:0 -18px 48px rgba(0,0,0,.42)}
 #player .in{max-width:820px;padding:16px 20px 14px}
-.bigplay{box-shadow:0 10px 26px rgba(43,255,98,.24);transition:transform .2s ease,filter .2s ease}
+.bigplay{box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .18s ease,filter .18s ease}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
 @media(hover:hover){
@@ -200,7 +200,7 @@ li.beat:hover{transform:translateY(-2px);border-color:rgba(43,255,98,.28)}
 .chip:hover,.tab:hover{transform:translateY(-1px)}
 .merkActions .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
 .fav:hover{transform:scale(1.08)}
-.bigplay:hover{transform:scale(1.04);filter:brightness(1.06)}
+.bigplay:hover{transform:scale(1.06);filter:brightness(1.04)}
 }
 button:active,.btn:active,.socials a:active{transform:scale(.98)}
 @media(max-width:640px){
