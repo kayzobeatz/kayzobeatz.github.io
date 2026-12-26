@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>kayzo Beats</title>
+<meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040805;--surface:#0c120d;--surface2:#141d15;--text:#fff;--dim:#a8b8ab;--border:#22301f;--accent:#2bff62;--on:#03170a;--accent2:#c6ff00;--r:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif}
+main{max-width:768px;margin:auto;padding:32px 16px 48px}main.playing{padding-bottom:320px}
+a{color:inherit}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;min-height:36px}
+.kicker{color:var(--accent);font-weight:700;font-size:14px;margin:0}
+h1{font-size:60px;line-height:1;margin:4px 0;font-weight:900;letter-spacing:-.02em}h1 span{color:var(--accent)}
+.desc{color:var(--dim);font-size:15px;max-width:450px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.pill{background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px}.pill b{color:var(--accent)}
+.btn{display:inline-block;border-radius:999px;padding:10px 20px;font-weight:700;font-size:14px;text-decoration:none}
+.btn.green{background:var(--accent);color:var(--on)}.btn.line{border:1px solid var(--border)}
+h2{font-size:24px;font-weight:800;margin:28px 0 4px}.sub{color:var(--dim);font-size:14px;margin:0 0 12px}
+.songs{display:grid;gap:8px}@media(min-width:640px){.songs{grid-template-columns:repeat(3,1fr)}}
+.song{background:var(--surface);border-radius:var(--r);padding:12px}.song p{margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play{width:44px;height:44px;border-radius:50%;background:#1db954;color:#000;font-weight:900;display:grid;place-items:center}
+.beatbtn{margin-top:6px;border:1px solid var(--accent2);color:var(--accent2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.tabs{display:flex;gap:8px;margin-top:28px}.tab{flex:1;border-radius:999px;padding:10px;background:var(--surface);color:var(--dim);font-weight:700;font-size:14px}
+.tab.on{background:var(--text);color:var(--bg)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+input[type=search],select{background:var(--surface);color:var(--text);border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;min-width:0}
+input[type=search]{flex:1}input:focus{outline:2px solid var(--accent)}
+.chip{border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.filters{background:var(--surface);border-radius:var(--r);padding:16px;margin-top:12px;display:grid;gap:16px}
+.filters h3{margin:0 0 8px;font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.filters select{border-radius:8px;background:var(--bg);width:100%;margin-top:4px}
+label{font-size:14px;font-weight:600}
+ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+li.beat{background:var(--surface);border-radius:var(--r);padding:12px;display:flex;gap:12px;align-items:center}
+li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
+.cover{width:56px;height:56px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff}
+.meta{min-width:0;flex:1}.meta p{margin:0}.title{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{color:var(--dim);font-size:14px}.tags{font-size:12px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.tags .bpm,.tags .mp3{color:var(--accent)}.tags .date{color:var(--dim)}
+.used{color:var(--accent2);font-size:12px;font-weight:700;margin-top:4px!important}
+.fav{width:44px;height:44px;flex:none;border-radius:50%;font-size:20px;color:var(--dim)}.fav.on{color:var(--accent2)}
+.eq{display:flex;align-items:flex-end;gap:4px;height:20px}.eq i{width:6px;height:100%;background:var(--accent);border-radius:3px;animation:eq .9s ease-in-out infinite alternate;transform-origin:bottom}
+.eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}
+@keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.merk{border:1px solid var(--accent2);background:var(--surface);border-radius:var(--r);padding:16px;margin-top:32px}
+.merk li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.prices{display:grid;gap:8px}@media(min-width:640px){.prices{grid-template-columns:1fr 1fr}}
+.price{background:var(--surface);border-radius:var(--r);padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.price b{color:var(--accent);font-size:18px}.price.cta{background:var(--accent)}.price.cta a{color:var(--on);text-decoration:none}
+.foot{color:var(--dim);font-size:14px}.foot a{color:var(--text);font-weight:600}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(12,18,13,.96);border-top:1px solid var(--border);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom)}
+#player .in{max-width:768px;margin:auto;padding:12px 16px}
+.prow{display:flex;align-items:center;gap:8px}.pmeta{flex:1;min-width:0}.pmeta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:18px}
+.bigplay{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on);font-weight:900;display:grid;place-items:center}
+.seek{display:flex;align-items:center;gap:12px;margin-top:8px}.seek input{flex:1;accent-color:var(--accent);min-width:0}
+.time{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
+iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
+.notice{color:var(--accent);font-size:14px;font-weight:600}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="main">
+<header>
+<p class="kicker">kayzo made another one</p><h1>KAYZO<span>.</span></h1>
+<p class="desc">Hör dir die neuesten Beats an und markiere deine Favoriten.</p>
+<div class="pills"><span class="pill"><b id="nBeats"></b> Beats</span><span class="pill"><b>3</b> Songs auf Spotify</span><span class="pill"><b id="nMp3"></b> Beats als MP3 direkt abspielbar</span></div>
+<div class="row" style="margin:0"><a class="btn green" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">Beat anfragen · DM @kayz01x</a><a class="btn line" href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer">Alle Links</a></div>
+<p class="notice" id="notice" role="status"></p>
+</header>
+
+<section aria-label="Songs auf Spotify"><h2>Songs auf Spotify</h2><p class="sub">Releases mit kayzo Beats – direkt anhören.</p><div class="songs" id="songs"></div></section>
+
+<nav class="tabs" aria-label="Kategorien"><button class="tab on" id="tabBeat"></button><button class="tab" id="tabSong">Songs auf Spotify (3)</button></nav>
+<div class="row"><input type="search" id="search" aria-label="Suchen" placeholder="Beat, Type, BPM (z. B. 130), Tonart suchen …">
+<select id="sort" aria-label="Sortieren">
+<option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option>
+<option value="bpmAsc">BPM: langsam → schnell</option><option value="bpmDesc">BPM: schnell → langsam</option>
+<option value="key">Tonart A–Z</option><option value="nameAsc">Name A–Z</option><option value="nameDesc">Name Z–A</option></select></div>
+<div class="row"><button class="chip" id="filterBtn" aria-expanded="false">Filter ▾</button>
+<button class="chip" id="favBtn">♥ Merkliste (0)</button>
+<button id="reset" hidden style="color:var(--dim);text-decoration:underline;font-weight:600;font-size:14px">Zurücksetzen</button>
+<span id="hits" style="margin-left:auto;color:var(--dim);font-size:14px"></span></div>
+
+<section class="filters" id="filters" hidden aria-label="Filter">
+<div><h3>Type / Artist</h3><div class="chips" id="typeChips"></div></div>
+<div><h3>BPM</h3><div class="chips" id="bpmChips"></div></div>
+<div style="display:grid;gap:12px"><label>Tonart<select id="keySel"><option value="">Alle Tonarten</option></select></label>
+<label>Co-Producer<select id="coSel"><option value="">Alle Co-Producer</option></select></label></div>
+</section>
+
+<ul id="list"></ul>
+<div id="empty" hidden style="text-align:center;padding:40px 0"><p style="color:var(--dim)">Nichts gefunden mit dieser Kombi.</p><button class="btn green" onclick="resetFilters()">Filter zurücksetzen</button></div>
+
+<section class="merk" id="merk" hidden><h2 style="margin-top:0" id="merkTitle"></h2><ul id="merkList" style="margin-top:8px"></ul>
+<div class="row"><button class="btn" style="background:var(--accent2);color:#000" onclick="copyFavs()">Liste kopieren für DM</button>
+<a class="btn line" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">DM an @kayz01x</a></div></section>
+
+<section aria-label="Preise"><h2>Preise</h2><ul class="prices" id="prices"></ul>
+<p class="foot">Custom Beat oder Exclusive? Schreib kayzo direkt. <a href="https://www.tiktok.com/@kayzobeatz" target="_blank" rel="noreferrer">TikTok @kayzobeatz</a> · <a href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer">Linktree</a></p></section>
+</main>
+
+<div id="player" hidden><div class="in">
+<div class="prow"><button class="icon" aria-label="Vorheriger Beat" onclick="step(-1)">‹</button>
+<div class="pmeta"><p id="pTitle" style="font-weight:700"></p><p id="pSub" style="color:var(--dim);font-size:12px"></p><p id="pUsed" class="used"></p></div>
+<button class="icon" aria-label="Nächster Beat" onclick="step(1)">›</button>
+<button class="fav" id="pFav" aria-label="Merken">♡</button>
+<button class="icon" aria-label="Player schließen" onclick="closePlayer()">✕</button></div>
+<div class="seek" id="seekRow"><button class="bigplay" id="bigPlay" aria-label="Abspielen">▶</button>
+<span class="time" id="time">0:00 / 0:00</span><input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"></div>
+<div id="embed"></div>
+</div></div>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+const BEATS=[{"id": 1, "title": "Drop", "artist": "DonDeno x BSD x Matteozz Type", "co": "Aight08", "bpm": 103, "key": "C Minor", "date": "26.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/drop.mp3", "order": 0}, {"id": 2, "title": "Free", "artist": "Matteozz x BSD Type", "co": "Banksy", "bpm": 112, "key": "A Minor", "date": "25.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/free.mp3", "order": 1}, {"id": 3, "title": "Aura", "artist": "Kardo x Bojan Type", "co": "fourtyfivee & Harty", "bpm": 108, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/aura.mp3", "order": 2}, {"id": 4, "title": "Sprite", "artist": "Mucco x Bojan Type", "co": "Aight08", "bpm": 112, "key": "F Minor", "date": "23.12.2026", "usedIn": "Raphaa – Dont Stop", "usedUrl": "https://open.spotify.com/track/2XnZj81aeeab2TartslzKa", "file": "beats/sprite.mp3", "order": 3}, {"id": 5, "title": "Frost", "artist": "Saliou x Marlo Type", "co": "Sana", "bpm": 106, "key": "D Minor", "date": "20.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/frost.mp3", "order": 4}, {"id": 6, "title": "Fan", "artist": "Saliou x Jazeek Type", "co": "Maggaz", "bpm": 122, "key": "E Minor", "date": "15.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/fan.mp3", "order": 5}, {"id": 7, "title": "Death", "artist": "THIZZY52 x Saliou Type · Hoodtrap", "co": "Banksy", "bpm": 130, "key": "D# Minor", "date": "14.12.2026", "usedIn": "", "usedUrl": "", "file": "beats/death.mp3", "order": 6}, {"id": 8, "title": "Block", "artist": "Mucco Type", "co": "m2ik8l", "bpm": 105, "key": "C Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/block.mp3", "order": 7}, {"id": 9, "title": "Black", "artist": "Jazeek x Luciano Type", "co": "Abija", "bpm": 108, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/black.mp3", "order": 8}, {"id": 10, "title": "Simplicity", "artist": "Pajel Type", "co": "DVDN", "bpm": 125, "key": "E Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/simplicity.mp3", "order": 9}, {"id": 11, "title": "Unfair", "artist": "Pepino Type", "co": "", "bpm": 140, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/unfair.mp3", "order": 10}, {"id": 12, "title": "Connect", "artist": "Saliou x Jazeek Type", "co": "Sana", "bpm": 125, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/connect.mp3", "order": 11}, {"id": 13, "title": "Eclipse", "artist": "Dardan x Mero Type", "co": "m2ik8l", "bpm": 115, "key": "G Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/eclipse.mp3", "order": 12}, {"id": 14, "title": "Bentega", "artist": "Jazeek Type", "co": "Besi", "bpm": 105, "key": "D# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/bentega.mp3", "order": 13}, {"id": 15, "title": "VVS", "artist": "Saliou Type", "co": "Oryen", "bpm": 132, "key": "C Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/vvs.mp3", "order": 14}, {"id": 16, "title": "Invest", "artist": "Bojan x Mucco Type", "co": "stxrm808", "bpm": 112, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/invest.mp3", "order": 15}, {"id": 17, "title": "600 PS", "artist": "Bojan x Avie Type", "co": "Besi", "bpm": 95, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/600-ps.mp3", "order": 16}, {"id": 18, "title": "CC", "artist": "Bojan Type", "co": "stxrm808", "bpm": 110, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/cc.mp3", "order": 17}, {"id": 19, "title": "Smoke", "artist": "Sosa La M x Thizzy Type", "co": "Oryen", "bpm": 125, "key": "C# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/smoke.mp3", "order": 18}, {"id": 20, "title": "Afterparty", "artist": "Saliou x Marlo Type", "co": "Aight08", "bpm": 115, "key": "A Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/afterparty.mp3", "order": 19}, {"id": 21, "title": "EY", "artist": "Luciano x Jazeek Type", "co": "m2ik8l", "bpm": 105, "key": "D Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/ey.mp3", "order": 20}, {"id": 22, "title": "Gib mir noch mehr", "artist": "Bojan Type", "co": "Banksy", "bpm": 110, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/gib-mir-noch-mehr.mp3", "order": 21}, {"id": 23, "title": "Comeback", "artist": "Omar x Azet Type", "co": "stxrm808", "bpm": 122, "key": "F Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/comeback.mp3", "order": 22}, {"id": 24, "title": "HMM HMM 2", "artist": "Dardan x Azet Type", "co": "stxrm808", "bpm": 105, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/hmm-hmm-2.mp3", "order": 23}, {"id": 25, "title": "Vision", "artist": "BSD x DonDeno Type", "co": "Aight08", "bpm": 108, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/vision.mp3", "order": 24}, {"id": 26, "title": "Dope Dealn", "artist": "BSD x DonDeno Type", "co": "Besi", "bpm": 100, "key": "D# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/dope-dealn.mp3", "order": 25}, {"id": 27, "title": "Sorry", "artist": "Cave x Amo Type", "co": "Nyklace", "bpm": 114, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/sorry.mp3", "order": 26}, {"id": 28, "title": "Blend", "artist": "Jerk Drill Type", "co": "Hory", "bpm": 140, "key": "C# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/blend.mp3", "order": 27}, {"id": 29, "title": "Trap", "artist": "Saliou x Jazeek Type", "co": "Aight08", "bpm": 120, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/trap.mp3", "order": 28}, {"id": 30, "title": "Face", "artist": "Luciano x Thizzy Type", "co": "nøire", "bpm": 137, "key": "A# Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/face.mp3", "order": 29}, {"id": 31, "title": "Club", "artist": "Bojan x Samra Type", "co": "stxrm808", "bpm": 108, "key": "B Minor", "date": "", "usedIn": "", "usedUrl": "", "file": "beats/club.mp3", "order": 30}, {"id": 32, "title": "DAMN", "artist": "", "co": "stxrm808", "bpm": 97, "key": "F# Minor", "date": "", "usedIn": "NURI59 & Kibo – FÜNFNEUN", "usedUrl": "https://open.spotify.com/track/4BFq352VdsoU5r1ghTKNd6", "file": "beats/damn.mp3", "order": 31}, {"id": 33, "title": "Motion", "artist": "", "co": "YvngMonty", "bpm": 125, "key": "F Minor", "date": "", "usedIn": "Berko – KOPFF1CKS", "usedUrl": "https://open.spotify.com/track/0l57yiBwlaQRkNyKTexjX7", "file": "beats/motion.mp3", "order": 32}], SONGS=[{"title": "KOPFF1CKS", "artist": "Berko", "beat": "Motion", "spotify": "0l57yiBwlaQRkNyKTexjX7"}, {"title": "FÜNFNEUN", "artist": "NURI59 & Kibo", "beat": "DAMN", "spotify": "4BFq352VdsoU5r1ghTKNd6"}, {"title": "Dont Stop", "artist": "Raphaa", "beat": "Sprite", "spotify": "2XnZj81aeeab2TartslzKa"}];
+const PRICES=[["MP3 Lease","40 €"],["WAV Lease","80 €"],["Stems","120 €"],["Unlimited","250 €"],["Exclusive","auf Anfrage"]];
+const RANGES=[["all","Alle BPM",()=>true],["u110","unter 110",b=>b<110],["110-120","110–120",b=>b>=110&&b<=120],["121-130","121–130",b=>b>=121&&b<=130],["o130","über 130",b=>b>130]];
+let cat="beat",typeF="",bpmF="all",keyF="",coF="",onlyFavs=false,current=null,queue=[];
+let favs=[];try{favs=JSON.parse(localStorage.getItem("kayzo-favs")||"[]")}catch(e){}
+const $=id=>document.getElementById(id), audio=$("audio");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
+const fmt=s=>isFinite(s)&&s>0?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
+const types=a=>a.replace(/·.*$/,"").replace(/\bType\b/gi,"").split(/\s+x\s+|\s*&\s*|,/i).map(s=>s.trim()).filter(s=>s.length>1);
+
+$("nBeats").textContent=BEATS.length;$("nMp3").textContent=BEATS.length+"/"+BEATS.length;
+$("tabBeat").textContent="Beats ("+BEATS.length+")";
+$("songs").innerHTML=SONGS.map((s,i)=>`<div class="song"><button class="play" aria-label="${esc(s.title)} auf Spotify anhören" onclick="playSong(${i})">▶</button>
+<p style="font-weight:700;margin-top:8px">${esc(s.title)}</p><p style="color:var(--dim);font-size:14px">${esc(s.artist)}</p>
+<button class="beatbtn" onclick="playBeatByTitle('${esc(s.beat)}')">Beat: ${esc(s.beat)} ▶</button></div>`).join("");
+$("prices").innerHTML=PRICES.map(p=>`<li class="price"><span>${p[0]}</span><b>${p[1]}</b></li>`).join("")
+ +`<li class="price cta"><a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">Beat sichern → DM @kayz01x</a></li>`;
+
+const typeMap=new Map();BEATS.forEach(b=>types(b.artist).forEach(t=>typeMap.set(t,(typeMap.get(t)||0)+1)));
+$("typeChips").innerHTML=`<button class="chip on" data-t="">Alle</button>`+[...typeMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"de"))
+ .map(([n,c])=>`<button class="chip" data-t="${esc(n)}">${esc(n)} (${c})</button>`).join("");
+$("typeChips").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;typeF=typeF===b.dataset.t?"":b.dataset.t;render()};
+$("bpmChips").innerHTML=RANGES.map(r=>`<button class="chip${r[0]==="all"?" on":""}" data-b="${r[0]}">${r[1]}</button>`).join("");
+$("bpmChips").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;bpmF=b.dataset.b;render()};
+[...new Set(BEATS.map(b=>b.key))].sort().forEach(k=>$("keySel").insertAdjacentHTML("beforeend",`<option>${esc(k)}</option>`));
+[...new Set(BEATS.flatMap(b=>b.co.split(/\s*&\s*/).filter(Boolean)))].sort().forEach(k=>$("coSel").insertAdjacentHTML("beforeend",`<option>${esc(k)}</option>`));
+$("keySel").onchange=e=>{keyF=e.target.value;render()};$("coSel").onchange=e=>{coF=e.target.value;render()};
+$("search").oninput=render;$("sort").onchange=render;
+$("filterBtn").onclick=()=>{const f=$("filters");f.hidden=!f.hidden;$("filterBtn").setAttribute("aria-expanded",!f.hidden);render()};
+$("favBtn").onclick=()=>{onlyFavs=!onlyFavs;render()};
+$("tabBeat").onclick=()=>{cat="beat";render()};$("tabSong").onclick=()=>{cat="song";render()};
+$("reset").onclick=resetFilters;
+function resetFilters(){typeF="";bpmF="all";keyF="";coF="";onlyFavs=false;$("search").value="";$("keySel").value="";$("coSel").value="";render()}
+
+function matches(b,q){const hay=[b.title,b.artist,b.co,b.key,b.key.replace(/\s*minor/i,"m"),b.usedIn,b.bpm+" "+b.bpm+"bpm bpm"].join(" ").toLowerCase();
+ return q.toLowerCase().split(/\s+/).filter(Boolean).every(t=>{const m=t.match(/^(\d{2,3})(?:bpm)?$/);return m&&t.length<=6?b.bpm===+m[1]||hay.includes(t):hay.includes(t)})}
+function visible(){const q=$("search").value.trim(),range=RANGES.find(r=>r[0]===bpmF);
+ let list=BEATS.filter(b=>(!q||matches(b,q))&&(!typeF||types(b.artist).some(t=>t.toLowerCase()===typeF.toLowerCase()))
+  &&range[2](b.bpm)&&(!keyF||b.key===keyF)&&(!coF||b.co.toLowerCase().includes(coF.toLowerCase()))&&(!onlyFavs||favs.includes(b.id)));
+ const s=$("sort").value;
+ list.sort((a,b)=>s==="oldest"?b.order-a.order:s==="nameAsc"?a.title.localeCompare(b.title,"de"):s==="nameDesc"?b.title.localeCompare(a.title,"de")
+  :s==="bpmAsc"?a.bpm-b.bpm||a.title.localeCompare(b.title,"de"):s==="bpmDesc"?b.bpm-a.bpm||a.title.localeCompare(b.title,"de")
+  :s==="key"?a.key.localeCompare(b.key,"de")||a.title.localeCompare(b.title,"de"):a.order-b.order);
+ return list}
+function render(){
+ $("tabBeat").classList.toggle("on",cat==="beat");$("tabSong").classList.toggle("on",cat==="song");
+ document.querySelectorAll("#typeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.t===typeF));
+ document.querySelectorAll("#bpmChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.b===bpmF));
+ const active=[typeF,keyF,coF,bpmF!=="all"?bpmF:"",onlyFavs?"f":""].filter(Boolean).length;
+ $("filterBtn").textContent="Filter"+(active?" ("+active+" aktiv)":"")+($("filters").hidden?" ▾":" ▴");
+ $("filterBtn").classList.toggle("on",active>0||!$("filters").hidden);
+ $("favBtn").textContent="♥ Merkliste ("+favs.length+")";$("favBtn").classList.toggle("on",onlyFavs);
+ $("reset").hidden=!(active||$("search").value);
+ if(cat==="song"){$("list").innerHTML=SONGS.map((s,i)=>`<li class="beat"><button class="cover" style="background:#1db954;color:#000" aria-label="${esc(s.title)} anhören" onclick="playSong(${i})">▶</button>
+  <div class="meta"><p class="title">${esc(s.title)}</p><p class="artist">${esc(s.artist)} · prod. kayzo</p>
+  <p class="used">Beat: ${esc(s.beat)} (prod. kayzo)</p></div></li>`).join("");
+  $("hits").textContent=SONGS.length+" Treffer";$("empty").hidden=true;renderMerk();return}
+ const list=visible();queue=list;
+ $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
+ $("list").innerHTML=list.map(b=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,fav=favs.includes(b.id),h=hue(b.title);
+  return `<li class="beat${cur?" cur":""}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})"
+   style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':"▶"}</button>
+  <div class="meta"><p class="title">${esc(b.title)}</p>
+  <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
+  <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.date?`<span class="date">${b.date}</span>`:""}<span class="mp3">MP3 direkt</span></p>
+  ${b.usedIn?`<p class="used">Benutzt in: <a href="${b.usedUrl}" target="_blank" rel="noreferrer">${esc(b.usedIn)} ↗</a></p>`:""}</div>
+  <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${fav?"♥":"♡"}</button></li>`}).join("");
+ renderMerk()}
+function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=!items.length;
+ $("merkTitle").textContent="♥ Deine Merkliste ("+items.length+")";
+ $("merkList").innerHTML=items.map(b=>`<li><span><b>${esc(b.title)}</b>${b.artist?` <span style="color:var(--dim)">· ${esc(b.artist)}</span>`:""} <span style="color:var(--accent)">· ${b.bpm} BPM</span></span>
+ <button aria-label="${esc(b.title)} entfernen" onclick="toggleFav(${b.id})" style="color:var(--dim);padding:0 8px">✕</button></li>`).join("")}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
+ try{localStorage.setItem("kayzo-favs",JSON.stringify(favs))}catch(e){}render();syncPlayer()}
+async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
+ const text="Yo kayzo, ich feier diese Beats:\n"+items.map(b=>`• ${b.title}${b.artist?" ("+b.artist+")":""} – ${b.bpm} BPM, ${b.key}${b.usedIn?" (benutzt in "+b.usedIn+")":""}`).join("\n")+"\nWas geht preislich?";
+ try{await navigator.clipboard.writeText(text);$("notice").textContent="Merkliste kopiert – einfach in die DM einfügen."}
+ catch(e){$("notice").textContent="Kopieren ging nicht. Merkliste steht unten."}}
+
+function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
+function closePlayer(){audio.pause();current=null;$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
+function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
+ $("pFav").textContent=fav?"♥":"♡";$("pFav").classList.toggle("on",fav);
+ $("bigPlay").textContent=audio.paused?"▶":"❚❚"}
+$("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
+function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";
+ $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
+ $("pUsed").innerHTML=b.usedIn?`Benutzt in: <a href="${b.usedUrl}" target="_blank" rel="noreferrer">${esc(b.usedIn)} ↗</a>`:"";
+ showPlayer();
+ if(!audio.src.endsWith(b.file)){audio.src=b.file;audio.load()}else audio.currentTime=0;
+ audio.play().catch(()=>{$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."});
+ syncPlayer();render()}
+function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
+ if(current&&current.id===id){audio.paused?audio.play():audio.pause();syncPlayer();render();return}startBeat(b)}
+function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
+function playSong(i){const s=SONGS[i];audio.pause();current={title:s.title};
+ $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").textContent="";
+ $("seekRow").style.display="none";showPlayer();
+ $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
+ render()}
+function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
+ const i=current?list.findIndex(b=>b.id===current.id):-1;
+ startBeat(list[i<0?(d===1?0:list.length-1):(i+d+list.length)%list.length])}
+$("bigPlay").onclick=()=>{if(!current||!current.id)return;audio.paused?audio.play():audio.pause()};
+audio.onplay=audio.onpause=()=>{syncPlayer();render()};
+audio.ontimeupdate=()=>{$("time").textContent=fmt(audio.currentTime)+" / "+fmt(audio.duration);
+ $("seek").max=audio.duration||0;$("seek").value=audio.currentTime};
+audio.onloadedmetadata=audio.ontimeupdate;audio.onended=()=>step(1);
+$("seek").oninput=e=>{audio.currentTime=+e.target.value};
+render();
+</script></body></html>
