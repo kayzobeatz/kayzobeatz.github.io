@@ -39,6 +39,7 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 .artist{color:var(--dim);font-size:14px}.tags{font-size:12px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
 .tags .bpm,.tags .mp3{color:var(--accent)}.tags .date{color:var(--dim)}
 .used{color:var(--accent2);font-size:12px;font-weight:700;margin-top:4px!important}
+.dl{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:20px;font-weight:900;text-decoration:none}.dl:hover,.dl:focus{background:var(--accent);color:var(--on);outline:none}
 .fav{width:44px;height:44px;flex:none;border-radius:50%;font-size:20px;color:var(--dim)}.fav.on{color:var(--accent2)}
 .eq{display:flex;align-items:flex-end;gap:4px;height:20px}.eq i{width:6px;height:100%;background:var(--accent);border-radius:3px;animation:eq .9s ease-in-out infinite alternate;transform-origin:bottom}
 .eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}
@@ -104,6 +105,7 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 <div class="prow"><button class="icon" aria-label="Vorheriger Beat" onclick="step(-1)">‹</button>
 <div class="pmeta"><p id="pTitle" style="font-weight:700"></p><p id="pSub" style="color:var(--dim);font-size:12px"></p><p id="pUsed" class="used"></p></div>
 <button class="icon" aria-label="Nächster Beat" onclick="step(1)">›</button>
+<a class="dl" id="pDl" href="#" download aria-label="Beat MP3 herunterladen" title="MP3 herunterladen">⬇</a>
 <button class="fav" id="pFav" aria-label="Merken">♡</button>
 <button class="icon" aria-label="Player schließen" onclick="closePlayer()">✕</button></div>
 <div class="seek" id="seekRow"><button class="bigplay" id="bigPlay" aria-label="Abspielen">▶</button>
@@ -180,6 +182,7 @@ function render(){
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
   <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.date?`<span class="date">${b.date}</span>`:""}<span class="mp3">MP3 direkt</span></p>
   ${b.usedIn?`<p class="used">Benutzt in: <a href="${b.usedUrl}" target="_blank" rel="noreferrer">${esc(b.usedIn)} ↗</a></p>`:""}</div>
+  <a class="dl" href="${b.file}" download="${b.file.split('/').pop()}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen">⬇</a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${fav?"♥":"♡"}</button></li>`}).join("");
  renderMerk()}
 function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=!items.length;
@@ -202,6 +205,7 @@ $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
  $("pUsed").innerHTML=b.usedIn?`Benutzt in: <a href="${b.usedUrl}" target="_blank" rel="noreferrer">${esc(b.usedIn)} ↗</a>`:"";
+ const dl=$("pDl");dl.href=b.file;dl.download=b.file.split("/").pop();dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();
  if(!audio.src.endsWith(b.file)){audio.src=b.file;audio.load()}else audio.currentTime=0;
  audio.play().catch(()=>{$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."});
@@ -211,7 +215,7 @@ function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
 function playSong(i){const s=SONGS[i];audio.pause();current={title:s.title};
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").textContent="";
- $("seekRow").style.display="none";showPlayer();
+ $("seekRow").style.display="none";$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
  render()}
 function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
