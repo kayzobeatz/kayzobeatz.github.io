@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0017-doppeltipp-zoom-raus">
+<meta name="kayzo-version" content="2026-12-27-0018-vorspulen-fix">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -1825,7 +1825,7 @@ if(lyricsH)applyLyricsH(lyricsH,false);
 })();
 
 function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
-function closePlayer(){switchToken++;intendedPlay=false;clearLoading();clearTimeout(preloadTimer);pendingPreload=null;cancelPreload();audio.pause();lyricsOpen=false;syncLyrics();current=null;npDismissedId=null;hideNowPanel();$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
+function closePlayer(){switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearTimeout(preloadTimer);pendingPreload=null;cancelPreload();audio.pause();lyricsOpen=false;syncLyrics();current=null;npDismissedId=null;hideNowPanel();$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
 function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("pFav").innerHTML=ICO.heart(fav);$("pFav").classList.toggle("on",fav);
  $("npFav").innerHTML=ICO.heart(fav);$("npFav").classList.toggle("on",fav);
@@ -1862,6 +1862,7 @@ function cancelPreload(){try{preloadEl.pause();preloadEl.removeAttribute("src");
 function startBeat(b){
  if(!current||current.id!==b.id)npDismissedId=null;
  const token=++switchToken;
+ if(typeof resetSeek==="function")resetSeek();
  clearTimeout(preloadTimer);pendingPreload=null;
  stopPreloadExcept(b);intendedPlay=true;
  current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";$("lyricsDrag").style.display="flex";syncLyrics();
@@ -1888,7 +1889,7 @@ function toggleBeat(id){const b=BEATS.find(x=>x.id===id);if(!b)return;
   syncPlayer();updatePlayingUI();return}
  setLoading(id);startBeat(b)}
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
-function playSong(i){const s=SONGS[i];switchToken++;intendedPlay=false;clearLoading();clearTimeout(preloadTimer);pendingPreload=null;cancelPreload();audio.pause();current={title:s.title};hideNowPanel();
+function playSong(i){const s=SONGS[i];switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearTimeout(preloadTimer);pendingPreload=null;cancelPreload();audio.pause();current={title:s.title};hideNowPanel();
  $("pCover").innerHTML="";$("pCover").style.display="none";
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
  $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";$("lyricsDrag").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
@@ -1899,22 +1900,93 @@ function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
  startBeat(list[i<0?(d===1?0:list.length-1):(i+d+list.length)%list.length])}
 $("bigPlay").onclick=()=>{if(current&&current.id)toggleBeat(current.id)};
 audio.onplay=audio.onpause=()=>{syncPlayer();updatePlayingUI()};
-audio.addEventListener("playing",()=>{clearLoading();if(current&&current.id)preloadAround(current)});
-audio.addEventListener("canplay",()=>{if(intendedPlay)clearLoading()});
+// Vorspulen: Beim Ziehen wird gedrosselt live gesucht, beim Loslassen
+// (change/pointerup) sofort fest committed. seeking bleibt bis zum
+// seeked-Event an, damit timeupdate Slider/Zeit nicht auf die alte
+// Position zuruecksetzen kann, bevor der Seek fertig ist.
+let seeking=false,seekPointer=false,seekTarget=null,seekTimer=0,seekFallback=0,lastSeekAt=0,lastFinalSeekAt=0,lastFinalSeekValue=null;
+function seekUI(v){
+ if(isFinite(audio.duration)&&audio.duration>0)$("seek").max=audio.duration;
+ $("seek").value=v;$("timeCur").textContent=fmt(v);
+ $("timeDur").textContent=fmt(audio.duration);
+ $("seek").style.setProperty("--seek",(audio.duration?v/audio.duration*100:0)+"%");
+}
+function syncSeekUI(){seekUI(audio.currentTime)}
+function seekBuffered(v){
+ try{for(let i=0;i<audio.buffered.length;i++){if(v>=audio.buffered.start(i)&&v<=audio.buffered.end(i))return true}}catch(e){}
+ return false;
+}
+function finishSeek(){
+ clearTimeout(seekFallback);seeking=false;seekTarget=null;lastFinalSeekValue=null;
+ clearLoading();syncSeekUI();
+ if(intendedPlay&&audio.paused&&current&&current.id){const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
+ if(current&&current.id&&!audio.paused)preloadAround(current);
+}
+function commitSeek(v,final){
+ if(!current||!current.id||!isFinite(audio.duration)||audio.duration<=0)return;
+ v=Math.min(Math.max(0,v),Math.max(0,audio.duration-.05));
+ const now=Date.now();
+ if(final&&lastFinalSeekValue!==null&&Math.abs(v-lastFinalSeekValue)<.05&&now-lastFinalSeekAt<350)return;
+ seeking=true;seekTarget=v;seekUI(v);
+ // Fremder Preload darf dem Seek keine Bandbreite wegnehmen.
+ clearTimeout(preloadTimer);pendingPreload=null;stopPreloadExcept(current);
+ if(!final&&now-lastSeekAt<160)return;
+ lastSeekAt=now;
+ try{
+  if(!final&&typeof audio.fastSeek==="function")audio.fastSeek(v);
+  else audio.currentTime=v;
+ }catch(e){try{audio.currentTime=v}catch(e2){}}
+ if(final){
+  lastFinalSeekAt=now;lastFinalSeekValue=v;
+  if(!seekBuffered(v))setLoading(current.id);
+  if(intendedPlay&&audio.paused){const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
+  clearTimeout(seekFallback);
+  seekFallback=setTimeout(()=>{
+   if(seekTarget===null||seekPointer)return;
+   if(Math.abs(audio.currentTime-seekTarget)<1.25){finishSeek();return}
+   // seeked kam nicht (z. B. Pause auf iOS): einmal sauber erneut setzen.
+   try{audio.currentTime=seekTarget}catch(e){}
+   seekFallback=setTimeout(()=>{if(seekTarget!==null&&!seekPointer)finishSeek()},1200);
+  },1200);
+ }
+}
+function resetSeek(){clearTimeout(seekTimer);clearTimeout(seekFallback);seeking=false;seekPointer=false;seekTarget=null;lastFinalSeekValue=null}
+audio.addEventListener("playing",()=>{
+ if(seekTarget!==null&&Math.abs(audio.currentTime-seekTarget)<1.25&&!seekPointer)finishSeek();
+ else{clearLoading();if(current&&current.id)preloadAround(current)}
+});
+audio.addEventListener("canplay",()=>{if(intendedPlay||seekTarget!==null)clearLoading()});
+audio.addEventListener("seeked",()=>{if(!seekPointer)finishSeek()});
 audio.addEventListener("pause",()=>{if(!intendedPlay)clearLoading()});
-audio.addEventListener("error",()=>{intendedPlay=false;clearLoading()},true);
+audio.addEventListener("error",()=>{intendedPlay=false;resetSeek();clearLoading()},true);
 ["waiting","stalled"].forEach(ev=>audio.addEventListener(ev,()=>{
  if(current&&current.id&&preloadEl.dataset.file&&preloadEl.dataset.file!==current.file){clearTimeout(preloadTimer);cancelPreload()}
+ if(seeking&&current&&current.id)setLoading(current.id);
 }));
-let seeking=false;
-audio.ontimeupdate=()=>{if(seeking)return;
- $("timeCur").textContent=fmt(audio.currentTime);$("timeDur").textContent=fmt(audio.duration);$("seek").style.setProperty("--seek",(audio.duration?audio.currentTime/audio.duration*100:0)+"%");
- $("seek").max=audio.duration||0;$("seek").value=audio.currentTime};
-audio.onloadedmetadata=audio.ontimeupdate;audio.onended=()=>step(1);
-$("seek").oninput=e=>{seeking=true;const v=+e.target.value;
- $("timeCur").textContent=fmt(v);
- $("seek").style.setProperty("--seek",(audio.duration?v/audio.duration*100:0)+"%")};
-$("seek").onchange=e=>{audio.currentTime=+e.target.value;seeking=false};
+audio.ontimeupdate=()=>{
+ if(seeking||seekPointer){if(seekTarget!==null)seekUI(seekTarget);return}
+ syncSeekUI();
+};
+audio.onloadedmetadata=()=>{if(seeking||seekPointer){if(seekTarget!==null)seekUI(seekTarget)}else syncSeekUI()};
+audio.addEventListener("durationchange",audio.onloadedmetadata);
+audio.onended=()=>{if(!seeking)step(1)};
+$("seek").addEventListener("pointerdown",()=>{
+ seekPointer=true;seeking=true;seekTarget=+$("seek").value;
+ clearTimeout(preloadTimer);pendingPreload=null;if(current)stopPreloadExcept(current);
+});
+$("seek").oninput=e=>{
+ const v=+e.target.value;seeking=true;seekTarget=v;seekUI(v);
+ clearTimeout(seekTimer);
+ // Live beim Ziehen, aber gedrosselt, damit keine Seek-Flut entsteht.
+ seekTimer=setTimeout(()=>commitSeek(+$("seek").value,false),140);
+};
+const endSeek=e=>{
+ seekPointer=false;clearTimeout(seekTimer);
+ commitSeek(+e.target.value,true);
+};
+$("seek").onchange=endSeek;
+$("seek").addEventListener("pointerup",endSeek);
+$("seek").addEventListener("pointercancel",endSeek);
 
 
 let actx=null,gainNode=null,analyserNode=null,lastVol=100;
