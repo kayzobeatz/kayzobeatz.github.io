@@ -20,7 +20,7 @@ h1{font-size:60px;line-height:1;margin:4px 0;font-weight:900;letter-spacing:-.02
 .socials a:hover{border-color:var(--accent);color:var(--accent)}
 .socials .ico{width:20px;height:20px}
 h2 .ico,.pill .ico,.tab .ico{margin-right:6px}
-.usedLink .ico{width:21px;height:21px}
+.usedLink .ico{width:18px;height:18px;display:block}
 .foot a{display:inline-flex;align-items:center;gap:5px}
 .price.cta a{display:inline-flex;align-items:center;gap:8px}
 #pUsed a{display:inline-flex;align-items:center;gap:5px;color:#1db954;text-decoration:none}
@@ -46,10 +46,11 @@ ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
 li.beat{background:var(--surface);border-radius:var(--r);padding:12px;display:flex;gap:12px;align-items:center;height:88px;min-height:88px}
 li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 .cover{width:56px;height:56px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;line-height:1;padding:0}
-.meta{min-width:0;flex:1;display:grid;grid-template-rows:24px 20px 18px;align-content:center}.meta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{min-width:0;flex:1;display:grid;grid-template-rows:24px 20px 18px;align-content:center}.meta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title{font-size:17px;font-weight:700;line-height:24px;display:flex;align-items:center;gap:6px;min-width:0}.tname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songArtist{display:flex;align-items:center;gap:6px;min-width:0}.songArtist .ico{width:16px;height:16px;display:block;flex:none}.songArtist span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .artist{color:var(--dim);font-size:14px;line-height:20px}.tags{font-size:12px;font-weight:600;display:flex;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;margin-top:2px;line-height:16px}.tags span{white-space:nowrap}
 .tags .bpm,.tags .mp3{color:var(--accent)}.tags .date{color:var(--dim)}
-.used{color:var(--accent2);font-size:12px;font-weight:700}.usedLink{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #1db954;color:#1db954;display:grid;place-items:center;text-decoration:none;font-weight:900;font-size:16px}.usedSpacer{flex:none;width:38px;height:38px}
+.used{color:var(--accent2);font-size:12px;font-weight:700}.usedLink{flex:none;width:24px;height:24px;border-radius:50%;color:#1db954;display:grid;place-items:center;text-decoration:none;line-height:1}.usedLink:hover{filter:brightness(1.15)}.usedLink:focus-visible{outline:2px solid #1db954;outline-offset:2px}
 .dl{height:38px;padding:0 14px;flex:none;border-radius:999px;background:#00e5a0;color:#022018;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.03em;line-height:1;text-decoration:none;box-shadow:0 4px 14px rgba(0,229,160,.22);transition:transform .15s ease,filter .15s ease}.dl svg{width:16px;height:16px;flex:none;display:block}.dl:hover{filter:brightness(1.08);transform:translateY(-1px)}.dl:active{transform:translateY(0)}.dl:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}@media(max-width:480px){.dl{height:36px;padding:0 11px;font-size:12px;gap:5px}.dl svg{width:15px;height:15px}#player .icon,#player .fav{width:38px;height:38px}}
 .fav{width:44px;height:44px;flex:none;border-radius:50%;color:var(--dim);display:grid;place-items:center;padding:0;line-height:1}.fav .ico{width:21px;height:21px;display:block}.fav.on{color:var(--ice);filter:drop-shadow(0 0 6px rgba(0,217,255,.85))}
 #favBtn{display:inline-flex;align-items:center;gap:6px}#favBtn .ico{width:15px;height:15px}
@@ -213,7 +214,7 @@ const dlName=b=>{const type=b.artist.replace(/\s*·\s*/g," ").trim(),key="#"+b.k
 $("nBeats").textContent=BEATS.length;$("nMp3").textContent=BEATS.length+"/"+BEATS.length;
 $("tabBeat").textContent="Beats ("+BEATS.length+")";
 $("songs").innerHTML=SONGS.map((s,i)=>`<div class="song"><button class="play" aria-label="${esc(s.title)} auf Spotify anhören" onclick="playSong(${i})"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
-<p style="font-weight:700;margin-top:8px">${esc(s.title)}</p><p style="color:#1db954;font-size:14px">${ICO.spotify}<span style="color:var(--dim)">${esc(s.artist)}</span></p>
+<p style="font-weight:700;margin-top:8px">${esc(s.title)}</p><p class="songArtist" style="color:#1db954;font-size:14px">${ICO.spotify}<span style="color:var(--dim)">${esc(s.artist)}</span></p>
 <button class="beatbtn" onclick="playBeatByTitle('${esc(s.beat)}')">Beat: ${esc(s.beat)}<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button></div>`).join("");
 $("prices").innerHTML=PRICES.map(p=>`<li class="price"><span>${p[0]}</span><b>${p[1]}</b></li>`).join("")
  +`<li class="price cta"><a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">${ICO.instagram}Beat sichern<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h14"/><path d="m13.5 6 6 6-6 6"/></svg>DM @kayz01x</a></li>`;
@@ -256,19 +257,18 @@ function render(){
  $("favBtn").innerHTML=ICO.heart(true)+"Merkliste ("+favs.length+")";$("favBtn").classList.toggle("on",onlyFavs);
  $("reset").hidden=!(active||$("search").value);
  if(cat==="song"){$("list").innerHTML=SONGS.map((s,i)=>`<li class="beat"><button class="cover" style="background:#1db954;color:#000" aria-label="${esc(s.title)} anhören" onclick="playSong(${i})"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
-  <div class="meta"><p class="title">${esc(s.title)}</p><p class="artist">${esc(s.artist)} · prod. kayzo</p>
-<p class="tags"><span class="mp3">Beat: ${esc(s.beat)}</span></p></div><a class="usedLink" href="https://open.spotify.com/track/${s.spotify}" target="_blank" rel="noreferrer" aria-label="${esc(s.title)} auf Spotify öffnen" title="Auf Spotify öffnen">${ICO.spotify}</a></li>`).join("");
+  <div class="meta"><p class="title"><span class="tname">${esc(s.title)}</span><a class="usedLink" href="https://open.spotify.com/track/${s.spotify}" target="_blank" rel="noreferrer" aria-label="${esc(s.title)} auf Spotify öffnen" title="Auf Spotify öffnen">${ICO.spotify}</a></p><p class="artist">${esc(s.artist)} · prod. kayzo</p>
+<p class="tags"><span class="mp3">Beat: ${esc(s.beat)}</span></p></div></li>`).join("");
   $("hits").textContent=SONGS.length+" Treffer";$("empty").hidden=true;renderMerk();return}
  const list=visible();queue=list;
  $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
  $("list").innerHTML=list.map(b=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,fav=favs.includes(b.id),h=hue(b.title);
   return `<li class="beat${cur?" cur":""}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})"
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</button>
-  <div class="meta"><p class="title">${esc(b.title)}</p>
+  <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
   <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.date?`<span class="date">${b.date}</span>`:""}<span class="mp3">${fav?esc(versionOf(b.id))+" · "+versionPrice(versionOf(b.id))+" €":"MP3 direkt"}</span></p>
 </div>
-  ${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:`<span class="usedSpacer" aria-hidden="true"></span>`}
   <a class="dl" href="${b.file}" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${ICO.heart(fav)}</button></li>`}).join("");
  renderMerk()}
