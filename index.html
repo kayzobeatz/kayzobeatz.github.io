@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0016-fuenf-stile-lyrics-fix">
+<meta name="kayzo-version" content="2026-12-27-0017-doppeltipp-zoom-raus">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -377,11 +377,13 @@ body.lyrics-open #player{max-height:100dvh;overflow-y:auto;overscroll-behavior:c
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
-   Zoom ist wieder erlaubt: keine touch-action-Sperre auf der Seite, nur
-   Slider/Textfeld behalten pan-y, damit Ziehen/Scrollen dort sauber geht. */
-html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:76px;scroll-padding-bottom:400px}
+   Pinch-Zoom bleibt erlaubt, Doppeltipp-Zoom ist aus: manipulation =
+   Scrollen + Pinch-Zoom, aber kein Doppel-Tap-Zoom. Nur Slider/Textfeld
+   behalten pan-y, damit Ziehen/Scrollen dort sauber geht. */
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:76px;scroll-padding-bottom:400px;touch-action:manipulation}
 body.lyrics-open{scroll-padding-bottom:min(82dvh,820px)}
 *{-webkit-tap-highlight-color:transparent}
+body,button,a,input,select,label,summary,[role=button]{touch-action:manipulation}
 img,canvas,iframe,video{max-width:100%}
 input[type=range]{touch-action:pan-y}
 textarea{touch-action:pan-y}
@@ -2058,6 +2060,12 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
  drawOne(L,false);drawOne(R,true);                    // ruhige Idle-Linie von Anfang an
 })();
 render();
+// Doppeltipp-/Doppelklick-Zoom verhindern, Pinch-Zoom bleibt erlaubt.
+// Nur das Default-Verhalten stoppen, Klicks/Taps auf Buttons laufen weiter.
+document.addEventListener("dblclick",function(e){
+ if(e.target.closest("input,textarea,select"))return;
+ e.preventDefault();
+},{passive:false});
 
 </script>
 
