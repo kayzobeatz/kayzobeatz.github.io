@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2303-scroll-leicht">
+<meta name="kayzo-version" content="2026-12-26-2310-direkt-clean">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -284,6 +284,20 @@ li.beat.cur{background:#121c13}
 .socials a,.price,.song,.tab,.chip,.cover,.fav,.bigplay,.dl,.merkActions .btn,input[type=search],select{transition:none}
 button:active,.btn:active,.socials a:active{transform:none}
 @media(hover:none){li.beat:hover,.song:hover,.price:hover,.socials a:hover,.cover:hover,.fav:hover,.bigplay:hover,.chip:hover,.tab:hover{transform:none}}
+
+/* Rapper-Cover: Bilder der Type-Rapper, bei zwei/drei Namen als Collage */
+.cover{position:relative;overflow:hidden;background:#101510}
+.coverImgs{position:absolute;inset:0;display:flex}
+.coverImgs img{flex:1 1 0;min-width:0;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.coverImgs img+img{border-left:2px solid rgba(0,0,0,.6)}
+.coverIcon{position:relative;z-index:2;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.58);color:#fff;display:grid;place-items:center}
+.coverIcon .arrow{width:16px;height:16px}
+.coverIcon .eq{height:14px;gap:3px}.coverIcon .eq i{width:4px}
+.pcover{width:54px;height:54px;flex:none;border-radius:14px;overflow:hidden;display:flex;background:#101510}
+.pcover img{flex:1 1 0;min-width:0;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.pcover img+img{border-left:2px solid rgba(0,0,0,.6)}
+.coverLogo{flex:1 1 0;background:var(--logo) center/cover no-repeat}
+@media(max-width:480px){.pcover{width:46px;height:46px;border-radius:12px}.coverIcon{width:27px;height:27px}}
 </style></head><body>
 <main id="main">
 <header>
@@ -335,6 +349,7 @@ button:active,.btn:active,.socials a:active{transform:none}
 
 <div id="player" hidden><div class="in">
 <div class="prow">
+<div class="pcover" id="pCover" aria-hidden="true"></div>
 <div class="pmeta"><p id="pTitle" style="font-weight:700"></p><p id="pSub" style="color:var(--dim);font-size:12px"></p><p id="pUsed" class="used" hidden></p></div>
 <a class="dl" id="pDl" href="#" download aria-label="Beat MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
 <button class="fav" id="pFav" aria-label="Merken"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
@@ -380,15 +395,12 @@ function preloadAround(b){
  const tryLoad=()=>{
   if(!current||current.id!==b.id)return;
   let buffered=0;try{if(audio.buffered.length)buffered=audio.buffered.end(audio.buffered.length-1)-audio.currentTime}catch(e){}
-  if(audio.paused||buffered>6||audio.readyState>=4)preloadBeat(next);
+  if(buffered>15||audio.readyState>=4)preloadBeat(next);
   else preloadTimer=setTimeout(tryLoad,3000);
  };
- preloadTimer=setTimeout(tryLoad,1500);
+ preloadTimer=setTimeout(tryLoad,4000);
 }
-function preloadVisible(list){
- if(current&&!audio.paused)return;
- preloadBeat(list[0]);
-}
+function preloadVisible(list){/* kein Preload: Tap startet direkt, keine doppelte MP3-Ladung */}
 // Wechsel direkt und stabil, keine Verzögerung.
 let switchToken=0;
 
@@ -402,6 +414,10 @@ ICO.close='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const fmt=s=>isFinite(s)&&s>0?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 const types=a=>a.replace(/·.*$/,"").replace(/\bType\b/gi,"").split(/\s+x\s+|\s*&\s*|,/i).map(s=>s.trim()).filter(s=>s.length>1);
+const COVER_FILES={"dardan":"covers/dardan.jpg","dondeno":"covers/dondeno.jpg","bsd":"covers/bsd.jpg","matteozz":"covers/matteozz.jpg","kardo":"covers/kardo.jpg","bojan":"covers/bojan.jpg","mucco":"covers/mucco.jpg","saliou":"covers/saliou.jpg","marlo":"covers/marlo.jpg","jazeek":"covers/jazeek.jpg","thizzy52":"covers/thizzy52.jpg","thizzy":"covers/thizzy52.jpg","luciano":"covers/luciano.jpg","pajel":"covers/pajel.jpg","pepino":"covers/pepino.jpg","mero":"covers/mero.jpg","avie":"covers/avie.jpg","sosa la m":"covers/sosa-la-m.jpg","omar":"covers/omar.jpg","azet":"covers/azet.jpg","cave":"covers/cave.jpg","amo":"covers/amo.jpg","samra":"covers/samra.jpg"};
+const coverImgs=b=>{const imgs=types(b.artist).map(t=>COVER_FILES[t.toLowerCase()]).filter(Boolean).slice(0,3)
+ .map(src=>`<img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`).join("");
+ return imgs||'<span class="coverLogo"></span>'};
 const dlName=b=>{const type=b.artist.replace(/\s*·\s*/g," ").trim(),key="#"+b.key.replace(/\s*Minor/i,"m").replace(/\s+/g,""),co=b.co.split(/\s*&\s*/).filter(Boolean).map(c=>"@"+c.replace(/\s+/g,"")).join(" ");
  return [type?"["+type+"]":"",b.title,b.bpm,key,"@kayzo",co].filter(Boolean).join(" ")+".mp3"};
 
@@ -456,8 +472,8 @@ function render(){
  const list=visible();queue=list;
  $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
  $("list").innerHTML=list.map(b=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,fav=favs.includes(b.id),h=hue(b.title);
-  return `<li class="beat${cur?" cur":""}" data-id="${b.id}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})" onpointerenter="preloadBeat(BEATS.find(x=>x.id===${b.id}))" ontouchstart="preloadBeat(BEATS.find(x=>x.id===${b.id}))" onpointerdown="preloadBeat(BEATS.find(x=>x.id===${b.id}))" onfocus="preloadBeat(BEATS.find(x=>x.id===${b.id}))"
-   style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</button>
+  return `<li class="beat${cur?" cur":""}" data-id="${b.id}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})" onpointerdown="ensureAudioGraph()"
+   style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))"><span class="coverImgs">${coverImgs(b)}</span><span class="coverIcon" data-icon="${playing?"eq":"play"}">${playing?'<span class="eq"><i></i><i></i><i></i></span>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</span></button>
   <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
   <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span><span class="mp3">${fav?esc(versionOf(b.id))+" · "+versionPrice(versionOf(b.id))+" €":"MP3 direkt"}</span></p>
@@ -500,10 +516,10 @@ function updatePlayingUI(){
  document.querySelectorAll("#list .beat[data-id]").forEach(li=>{
   const cur=current&&+li.dataset.id===current.id,playing=cur&&!audio.paused;
   li.classList.toggle("cur",!!cur);
-  const cover=li.querySelector(".cover");
-  if(cover){const want=playing?"eq":"play";
-   if(cover.dataset.icon!==want){cover.dataset.icon=want;
-    cover.innerHTML=playing?'<span class="eq"><i></i><i></i><i></i></span>':PLAY_SVG}}
+  const icon=li.querySelector(".coverIcon");
+  if(icon){const want=playing?"eq":"play";
+   if(icon.dataset.icon!==want){icon.dataset.icon=want;
+    icon.innerHTML=playing?'<span class="eq"><i></i><i></i><i></i></span>':PLAY_SVG}}
  });
 }
 function microFade(action){
@@ -521,19 +537,19 @@ function cancelPreload(){try{preloadEl.pause();preloadEl.removeAttribute("src");
 function startBeat(b){
  const token=++switchToken;
  clearTimeout(preloadTimer);pendingPreload=null;
- if(preloadEl.dataset.file&&preloadEl.dataset.file!==b.file)cancelPreload();
- ensureAudioGraph();
+ if(preloadEl.dataset.file)cancelPreload();
  current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";
+ $("pCover").innerHTML=coverImgs(b);$("pCover").style.display=coverImgs(b)?"flex":"none";
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
  else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();
  $("seek").value=0;$("seek").max=0;$("timeCur").textContent="0:00";$("timeDur").textContent="0:00";$("seek").style.setProperty("--seek","0%");$("notice").textContent="";
- syncPlayer();updatePlayingUI();
  if(!audio.src.endsWith(b.file)){audio.src=b.file}
  else{try{audio.currentTime=0}catch(e){}}
- const p=audio.play();
+ const p=audio.play();ensureAudioGraph();
+ syncPlayer();updatePlayingUI();
  if(p&&p.catch)p.catch(()=>{if(token===switchToken)$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."});
  preloadAround(b);
 }
@@ -544,6 +560,7 @@ function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
   syncPlayer();updatePlayingUI();return}startBeat(b)}
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
 function playSong(i){const s=SONGS[i];switchToken++;audio.pause();current={title:s.title};
+ $("pCover").innerHTML="";$("pCover").style.display="none";
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
  $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
