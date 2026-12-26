@@ -7,7 +7,7 @@
 <style>
 :root{color-scheme:dark;--bg:#040805;--surface:#0c120d;--surface2:#141d15;--text:#fff;--dim:#a8b8ab;--border:#22301f;--accent:#2bff62;--on:#03170a;--accent2:#c6ff00;--r:14px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif}
-main{max-width:768px;margin:auto;padding:32px 16px 48px}main.playing{padding-bottom:320px}
+main{max-width:768px;margin:auto;padding:32px 16px 48px}main.playing{padding-bottom:380px}
 a{color:inherit}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;min-height:36px}
 .kicker{color:var(--accent);font-weight:700;font-size:14px;margin:0}
 h1{font-size:60px;line-height:1;margin:4px 0;font-weight:900;letter-spacing:-.02em}h1 span{color:var(--accent)}
@@ -56,6 +56,10 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 .icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:18px}
 .bigplay{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on);font-weight:900;display:grid;place-items:center}
 .seek{display:flex;align-items:center;gap:12px;margin-top:8px}.seek input{flex:1;accent-color:var(--accent);min-width:0}
+.vol{display:flex;align-items:center;gap:10px;margin-top:4px}.vol input{flex:1;accent-color:var(--accent);min-width:0;max-width:220px}
+.volbtn{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:16px}
+.vol label{font-size:12px;color:var(--dim);font-weight:600}.volpct{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums;min-width:36px}
+.topinfo h2{margin-top:18px;font-size:20px}.topinfo .foot{margin:8px 0 0}
 .time{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 .notice{color:var(--accent);font-size:14px;font-weight:600}
@@ -65,6 +69,8 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 <header>
 <p class="kicker">kayzo made another one</p><h1>KAYZO<span>.</span></h1>
 <p class="desc">Hör dir die neuesten Beats an und markiere deine Favoriten.</p>
+<section class="topinfo" aria-label="Preise und Infos"><h2>Preise</h2><ul class="prices" id="prices"></ul>
+<p class="foot">Custom Beat oder Exclusive? Schreib kayzo direkt. <a href="https://www.tiktok.com/@kayzobeatz" target="_blank" rel="noreferrer">TikTok @kayzobeatz</a> · <a href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer">Linktree</a></p></section>
 <div class="pills"><span class="pill"><b id="nBeats"></b> Beats</span><span class="pill"><b>3</b> Songs auf Spotify</span><span class="pill"><b id="nMp3"></b> Beats als MP3 direkt abspielbar</span></div>
 <div class="row" style="margin:0"><a class="btn green" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">Beat anfragen · DM @kayz01x</a><a class="btn line" href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer">Alle Links</a></div>
 <p class="notice" id="notice" role="status"></p>
@@ -97,8 +103,6 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 <div class="row"><button class="btn" style="background:var(--accent2);color:#000" onclick="copyFavs()">Liste kopieren für DM</button>
 <a class="btn line" href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">DM an @kayz01x</a></div></section>
 
-<section aria-label="Preise"><h2>Preise</h2><ul class="prices" id="prices"></ul>
-<p class="foot">Custom Beat oder Exclusive? Schreib kayzo direkt. <a href="https://www.tiktok.com/@kayzobeatz" target="_blank" rel="noreferrer">TikTok @kayzobeatz</a> · <a href="https://linktr.ee/kayz01x" target="_blank" rel="noreferrer">Linktree</a></p></section>
 </main>
 
 <div id="player" hidden><div class="in">
@@ -110,6 +114,9 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 <button class="icon" aria-label="Player schließen" onclick="closePlayer()">✕</button></div>
 <div class="seek" id="seekRow"><button class="bigplay" id="bigPlay" aria-label="Abspielen">▶</button>
 <span class="time" id="time">0:00 / 0:00</span><input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"></div>
+<div class="vol" id="volRow"><button class="volbtn" id="volBtn" aria-label="Stumm schalten">🔊</button>
+<label for="volume">Lautstärke</label><input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100">
+<span class="volpct" id="volPct">100%</span></div>
 <div id="embed"></div>
 </div></div>
 <audio id="audio" preload="auto"></audio>
@@ -204,7 +211,7 @@ function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("pFav").textContent=fav?"♥":"♡";$("pFav").classList.toggle("on",fav);
  $("bigPlay").textContent=audio.paused?"▶":"❚❚"}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
-function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";
+function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";$("volRow").style.display="flex";ensureAudioGraph();
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
  $("pUsed").innerHTML=b.usedIn?`Benutzt in: <a href="${b.usedUrl}" target="_blank" rel="noreferrer">${esc(b.usedIn)} ↗</a>`:"";
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
@@ -217,7 +224,7 @@ function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
 function playSong(i){const s=SONGS[i];audio.pause();current={title:s.title};
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").textContent="";
- $("seekRow").style.display="none";$("pDl").hidden=true;showPlayer();
+ $("seekRow").style.display="none";$("volRow").style.display="none";$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
  render()}
 function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
@@ -229,5 +236,33 @@ audio.ontimeupdate=()=>{$("time").textContent=fmt(audio.currentTime)+" / "+fmt(a
  $("seek").max=audio.duration||0;$("seek").value=audio.currentTime};
 audio.onloadedmetadata=audio.ontimeupdate;audio.onended=()=>step(1);
 $("seek").oninput=e=>{audio.currentTime=+e.target.value};
+
+// Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
+let actx=null,gainNode=null,lastVol=100;
+try{const v=parseInt(localStorage.getItem("kayzo-volume"),10);if(isFinite(v))lastVol=Math.min(100,Math.max(0,v))}catch(e){}
+function ensureAudioGraph(){
+ try{
+  if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   actx=new AC();const src=actx.createMediaElementSource(audio);
+   gainNode=actx.createGain();src.connect(gainNode);gainNode.connect(actx.destination)}
+  if(actx.state==="suspended")actx.resume();
+  applyVolume(+$("volume").value);
+ }catch(e){/* Fallback: audio.volume */}
+}
+function applyVolume(v){
+ v=Math.min(100,Math.max(0,v));
+ if(gainNode)gainNode.gain.value=v/100;
+ try{audio.volume=v/100}catch(e){}
+ audio.muted=v===0;
+ $("volPct").textContent=v+"%";
+ $("volBtn").textContent=v===0?"🔇":v<50?"🔉":"🔊";
+ $("volBtn").setAttribute("aria-label",v===0?"Ton an":"Stumm schalten");
+ if(v>0)lastVol=v;
+ try{localStorage.setItem("kayzo-volume",String(v))}catch(e){}
+}
+$("volume").value=lastVol;applyVolume(lastVol);
+$("volume").oninput=e=>{ensureAudioGraph();applyVolume(+e.target.value)};
+$("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
+ const nv=v===0?(lastVol||100):0;$("volume").value=nv;applyVolume(nv)};
 render();
 </script></body></html>
