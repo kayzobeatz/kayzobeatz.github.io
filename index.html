@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0021-text-uebernehmen-raus">
+<meta name="kayzo-version" content="2026-12-27-0023-preview64-ziehen-fluessig">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -358,6 +358,8 @@ button:active,.btn:active,.socials a:active{transform:none}
 #lyricsDrag:active .grip{background:var(--accent)}
 #lyricsBox{margin-top:6px;height:min(392px,58vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px;display:flex;flex-direction:column}
 #lyricsBox[hidden]{display:none}
+#lyricsBox.lyricsSnap,#lyricsBox.lyricsSnap #lyricsText{transition:height .18s ease!important}
+#lyricsBox.lyricsDragging{overflow:hidden}
 #lyricsText{width:100%;box-sizing:border-box;flex:0 0 auto;height:162px;min-height:118px;resize:none;overflow-y:auto;border:1px solid var(--border);border-radius:14px;background:#070c08;color:var(--text);font:inherit;font-size:16px;line-height:1.55;padding:12px 14px;outline:none}
 #lyricsText::placeholder{color:var(--dim)}
 .lyricsActions{display:flex;align-items:center;gap:10px;margin-top:8px}
@@ -482,7 +484,8 @@ body.lyrics-open main.playing{padding-bottom:min(86dvh,860px)}
 #playerDrag{display:none}
 @media(max-width:1023px){
  #player{transition:height .3s ease}
- #player.playerDragging{transition:none;overflow:hidden}
+ #player.playerDragging{transition:none!important;overflow:hidden;will-change:height}
+ #player.playerSnap{transition:height .18s ease!important;overflow:hidden}
  #player .in{padding-top:0}
  #playerDrag{display:flex;align-items:center;justify-content:center;width:100%;height:32px;min-height:32px;margin-bottom:2px;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
  #playerDrag:active{cursor:grabbing}
@@ -509,7 +512,7 @@ body.lyrics-open main.playing{padding-bottom:min(86dvh,860px)}
  #player.player-expanded .vol{margin-top:14px}
  #player.player-expanded #lyricsBox{height:min(520px,62dvh)!important}
 }
-@media(prefers-reduced-motion:reduce){#player{transition:none}}
+@media(prefers-reduced-motion:reduce){#player,#player.playerSnap,#lyricsBox.lyricsSnap{transition:none!important}}
 /* Sofort statt verzögert: keine Transition-/Scroll-Verzögerungen auf der Seite.
    Nur der Lade-Spinner dreht sich weiter (Anzeige, keine Wartezeit). */
 *,*::before,*::after{transition:none!important}
@@ -619,6 +622,12 @@ const $=id=>document.getElementById(id), audio=$("audio");
 // - Bei waiting/stalled des laufenden Beats wird ein fremder Preload sofort
 //   abgebrochen; ein Preload des gewaehlten Beats selbst bleibt bestehen.
 const preloadEl=new Audio();preloadEl.preload="auto";
+// Beste Performance: Player/Preload/Seek/Waveform spielen die kleine
+// 64-kbps-Vorschau aus preview/ (gleicher Dateiname), Download bleibt
+// das Original aus beats/. Fehlt die Vorschau, faellt der Player unten
+// per error-Handler auf das Original zurueck.
+const previewFile=b=>b&&b.file?b.file.replace(/^beats\//,"preview/"):"";
+let previewFallbackId=null;
 let pendingPreload=null,initialPreloadDone=false,preloadWait=null;
 const SPIN='<span class="spin" aria-hidden="true"></span>';
 let loadingId=null,intendedPlay=false;
@@ -644,13 +653,14 @@ function clearLoading(){
 }
 function preloadBeat(b){
  if(!b||!b.file)return;
- if(preloadEl.dataset.file===b.file)return;
+ const pf=previewFile(b);
+ if(preloadEl.dataset.file===pf)return;
  preloadEl.preload="auto";
- preloadEl.dataset.file=b.file;preloadEl.src=b.file;
+ preloadEl.dataset.file=pf;preloadEl.src=pf;
  try{preloadEl.load()}catch(e){}
 }
 function stopPreloadExcept(b){
- if(preloadEl.dataset.file&&(!b||preloadEl.dataset.file!==b.file))cancelPreload();
+ if(preloadEl.dataset.file&&(!b||preloadEl.dataset.file!==previewFile(b)))cancelPreload();
 }
 function clearPreloadWait(){
  if(preloadWait){audio.removeEventListener("progress",preloadWait);audio.removeEventListener("canplaythrough",preloadWait);preloadWait=null}
@@ -689,9 +699,10 @@ let primedId=null;
 function primeBeat(id){
  if(current&&!audio.paused&&current.id!==id)return;
  const b=BEATS.find(x=>x.id===id);if(!b)return;
- if(primedId===id&&audio.src.endsWith(b.file))return;
+ const pf=previewFile(b);
+ if(primedId===id&&audio.src.endsWith(pf))return;
  primedId=id;stopPreloadExcept(b);ensureAudioGraph();
- if(!audio.src.endsWith(b.file)){audio.src=b.file;try{audio.load()}catch(e){}}
+ if(!audio.src.endsWith(pf)){audio.src=pf;try{audio.load()}catch(e){}}
 }
 // Wechsel direkt und stabil, keine Verzögerung.
 let switchToken=0;
@@ -1806,47 +1817,86 @@ $("rhymeToggle").addEventListener("pointerdown",e=>e.preventDefault());
 $("rhymeToggle").onclick=()=>setRhymeOpen(!rhymeOpen);
 // Cursor-Position merken, damit Reime ohne Tastatur/Fokus eingefuegt werden koennen
 ["select","keyup","click","input"].forEach(ev=>$("lyricsText").addEventListener(ev,e=>{lyricsCursor=e.target.selectionStart}));
-// Lyrics hochziehen: Griff ueber der Lyrics-Leiste. Hochziehen oeffnet die
-// Lyrics (ohne Tastatur) und macht die Box groesser; Tippen = gross/klein.
+// Lyrics wirklich hoch-/runterziehen: Die Box folgt dem Finger sofort
+// und fluessig (Hoehe aendert sich WAEHREND des Ziehens, kein abruptes
+// Auf-/Zuklappen). Startet geschlossen bei 0 und waechst mit dem Finger;
+// runterziehen verkleinert bis zum Schliessen. Loslassen rastet ruhig
+// ein (kurze Snap-Animation nur dann, keine Wartezeit vor der Aktion).
+// Antippen schaltet gross/normal bzw. oeffnet, ebenfalls sanft.
 let lyricsH=0;try{lyricsH=parseInt(localStorage.getItem("kayzo-lyrics-h")||"0",10)||0}catch(e){}
 function defaultLyricsH(){return Math.min(392,Math.round(window.innerHeight*0.58))}
+function lyricsMaxH(){return Math.round(window.innerHeight*0.84)}
+function setLyricsBoxH(h){
+ const box=$("lyricsBox");
+ box.style.height=Math.max(0,Math.round(h))+"px";
+ $("lyricsText").style.height=Math.max(60,Math.min(Math.round(h*0.62),h-170))+"px";
+}
 function applyLyricsH(h,save){
- const max=Math.round(window.innerHeight*0.84),min=240;
- lyricsH=Math.max(min,Math.min(max,Math.round(h)));
- $("lyricsBox").style.height=lyricsH+"px";
- $("lyricsText").style.height=Math.max(118,Math.min(Math.round(lyricsH*0.62),lyricsH-230))+"px";
+ lyricsH=Math.max(240,Math.min(lyricsMaxH(),Math.round(h)));
+ setLyricsBoxH(lyricsH);
  if(save)try{localStorage.setItem("kayzo-lyrics-h",String(lyricsH))}catch(e){}
+}
+function snapLyricsTo(h,save){
+ const box=$("lyricsBox");
+ box.classList.remove("lyricsDragging");
+ box.classList.add("lyricsSnap");
+ applyLyricsH(h,save);
+ const done=()=>box.classList.remove("lyricsSnap");
+ box.addEventListener("transitionend",done,{once:true});
 }
 if(lyricsH)applyLyricsH(lyricsH,false);
 (function(){
  const handle=$("lyricsDrag");let drag=null;
+ const openAt=h=>{
+  if(!lyricsOpen){lyricsOpen=true;syncLyrics()}
+  $("lyricsBox").classList.remove("lyricsSnap");
+  $("lyricsBox").classList.add("lyricsDragging");
+  setLyricsBoxH(h);
+ };
  handle.addEventListener("pointerdown",e=>{
   e.preventDefault();
-  if(!lyricsOpen){lyricsOpen=true;syncLyrics()}
-  drag={y:e.clientY,h:lyricsH||$("lyricsBox").offsetHeight||defaultLyricsH(),moved:false};
+  const box=$("lyricsBox");
+  box.classList.remove("lyricsSnap");
+  drag={y:e.clientY,h:lyricsOpen?box.offsetHeight:0,cur:lyricsOpen?box.offsetHeight:0,moved:false,wasOpen:lyricsOpen};
   try{handle.setPointerCapture(e.pointerId)}catch(err){}
  });
  handle.addEventListener("pointermove",e=>{
   if(!drag)return;
-  const dy=drag.y-e.clientY;
-  if(Math.abs(dy)>6)drag.moved=true;
-  if(drag.moved)applyLyricsH(drag.h+dy,false);
+  const dy=drag.y-e.clientY; // hoch = positiv = groesser
+  if(Math.abs(dy)>4)drag.moved=true;
+  if(!drag.moved)return;
+  drag.cur=Math.max(0,Math.min(lyricsMaxH(),drag.h+dy));
+  openAt(drag.cur); // folgt dem Finger 1:1, sofort
  });
  const end=()=>{
   if(!drag)return;
+  const box=$("lyricsBox");
+  box.classList.remove("lyricsDragging");
   if(!drag.moved){
-   // Tippen: gross <-> normal
-   const big=Math.round(window.innerHeight*0.78);
-   applyLyricsH((lyricsH||defaultLyricsH())<big-40?big:defaultLyricsH(),true);
-  }else applyLyricsH(lyricsH,true);
+   // Antippen: geschlossen -> oeffnen, offen -> gross <-> normal
+   if(!drag.wasOpen){lyricsOpen=true;syncLyrics();setLyricsBoxH(0);snapLyricsTo(lyricsH||defaultLyricsH(),true)}
+   else{
+    const big=Math.round(window.innerHeight*0.78);
+    snapLyricsTo((lyricsH||defaultLyricsH())<big-40?big:defaultLyricsH(),true);
+   }
+  }else if(drag.cur<130){
+   // Weit runtergezogen: sanft zu, dann schliessen
+   box.classList.add("lyricsSnap");setLyricsBoxH(0);
+   const close=()=>{box.classList.remove("lyricsSnap");lyricsOpen=false;syncLyrics();applyLyricsH(lyricsH||defaultLyricsH(),false)};
+   box.addEventListener("transitionend",close,{once:true});
+   if(drag.cur===0)close();
+  }else{
+   // Einrasten auf gezogene Hoehe (mind. sinnvolle Schreibhoehe)
+   snapLyricsTo(Math.max(240,drag.cur),true);
+  }
   drag=null;
  };
  handle.addEventListener("pointerup",end);
  handle.addEventListener("pointercancel",end);
  handle.addEventListener("keydown",e=>{
-  if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!lyricsOpen){lyricsOpen=true;syncLyrics()}const big=Math.round(window.innerHeight*0.78);applyLyricsH((lyricsH||defaultLyricsH())<big-40?big:defaultLyricsH(),true)}
-  if(e.key==="ArrowUp"){e.preventDefault();if(!lyricsOpen){lyricsOpen=true;syncLyrics()}applyLyricsH((lyricsH||defaultLyricsH())+60,true)}
-  if(e.key==="ArrowDown"){e.preventDefault();applyLyricsH((lyricsH||defaultLyricsH())-60,true)}
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!lyricsOpen){lyricsOpen=true;syncLyrics();setLyricsBoxH(0);snapLyricsTo(lyricsH||defaultLyricsH(),true)}else{const big=Math.round(window.innerHeight*0.78);snapLyricsTo((lyricsH||defaultLyricsH())<big-40?big:defaultLyricsH(),true)}}
+  if(e.key==="ArrowUp"){e.preventDefault();if(!lyricsOpen){lyricsOpen=true;syncLyrics()}snapLyricsTo((lyricsH||defaultLyricsH())+60,true)}
+  if(e.key==="ArrowDown"){e.preventDefault();snapLyricsTo((lyricsH||defaultLyricsH())-60,true)}
  });
 })();
 
@@ -1865,6 +1915,8 @@ function playerDragTarget(start,dy){
 function setPlayerState(state,fromH){
  playerState=state;
  const p=$("player");
+ const startH=(typeof fromH==="number"&&fromH>0)?fromH:p.offsetHeight;
+ p.classList.remove("playerSnap");
  p.classList.toggle("player-mini",state==="mini");
  p.classList.toggle("player-expanded",state==="expanded");
  document.body.classList.toggle("player-mini",state==="mini");
@@ -1872,7 +1924,18 @@ function setPlayerState(state,fromH){
  const h=$("playerDrag");
  h.setAttribute("aria-expanded",state==="expanded"?"true":"false");
  h.setAttribute("aria-label",state==="mini"?"Player hochziehen":state==="expanded"?"Player runterziehen":"Player hoch- oder runterziehen");
- p.style.height="";
+ if(!startH||p.hidden||window.matchMedia("(min-width:1024px)").matches){p.style.height="";return}
+ // Ruhig einrasten: von der gezogenen Hoehe zur Zielhoehe animieren,
+ // statt abrupt zu springen. Keine Wartezeit vor der Aktion.
+ p.style.height="auto";
+ const targetH=p.offsetHeight;
+ if(Math.abs(targetH-startH)<2){p.style.height="";return}
+ p.style.height=startH+"px";
+ void p.offsetHeight;
+ p.classList.add("playerSnap");
+ p.style.height=targetH+"px";
+ const done=e=>{if(e.propertyName!=="height")return;p.classList.remove("playerSnap");p.style.height="";p.removeEventListener("transitionend",done)};
+ p.addEventListener("transitionend",done);
 }
 (function(){
  const handle=$("playerDrag"),p=$("player");
@@ -1882,6 +1945,7 @@ function setPlayerState(state,fromH){
   if(window.matchMedia("(min-width:1024px)").matches)return;
   e.preventDefault();
   drag={y:e.clientY,dy:0,start:playerState,h:p.offsetHeight,curH:p.offsetHeight,moved:false};
+  p.classList.remove("playerSnap");
   p.classList.add("playerDragging");
   p.style.height=drag.h+"px";
   try{handle.setPointerCapture(e.pointerId)}catch(err){}
@@ -1889,10 +1953,9 @@ function setPlayerState(state,fromH){
  handle.addEventListener("pointermove",e=>{
   if(!drag)return;
   drag.dy=e.clientY-drag.y;
-  if(Math.abs(drag.dy)>6)drag.moved=true;
-  if(!drag.moved)return;
-  const minH=drag.start==="mini"?drag.h:138;
-  const maxH=Math.min(Math.round(window.innerHeight*0.94),drag.h+280);
+  if(Math.abs(drag.dy)>4)drag.moved=true;
+  const minH=120;
+  const maxH=Math.round(window.innerHeight*0.94);
   drag.curH=Math.max(minH,Math.min(maxH,drag.h-drag.dy));
   p.style.height=drag.curH+"px";
  });
@@ -1955,7 +2018,9 @@ function startBeat(b){
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();setLoading(b.id);
  $("seek").value=0;$("seek").max=0;$("timeCur").textContent="0:00";$("timeDur").textContent="0:00";$("seek").style.setProperty("--seek","0%");$("notice").textContent="";
- if(!audio.src.endsWith(b.file)){audio.src=b.file}
+ const pf=previewFile(b);
+ if(previewFallbackId!==b.id&&!audio.src.endsWith(pf)){audio.src=pf}
+ else if(previewFallbackId===b.id&&!audio.src.endsWith(b.file)){audio.src=b.file}
  else{try{audio.currentTime=0}catch(e){}}
  primedId=b.id;ensureAudioGraph();const p=audio.play();
  showNowPanel(b);syncPlayer();updatePlayingUI();
@@ -2036,7 +2101,17 @@ audio.addEventListener("playing",()=>{
 audio.addEventListener("canplay",()=>{if(intendedPlay||seekTarget!==null)clearLoading()});
 audio.addEventListener("seeked",()=>{if(!seekPointer)finishSeek();else clearLoading()});
 audio.addEventListener("pause",()=>{if(!intendedPlay)clearLoading()});
-audio.addEventListener("error",()=>{intendedPlay=false;resetSeek();clearLoading()},true);
+audio.addEventListener("error",()=>{
+ // Vorschau fehlt/kaputt: sofort Original laden und weiter abspielen.
+ if(current&&current.id&&current.file&&audio.src.includes("/preview/")&&previewFallbackId!==current.id){
+  previewFallbackId=current.id;const t=audio.currentTime||0,want=intendedPlay;
+  audio.src=current.file;try{audio.load()}catch(e){}
+  if(t>0){const restore=()=>{try{audio.currentTime=t}catch(e){}audio.removeEventListener("loadedmetadata",restore)};audio.addEventListener("loadedmetadata",restore)}
+  if(want){const p=audio.play();if(p&&p.catch)p.catch(()=>{intendedPlay=false;clearLoading()})}
+  return;
+ }
+ intendedPlay=false;resetSeek();clearLoading();
+},true);
 ["waiting","stalled"].forEach(ev=>audio.addEventListener(ev,()=>{
  clearPreloadWait();pendingPreload=null;cancelPreload();
  if(seeking&&current&&current.id)setLoading(current.id);
