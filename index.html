@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2351-zoom-staerker">
+<meta name="kayzo-version" content="2026-12-27-0001-reime-beste4">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -226,7 +226,7 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 /* Player wie Spotify: Skip links, Play grün Mitte, Skip rechts, Seek darunter */
 .seek{display:block;margin-top:8px}
 .controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;column-gap:16px}
-.wave{width:100%;height:42px;align-self:center;display:block;min-width:0}
+.wave{width:100%;height:44px;align-self:center;display:block;min-width:0}
 .skip{width:44px;height:44px;flex:none;border:0;background:none;color:#b3b3b3;display:grid;place-items:center;line-height:1;padding:0;cursor:pointer;transition:color .15s ease,transform .15s ease}
 .skip svg{width:26px;height:26px;display:block}
 .skip:hover,.skip:focus-visible{color:#fff}
@@ -244,7 +244,7 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 #seek::-moz-range-progress{height:4px;border-radius:999px;background:#fff}
 #seek:hover::-moz-range-progress{background:var(--accent)}
 #seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-@media(max-width:480px){.controls{column-gap:8px}.wave{height:36px}.skip{width:40px;height:40px}.skip svg{width:24px;height:24px}.bigplay{width:54px;height:54px}}
+@media(max-width:480px){.controls{column-gap:8px}.wave{height:38px}.skip{width:40px;height:40px}.skip svg{width:24px;height:24px}.bigplay{width:54px;height:54px}}
 
 /* Performance + Zoom-Fix (iPhone): kein backdrop-blur auf vielen Karten,
    kein animiertes Riesen-Logo mit Filtern, kein fixed-Background.
@@ -351,8 +351,13 @@ button:active,.btn:active,.socials a:active{transform:none}
 .lyricsBar{display:flex;align-items:center;gap:10px;margin-top:10px}
 #lyricsBtn{flex:1;height:42px;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 16px}
 #lyricsSaved{color:var(--dim);font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 86px;text-align:right;overflow:hidden}
-#lyricsBox{margin-top:10px;height:min(392px,58vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
-#lyricsText{width:100%;box-sizing:border-box;height:118px;resize:none;overflow-y:auto;border:1px solid var(--border);border-radius:14px;background:#070c08;color:var(--text);font:inherit;font-size:16px;line-height:1.55;padding:12px 14px;outline:none}
+#lyricsDrag{margin-top:10px;height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:grab;touch-action:none!important;user-select:none;-webkit-user-select:none;color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.04em}
+#lyricsDrag:active{cursor:grabbing;color:var(--accent)}
+#lyricsDrag .grip{width:52px;height:5px;border-radius:999px;background:rgba(255,255,255,.35)}
+#lyricsDrag:active .grip{background:var(--accent)}
+#lyricsBox{margin-top:6px;height:min(392px,58vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px;display:flex;flex-direction:column}
+#lyricsBox[hidden]{display:none}
+#lyricsText{width:100%;box-sizing:border-box;flex:0 0 auto;height:162px;min-height:118px;resize:none;overflow-y:auto;border:1px solid var(--border);border-radius:14px;background:#070c08;color:var(--text);font:inherit;font-size:16px;line-height:1.55;padding:12px 14px;outline:none}
 #lyricsText::placeholder{color:var(--dim)}
 .lyricsActions{display:flex;align-items:center;gap:10px;margin-top:8px}
 #lyricsHint{color:var(--dim);font-size:12px;flex:1}
@@ -362,6 +367,8 @@ body.lyrics-open #player{max-height:100dvh;overflow-y:auto;overscroll-behavior:c
 .lyricsTools label{color:var(--dim);font-size:12px;font-weight:700;width:100%}
 .lyricsTools select,.lyricsTools input{flex:1;min-width:140px;height:40px;border:1px solid var(--border);border-radius:999px;background:#070c08;color:var(--text);font:inherit;font-size:16px;padding:0 14px;outline:none;box-sizing:border-box}
 .lyricsTools button{height:40px;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px;white-space:nowrap}
+#rhymeToggle{width:100%;height:40px;margin-top:10px;border:1px solid rgba(155,234,255,.45);border-radius:999px;background:#08141a;color:#9beaff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px}
+#rhymePanel[hidden]{display:none}
 #rhymeOut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #rhymeOut button{height:32px;border:1px solid rgba(155,234,255,.4);border-radius:999px;background:#08141a;color:#9beaff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 12px}
 #rhymeOut .rhymeNone{color:var(--dim);font-size:12px}
@@ -455,8 +462,9 @@ textarea,.lyricsBox textarea{touch-action:pan-y}
 <input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100"></div>
 <div class="vol" id="verRow"><label for="pVersion">Version</label><select class="verSel" id="pVersion" aria-label="Version für diesen Beat wählen"></select>
 <span class="volpct" id="pVerPrice"></span></div>
+<div id="lyricsDrag" role="button" tabindex="0" aria-label="Lyrics hochziehen für mehr Platz zum Schreiben"><span class="grip" aria-hidden="true"></span><span>Lyrics hochziehen</span></div>
 <div class="lyricsBar" id="lyricsBar"><button id="lyricsBtn" type="button" aria-expanded="false" aria-controls="lyricsBox">Lyrics schreiben</button><span id="lyricsSaved"></span></div>
-<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div class="lyricsTools"><label for="lyricsFrom">Text von anderem Beat übernehmen (zum Ausprobieren)</label><select id="lyricsFrom" aria-label="Beat auswählen, von dem der Text übernommen wird"></select><button id="lyricsImport" type="button">Übernehmen</button></div><div class="lyricsTools"><label for="rhymeWord">Reim-Helfer: Wort eingeben, Reim antippen = wird eingefügt</label><input id="rhymeWord" type="text" placeholder="z. B. Nacht" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div>
+<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div class="lyricsTools"><label for="lyricsFrom">Text von anderem Beat übernehmen (zum Ausprobieren)</label><select id="lyricsFrom" aria-label="Beat auswählen, von dem der Text übernommen wird"></select><button id="lyricsImport" type="button">Übernehmen</button></div><button id="rhymeToggle" type="button" aria-expanded="false" aria-controls="rhymePanel">Reim-Helfer öffnen</button><div id="rhymePanel" hidden><div class="lyricsTools"><label for="rhymeWord">Reim-Helfer im Bojan-Style: nur die besten 4, davon 2 mehrsilbig – keine 0815-Reime</label><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
 <div id="embed"></div>
 </div></div>
 <audio id="audio" preload="auto" playsinline></audio>
@@ -470,7 +478,7 @@ let cat="beat",typeF="",bpmF="all",keyF="",coF="",onlyFavs=false,current=null,qu
 let favs=[];try{favs=JSON.parse(localStorage.getItem("kayzo-favs")||"[]")}catch(e){}
 let versions={};try{versions=JSON.parse(localStorage.getItem("kayzo-versions")||"{}")}catch(e){}
 let lyrics={};try{lyrics=JSON.parse(localStorage.getItem("kayzo-lyrics")||"{}")}catch(e){}
-let lyricsOpen=false;
+let lyricsOpen=false;let rhymeOpen=false;let lyricsCursor=null;
 const versionOf=id=>VERSIONS.some(v=>v[0]===versions[id])?versions[id]:"MP3 Lease";
 const versionPrice=name=>(VERSIONS.find(v=>v[0]===name)||VERSIONS[0])[1];
 const versionOptions=id=>VERSIONS.map(v=>`<option value="${v[0]}"${versionOf(id)===v[0]?" selected":""}>${v[0]} · ${v[1]} €</option>`).join("");
@@ -654,6 +662,7 @@ function syncLyrics(){
  $("lyricsBtn").textContent=lyricsOpen?"Lyrics schließen":(has?"Lyrics öffnen · Text gespeichert":"Lyrics schreiben");
  $("lyricsBtn").setAttribute("aria-expanded",lyricsOpen?"true":"false");
  $("lyricsBox").hidden=!lyricsOpen;
+ if(!lyricsOpen&&typeof setRhymeOpen==="function"&&rhymeOpen)setRhymeOpen(false);
  document.body.classList.toggle("lyrics-open",lyricsOpen);
  $("lyricsSaved").textContent=has?"Gespeichert":"";syncNowPanel();
  const sel=$("lyricsFrom");const prev=sel.value;
@@ -689,175 +698,320 @@ $("lyricsImport").onclick=()=>{
  ta.focus({preventScroll:true});
 };
 const RHYME_FAMILIES={
-"acht":["Nacht","Macht","Wacht","gedacht","gemacht","gebracht","erwacht","entfacht","Schlacht","Pracht","acht","sacht","verlacht","übernacht"],
-"ein":["allein","Stein","Schein","klein","fein","rein","Bein","Wein","daheim","geheim","gemein","Verein","hinein","vorbei","zwei","drei","frei","dabei","Schrei","Blei"],
-"eit":["Zeit","bereit","weit","Einsamkeit","Wahrheit","Freiheit","Sicherheit","Gelegenheit","Vergangenheit","Ewigkeit","Dunkelheit","Klarheit","Bereitschaft"],
-"aus":["Haus","raus","Maus","Applaus","voraus","daraus","hinaus","geradeaus","Chaos"],
-"and":["Hand","Land","Wand","Sand","Rand","Brand","bekannt","verbrannt","Verstand","Widerstand","Bestand","Diamant","elegant","interessant"],
-"eld":["Geld","Welt","Feld","Held","Zelt","bestellt","erzählt","gefällt","gestellt","verstellt"],
-"erz":["Herz","Schmerz","Scherz","März","auswärts","abwärts","vorwärts"],
-"icht":["Licht","Gesicht","Gewicht","Pflicht","Gedicht","nicht","bricht","spricht","sticht","erlischt"],
-"ohn":["Sohn","Lohn","Thron","Kron","Person","Nation","Vision","Million","Saison","davon","schon","Balkon","Telefon","Emotion"],
-"ot":["Tod","Not","Rot","Boot","Brot","Angebot","Verbot","Idiot","Pilot"],
-"uss":["Fluss","Kuss","Schluss","Genuss","muss","Bus","plus","Verdruss","Überfluss"],
-"eben":["Leben","geben","nehmen","Streben","Beben","daneben","erleben","vergeben","umgeben","schweben","kleben"],
-"ehen":["sehen","gehen","stehen","drehen","flehen","verstehen","entstehen","bestehen","geschehen","umgehen"],
-"ieren":["passieren","verlieren","regieren","probieren","studieren","rasieren","telefonieren","funktionieren","respektieren","produzieren","dominieren"],
-"assen":["lassen","fassen","passen","hassen","Klassen","Straßen","Maßen","verlassen","erfassen","gelassen"],
-"ommen":["kommen","genommen","schwimmen","bestimmen","gewinnen","beginnen","drinnen","sinnen","erinnern"],
-"ingen":["singen","springen","bringen","klingen","ringen","zwingen","gelingen","verschwinden","gewinnen","beginnen"],
-"anken":["Gedanken","Schranken","danken","schwanken","Kranken","Banken","Flanken","erkranken"],
-"unden":["Stunden","Wunden","gefunden","gebunden","verschwunden","Sekunden","Runden","Kunden","gesunden"],
-"euer":["Feuer","teuer","Abenteuer","Steuer","Mauer","Dauer","Trauer","genauer","schlauer"],
-"all":["Fall","Ball","Knall","überall","Wasserfall","Kristall","Metall","normal","egal","Signal","final","brutal"],
-"ass":["Bass","Spaß","Straße","Maße","krass","nass","blass","Pass","Glas","das","was"],
-"eck":["Weg","Steg","Check","Dreck","weg","versteckt","entdeckt","geweckt","perfekt","direkt","Respekt","Effekt","Projekt"],
-"eis":["Preis","Eis","weiß","heiß","Kreis","Beweis","Fleiß","Reis","Gleis","Paradies"],
-"ock":["Block","Stock","Schock","Rock","Glocke","Socken","trocken","locken","hocken"],
-"uhr":["Spur","Natur","Figur","Kultur","nur","pur","Statur","Frisur","Agentur"],
-"ahl":["Zahl","Wahl","Saal","Mahl","Qual","Stahl","Signal","normal","egal","final","brutal","total","lokal"],
-"ehl":["Fehler","Seele","kehle","zählen","wählen","stehlen","fehlen","quälen","erzählen"],
-"ahr":["Jahr","klar","wahr","Gefahr","Paar","war","sogar","offenbar","wunderbar","unsichtbar"],
-"eim":["daheim","geheim","allein","Stein","Schein","klein","Reim","Leim","Keim"],
-"ang":["lang","Gang","Klang","Zwang","Drang","Anfang","entlang","Empfang","Gesang","bang"],
-"ung":["jung","Sprung","Hoffnung","Wohnung","Meinung","Ahnung","Planung","Bedeutung","Erinnerung","Verbindung"],
-"eam":["Team","Dream","System","Problem","extrem","angenehm","bequem"],
-"ow":["Flow","Show","low","slow","go","Know-how"],
-"ife":["life","knife","wife","Vibe","Hype","Type","Pipe"],
-"ight":["night","light","right","fight","bright","flight"],
-"oney":["Money","Honey","Sonny","Bunny"],
-"ame":["Name","Fame","Game","Shame","Dame","Flamme","zusammen","Rahmen"],
-"eal":["real","Deal","Meal","Feel","Wheel","viel","Ziel","Spiel","Stil","Profil","Gefühl"],
-"ove":["Love","above","dove","groove","move","prove"],
-"art":["Part","hart","Art","Start","smart","Bart","Fahrt","bewahrt","gepaart"],
-"eet":["Street","Beat","Heat","sweet","complete","repeat","elite"],
-"ack":["back","Stack","Track","Pack","black","Attack","Rucksack","Geschmack"],
-"eep":["deep","sleep","keep","jeep","creep"],
-"ide":["ride","side","wide","guide","slide","pride","hide"],
-"ain":["pain","rain","again","brain","chain","train","main","fame"],
-"old":["Gold","hold","cold","old","bold","fold","sold"],
-"eam2":["Traum","Raum","Baum","Schaum","kaum","Zaum"],
-"aum":["Traum","Raum","Baum","Schaum","kaum"],
-"eute":["Leute","heute","Beute","Meute","Häute"],
-"eite":["Seite","Weite","breite","gleite","streite","begleite"],
-"eude":["Freude","Leute","heute","Gebäude","Träume","Räume","Bäume"],
-"aeme":["Träume","Räume","Bäume","Säume"],
-"eere":["Leere","Ehre","Meere","schwere","Lehre","Kehre"],
-"eere2":["Ehre","Leere","Meere","Lehre"],
-"eise":["leise","Reise","Weise","Kreise","Preise","Speise","Beweise"],
-"eige":["zeige","steige","schweige","neige","Geige","Feige"],
-"auge":["Auge","tauge","sauge","glaube","Taube","Raube"],
-"aube":["Glaube","Taube","Raube","Schraube","Laube"],
-"eile":["Zeile","Weile","Teile","Eile","heile","Meile","Seile"],
-"eile2":["Zeile","Weile","Teile","Meile"],
-"uehle":["Gefühle","kühle","Mühle","Stühle"],
-"uehl":["Gefühl","kühl","viel","Ziel","Spiel","Stil","Profil"],
-"aehle":["zähle","wähle","stehle","fehle","erzähle","Seele","Fehler"],
-"ehen2":["sehen","gehen","stehen","drehen","verstehen","bestehen"],
-"aeter":["später","Vater","Theater","Kater","Berater","Verräter"],
-"ater":["Vater","später","Theater","Kater","Berater"],
-"ueder":["Brüder","Lieder","wieder","nieder","Glieder"],
-"ieder":["Lieder","wieder","Brüder","nieder","Glieder","Feder"],
-"eiten":["Zeiten","Seiten","reiten","gleiten","streiten","begleiten","Weiten"],
-"assen2":["lassen","fassen","passen","hassen","Klassen","Straßen"],
-"oesse":["Größe","Stöße","bloße","große","Soße"],
-"osse":["große","Größe","Stöße","bloße"],
-"uesse":["Küsse","Flüsse","Schlüsse","Genüsse","müsse"],
-"aelle":["Fälle","Welle","Stelle","Quelle","Hölle","schnelle","helle"],
-"elle":["Welle","Stelle","Quelle","Hölle","schnelle","helle","Fälle"],
-"aenne":["Männer","Kenner","Renner","Penner","Brenner"],
-"enner":["Männer","Kenner","Renner","Brenner"],
-"aenge":["Gänge","Klänge","lange","bange","Schlange","Wange"],
-"ange":["lange","bange","Schlange","Wange","Gänge","Klänge"],
-"uenge":["Junge","Zunge","Lunge","Sprünge","Hoffnung"],
-"unge":["Junge","Zunge","Lunge","Sprünge"],
-"aeste":["Gäste","feste","beste","Reste","Weste","Feste"],
-"este":["beste","feste","Reste","Weste","Gäste","Feste"],
-"aechte":["Nächte","Mächte","ächte","Schächte"],
-"echte":["Nächte","Mächte","rechte","echte","schlechte"],
-"aende":["Hände","Wände","Länder","Ränder","Bänder","Ende","Wende","Legende"],
-"ende":["Ende","Wende","Hände","Wände","Legende","Spende"],
-"aetze":["Sätze","Plätze","Schätze","Netze","letzte","setze"],
-"etze":["Sätze","Plätze","Schätze","Netze","letzte","setze","Hetze"],
-"aerte":["Härte","Werte","Fährte","Gärte"],
-"erte":["Werte","Härte","Fährte","Experte"],
-"oerter":["Wörter","Örter","Mörder","Förderer"],
-"oerder":["Mörder","Wörter","Örter"],
-"augen":["Augen","glauben","Tauben","rauben","schrauben"],
-"auben":["glauben","Tauben","rauben","Augen"],
-"eichen":["Zeichen","reichen","gleichen","weichen","Leichen","Eichen","streichen"],
-"eichen2":["Zeichen","reichen","gleichen","weichen","streichen"],
-"aumen":["Träumen","Räumen","Bäumen","säumen"],
-"eumen":["Träumen","Räumen","Bäumen"],
-"aeume":["Träume","Räume","Bäume","Säume"],
-"euer2":["Feuer","teuer","Abenteuer","Steuer"],
-"auer":["Mauer","Dauer","Trauer","genauer","schlauer","Feuer","teuer"],
-"eiger":["Zeiger","Steiger","schweiger","Tiger","Fighter","lighter"],
-"iger":["Tiger","Zeiger","Steiger","Fighter"],
-"aeger":["Jäger","Träger","Schläger","Lager","mager","klager"],
-"ager":["Lager","mager","Jäger","Träger","Schläger"],
-"oeger":["Vögel","Segel","Regel","Kegel","Nagel"],
-"egel":["Regel","Segel","Kegel","Vögel","Spiegel","Siegel"],
-"iegel":["Spiegel","Siegel","Regel","Segel","Ziegel"],
-"aegel":["Nägel","Vögel","Segel","Regel"],
-"uengel":["Jünger","Hunger","Finger","Singer","Bringer","Springer"],
-"inger":["Finger","Singer","Bringer","Springer","Jünger","Hunger"],
-"aenger":["Sänger","länger","Hänger","Fänger","Gänger"],
-"enger":["Sänger","länger","Hänger","Fänger"],
-"oenner":["Könner","Gönner","Männer","Kenner"],
-"aenner":["Männer","Kenner","Renner","Könner"],
-"uesse2":["Küsse","Flüsse","Schlüsse"],
-"aesse":["Pässe","Gasse","Klasse","Masse","asse"],
-"asse":["Gasse","Klasse","Masse","Pässe","lasse","fasse","passe","hasse"],
-"aecker":["Bäcker","Checker","Decker","Wecker","Lecker"],
-"ecker":["Checker","Decker","Wecker","Bäcker","lecker"],
-"aepper":["Rapper","Capper","Stepper","Trapper","Dapper"],
-"apper":["Rapper","Capper","Stepper","Trapper"],
-"aetter":["Blätter","Wetter","Retter","besser","Messer","Esser"],
-"etter":["Wetter","Retter","Blätter","besser","Messer"],
-"esser":["besser","Messer","Esser","Wetter","Retter"],
-"aesser":["besser","Messer","Esser","Wässer"],
-"oesser":["größer","besser","Messer"],
-"uesser":["süßer","größer","besser"],
-"aehler":["Fehler","Zähler","Wähler","Stehler","Seele"],
-"ehler":["Fehler","Zähler","Wähler","Seele","Kehle"],
-"aehne":["Zähne","Mähne","Träne","Pläne","Szene","Kähne"],
-"aene":["Träne","Pläne","Szene","Zähne","Mähne"],
-"ene":["Szene","Träne","Pläne","Zähne","Mähne","bene"],
-"aehren":["Jahren","fahren","wahren","Gefahren","Paaren","waren"],
-"ahren":["Jahren","fahren","wahren","Gefahren","Paaren","waren","klaren"],
-"aren":["klaren","Jahren","fahren","wahren","waren"],
-"aehren2":["Jahren","fahren","wahren"],
-"eeren":["Ehren","Leeren","Meeren","Lehren","kehren","schweren"],
-"eren":["Ehren","Lehren","kehren","schweren","Meeren"],
-"aehmen":["nehmen","Leben","geben","Streben","Beben","daneben"],
-"ehmen":["nehmen","Leben","geben","erleben","vergeben"],
-"aehlen":["zählen","wählen","stehlen","fehlen","erzählen","Seelen","Kehlen"],
-"ehlen":["zählen","wählen","stehlen","fehlen","erzählen","Seelen"],
-"aehnen":["Tränen","Plänen","Szenen","Zähnen","Mähnen","sehnen","lehnen"],
-"ehnen":["sehnen","lehnen","Tränen","Plänen","Szenen"],
-"aehnlich":["ähnlich","täglich","möglich","wirklich","endlich","ehrlich","gefährlich"],
-"ehrlich":["ehrlich","gefährlich","täglich","möglich","wirklich","endlich"],
-"aeglich":["täglich","möglich","wirklich","endlich","ehrlich"],
-"oeglich":["möglich","wirklich","endlich","täglich","ehrlich"],
-"irklich":["wirklich","endlich","möglich","täglich","ehrlich"],
-"endlich":["endlich","wirklich","möglich","täglich","ehrlich","unendlich"],
-"aendlich":["endlich","unendlich","wirklich","möglich"]
+"nacht":["Mitternacht","Sternennacht","Winternacht","Sommernacht","überdacht","durchdacht","vollbracht","dargebracht","entfacht","erwacht","abgemacht","angebracht"],
+"acht":["Mitternacht","Sternennacht","überdacht","durchdacht","vollbracht","dargebracht","entfacht","erwacht","abgemacht","angebracht"],
+"herz":["auswärts","abwärts","vorwärts","rückwärts","seitwärts","eiskaltes Herz","gebrochenes Herz","offenes Herz"],
+"erz":["auswärts","abwärts","vorwärts","rückwärts","seitwärts","eiskaltes Herz","gebrochenes Herz"],
+"geld":["Schweigegeld","Kopfgeld","Blutgeld","Wechselgeld","Schattenwelt","Unterwelt","Parallelwelt","Zwischenwelt","Außenwelt","Innenwelt"],
+"eld":["Schweigegeld","Kopfgeld","Blutgeld","Wechselgeld","Schattenwelt","Unterwelt","Parallelwelt","Zwischenwelt","Traumwelt","Gegenwelt"],
+"welt":["Schattenwelt","Unterwelt","Parallelwelt","Zwischenwelt","Außenwelt","Innenwelt","Traumwelt","Gegenwelt","Schweigegeld","Kopfgeld"],
+"elt":["Schattenwelt","Unterwelt","Parallelwelt","Zwischenwelt","Außenwelt","Innenwelt","Traumwelt","Gegenwelt","Schweigegeld","Kopfgeld"],
+"allein":["mutterseelenallein","Augenschein","Widerschein","Heiligenschein","Edelstein","Meilenstein","Grundstein","Bernstein","Feuerstein","streng geheim"],
+"ein":["Augenschein","Widerschein","Heiligenschein","Edelstein","Meilenstein","Grundstein","Bernstein","Feuerstein","mutterseelenallein","streng geheim"],
+"zeit":["Einsamkeit","Vergangenheit","Vergänglichkeit","Unendlichkeit","Dunkelheit","Abwesenheit","Geborgenheit","Zerrissenheit","Verlorenheit","Entschlossenheit"],
+"heit":["Einsamkeit","Vergangenheit","Vergänglichkeit","Unendlichkeit","Dunkelheit","Abwesenheit","Geborgenheit","Zerrissenheit","Verlorenheit","Entschlossenheit","Wirklichkeit","Möglichkeit"],
+"eit":["Einsamkeit","Vergangenheit","Vergänglichkeit","Unendlichkeit","Dunkelheit","Abwesenheit","Geborgenheit","Zerrissenheit","Verlorenheit","Entschlossenheit"],
+"haus":["Glashaus","Kartenhaus","Elternhaus","Treppenhaus","Penthouse","Irrenhaus","Waisenhaus","Szenenapplaus","geradeaus"],
+"aus":["Glashaus","Kartenhaus","Elternhaus","Treppenhaus","Penthouse","Szenenapplaus","geradeaus"],
+"hand":["Widerstand","Sachverstand","Missstand","Zustand","Abstand","Anstand","Bestand","Flächenbrand","Rohdiamant","stadtbekannt","weltbekannt","unbekannt"],
+"and":["Widerstand","Sachverstand","Missstand","Zustand","Abstand","Bestand","Flächenbrand","Großbrand","Rohdiamant","Brillant","stadtbekannt","unbekannt"],
+"licht":["Mondlicht","Zwielicht","Gegenlicht","Blaulicht","Kerzenlicht","Tageslicht","Augenlicht","Irrlicht","Nordlicht","Streiflicht","Gleichgewicht","Liebesgedicht"],
+"icht":["Mondlicht","Zwielicht","Gegenlicht","Blaulicht","Kerzenlicht","Irrlicht","Nordlicht","Gleichgewicht","Schwergewicht","Liebesgedicht","Schweigepflicht","zusammenbricht","widerspricht"],
+"ohn":["Tunnelvision","Explosion","Illusion","Dimension","Ambition","Tradition","Generation","Halluzination","Manipulation","Isolation","Konfrontation","Faszination"],
+"ion":["Tunnelvision","Explosion","Illusion","Dimension","Ambition","Tradition","Generation","Halluzination","Manipulation","Isolation","Konfrontation","Faszination"],
+"tod":["Heldentod","Atemnot","Seelennot","Hungersnot","Morgenrot","Abendrot","Blutrot","Feuerrot","Kontaktverbot","Ausgehverbot","Autopilot"],
+"ot":["Heldentod","Atemnot","Seelennot","Hungersnot","Morgenrot","Abendrot","Blutrot","Kontaktverbot","Autopilot","Kopilot"],
+"fluss":["Überfluss","Gedankenfluss","Redefluss","Blutfluss","Einfluss","Abschiedskuss","Judaskuss","Kurzschluss","Rückschluss","Trugschluss","Fehlschluss"],
+"uss":["Überfluss","Gedankenfluss","Redefluss","Blutfluss","Abschiedskuss","Judaskuss","Kurzschluss","Rückschluss","Trugschluss","Fehlschluss","Hochgenuss"],
+"leben":["Überleben","Doppelleben","Nachtleben","Seelenleben","Innenleben","Vorleben","miterleben","wiedererleben","preisgegeben","hingegeben","aufgegeben","Machtstreben"],
+"eben":["Überleben","Doppelleben","Nachtleben","Seelenleben","Innenleben","miterleben","wiedererleben","preisgegeben","hingegeben","aufgegeben","freigegeben","Machtstreben"],
+"sehen":["Wiedersehen","Ansehen","Aufsehen","Versehen","missverstehen","gegenüberstehen","stillstehen","offenstehen","Weltgeschehen","Zeitgeschehen"],
+"ehen":["Wiedersehen","Ansehen","Aufsehen","Versehen","missverstehen","gegenüberstehen","stillstehen","offenstehen","weiterbestehen","Weltgeschehen","Zeitgeschehen"],
+"ieren":["dominieren","manipulieren","improvisieren","visualisieren","charakterisieren","polarisieren","hypnotisieren","paralysieren","kristallisieren","revolutionieren","kapitalisieren"],
+"lassen":["gottverlassen","menschenverlassen","gelassen","unterlassen","überlassen","zurücklassen","loslassen","Nebenstraßen","Einbahnstraßen","Großstadtstraßen"],
+"assen":["gottverlassen","menschenverlassen","gelassen","unterlassen","überlassen","zurücklassen","loslassen","Nebenstraßen","Einbahnstraßen","Großstadtstraßen"],
+"kommen":["ankommen","davonkommen","durchkommen","entkommen","zurückkommen","klarkommen","herauskommen","angenommen","übernommen","mitgenommen","aufgenommen"],
+"ommen":["ankommen","davonkommen","durchkommen","entkommen","zurückkommen","herauskommen","angenommen","übernommen","mitgenommen","aufgenommen","davonschwimmen","zurückgewinnen"],
+"ingen":["durchdringen","eindringen","vordringen","hervorbringen","zusammenbringen","auseinanderbringen","nachklingen","ausklingen","bezwingen","erzwingen","misslingen"],
+"anken":["Hintergedanken","Nebengedanken","in Schranken","schwanken","Datenbanken","sich bedanken"],
+"unden":["Millisekunden","Schrecksekunden","Seelenwunden","Kriegswunden","Brandwunden","wiedergefunden","herausgefunden","stattgefunden","zeitgebunden","ortsgebunden","spurlos verschwunden","Ehrenrunden"],
+"feuer":["Kreuzfeuer","Dauerfeuer","Sperrfeuer","Fegefeuer","Freudenfeuer","Strohfeuer","Höllenfeuer","Stadtmauer","Schutzmauer","Klangmauer","Brandmauer"],
+"euer":["Kreuzfeuer","Dauerfeuer","Sperrfeuer","Fegefeuer","Freudenfeuer","Strohfeuer","Höllenfeuer","Stadtmauer","Schutzmauer","Klangmauer","Brandmauer"],
+"auer":["Stadtmauer","Schutzmauer","Klangmauer","Brandmauer","Kreuzfeuer","Dauerfeuer","Fegefeuer","Strohfeuer","Höllenfeuer"],
+"fall":["Wasserfall","Sündenfall","Zwischenfall","Rückfall","Verfall","Zerfall","Überfall","Beifall","Bergkristall","Eiskristall","Schwermetall","Warnsignal","Notsignal"],
+"all":["Wasserfall","Sündenfall","Zwischenfall","Rückfall","Verfall","Zerfall","Überfall","Bergkristall","Eiskristall","Schwermetall","Warnsignal","Notsignal"],
+"straße":["Großstadtstraße","Einbahnstraße","Nebenstraße","Kontrabass","klatschnass","kreideblass","leichenblass","Stundenglas","Panzerglas","über die Maßen"],
+"aße":["Großstadtstraße","Einbahnstraße","Nebenstraße","über die Maßen","klatschnass","kreideblass","Stundenglas","Panzerglas"],
+"asse":["Sackgasse","Nebengasse","Altstadtgasse","Oberklasse","Mittelklasse","Weltklasse","Meisterklasse","Menschenmasse","Landmasse","Reisepässe","loslasse","zurücklasse"],
+"aß":["klatschnass","patschnass","kreideblass","leichenblass","Großstadtstraße","Einbahnstraße","Stundenglas","Panzerglas","Kontrabass"],
+"ass":["Kontrabass","klatschnass","patschnass","kreideblass","leichenblass","Reisepass","Gebirgspass","Stundenglas","Fernglas","Panzerglas"],
+"weg":["Heimweg","Fluchtweg","Irrweg","Umweg","Lebensweg","Kreuzweg","Abweg","gut versteckt","wiederentdeckt","unentdeckt","Selbstrespekt","Dominoeffekt","Schmetterlingseffekt"],
+"eck":["gut versteckt","wiederentdeckt","unentdeckt","aufgeweckt","Selbstrespekt","Dominoeffekt","Schmetterlingseffekt","Placeboeffekt","Herzensprojekt","Heimweg","Fluchtweg","Irrweg"],
+"ekt":["Selbstrespekt","Heidenrespekt","Dominoeffekt","Schmetterlingseffekt","Placeboeffekt","Herzensprojekt","Großprojekt","gut versteckt","wiederentdeckt","unentdeckt"],
+"preis":["Kaufpreis","Mietpreis","Blutpreis","Trockeneis","Gletschereis","Packeis","schneeweiß","kreideweiß","Teufelskreis","Freundeskreis","Lebenskreis","Zauberkreis","Gegenbeweis","Liebesbeweis"],
+"eis":["Trockeneis","Gletschereis","Packeis","schneeweiß","kreideweiß","Teufelskreis","Freundeskreis","Lebenskreis","Zauberkreis","Gegenbeweis","Liebesbeweis","Abstellgleis"],
+"eiß":["schneeweiß","kreideweiß","Trockeneis","Gletschereis","Teufelskreis","Zauberkreis","Gegenbeweis","Liebesbeweis"],
+"block":["Wohnblock","Häuserblock","Startblock","Felsblock","Eisblock","Spazierstock","Kulturschock","Elektroschock","Hitzeschock","knochentrocken","staubtrocken"],
+"ock":["Wohnblock","Häuserblock","Felsblock","Eisblock","Spazierstock","Kulturschock","Elektroschock","Hitzeschock","Kirchenglocke","Taucherglocke","knochentrocken","staubtrocken"],
+"spur":["Blutspur","Fußspur","Duftspur","Leuchtspur","Tonspur","Fahrspur","Überholspur","Hauptfigur","Nebenfigur","Schachfigur","Wachsfigur","Subkultur","Gegenkultur","Popkultur"],
+"uhr":["Blutspur","Duftspur","Leuchtspur","Tonspur","Überholspur","Hauptfigur","Nebenfigur","Schachfigur","Subkultur","Gegenkultur","Popkultur","Jugendkultur"],
+"zahl":["Kennzahl","Qual der Wahl","Spiegelsaal","Thronsaal","Konzertsaal","Höllenqual","Seelenqual","Todesqual","Edelstahl","Federstahl","Warnsignal","Notsignal"],
+"ahl":["Qual der Wahl","Spiegelsaal","Thronsaal","Konzertsaal","Höllenqual","Seelenqual","Todesqual","Edelstahl","Federstahl","Warnsignal","Notsignal"],
+"fehler":["Denkfehler","Systemfehler","Kunstfehler","Schreibfehler","Herzfehler","Kinderseele","Künstlerseele","aus voller Kehle","aufzählen","nachzählen","auswählen","davonstehlen","nacherzählen"],
+"ehler":["Denkfehler","Systemfehler","Kunstfehler","Schreibfehler","Herzfehler","Kinderseele","Künstlerseele","aus voller Kehle"],
+"jahr":["Schaltjahr","Kriegsjahr","Trauerjahr","Wunderjahr","glasklar","kristallklar","sonnenklar","Lebensgefahr","Absturzgefahr","Traumpaar","Liebespaar","offenbar","unsichtbar","unantastbar"],
+"ahr":["glasklar","kristallklar","sonnenklar","Lebensgefahr","Ansteckungsgefahr","Absturzgefahr","Traumpaar","Liebespaar","offenbar","unsichtbar","unantastbar","unberechenbar"],
+"lang":["lebenslang","stundenlang","tagelang","wochenlang","jahrelang","meilenlang","Werdegang","Untergang","Niedergang","Sonnenuntergang","Nachklang","Missklang","Kontrollzwang","Freiheitsdrang","Neuanfang","Schwanengesang"],
+"ang":["lebenslang","stundenlang","tagelang","jahrelang","Werdegang","Untergang","Niedergang","Sonnenuntergang","Nachklang","Missklang","Kontrollzwang","Tatendrang","Neuanfang","Schwanengesang"],
+"ung":["letzte Hoffnung","Traumwohnung","Dachwohnung","Altbauwohnung","Gegenmeinung","Vorahnung","Todesahnung","Lebensplanung","Doppelbedeutung","Kindheitserinnerung","Seelenverbindung","Quantensprung","Gedankensprung","Seitensprung"],
+"team":["Dreamteam","Nervensystem","Sonnensystem","Immunsystem","Ökosystem","Luxusproblem","Hauptproblem","Kernproblem","unangenehm","unbequem"],
+"eam":["Dreamteam","Nervensystem","Sonnensystem","Immunsystem","Ökosystem","Luxusproblem","Hauptproblem","Kernproblem","unangenehm","unbequem"],
+"flow":["Afterglow","Overflow","Undertow","Vertigo","Slow Motion"],
+"ow":["Afterglow","Overflow","Undertow","Vertigo","Slow Motion"],
+"life":["Nightlife","Streetlife","Highlife","Afterlife","Medienhype"],
+"ife":["Nightlife","Streetlife","Highlife","Afterlife","Medienhype"],
+"night":["Midnight","Moonlight","Spotlight","City Lights","Neon Lights","Starlight","Daylight","Twilight","Highlight"],
+"ight":["Midnight","Moonlight","Spotlight","City Lights","Neon Lights","Starlight","Daylight","Twilight","Highlight"],
+"name":["Künstlername","Deckname","Spitzname","Straßenname","Familienname","15 Minuten Fame","Endgame","Mindgame","Herzdame","Pikdame","Zwillingsflamme","Sparflamme","Bilderrahmen","Zeitrahmen"],
+"ame":["Künstlername","Deckname","Spitzname","Straßenname","15 Minuten Fame","Endgame","Mindgame","Herzdame","Zwillingsflamme","Sparflamme","Bilderrahmen","Zeitrahmen"],
+"real":["surreal","unreal","Ideal","Plattendeal","Fernziel","Lebensziel","Traumziel","Machtspiel","Endspiel","Glücksspiel","Wortspiel","Lebensstil","Künstlerprofil","Bauchgefühl","Freiheitsgefühl"],
+"eal":["surreal","unreal","Ideal","Plattendeal","Fernziel","Lebensziel","Traumziel","Machtspiel","Endspiel","Glücksspiel","Wortspiel","Lebensstil","Bauchgefühl","Freiheitsgefühl"],
+"love":["Self Love","Tough Love","from above","next move","Groove"],
+"ove":["Self Love","Tough Love","from above","next move","Groove"],
+"art":["Lebensart","Denkart","Spielart","steinhart","Neustart","Fehlstart","Blitzstart","Kaltstart","street smart","Dreitagebart","Heimfahrt","Höllenfahrt","Geisterfahrt","Achterbahnfahrt"],
+"street":["Wall Street","Main Street","Backstreet","Side Street","bittersweet","on repeat","Kulturelite"],
+"eet":["Wall Street","Main Street","Backstreet","Side Street","bittersweet","on repeat"],
+"back":["Comeback","Feedback","Flashback","Throwback","Payback","Setback","Bonustrack","Soundtrack","Titeltrack","Nachgeschmack","Musikgeschmack","Panic Attack"],
+"ack":["Comeback","Feedback","Flashback","Throwback","Payback","Setback","Bonustrack","Soundtrack","Titeltrack","Nachgeschmack","Musikgeschmack","Panic Attack"],
+"ride":["Nightride","Joyride","dark side","bright side","other side","tour guide"],
+"ide":["Nightride","Joyride","dark side","bright side","other side","tour guide"],
+"pain":["Champagne Pain","Window Rain","left brain","right brain","night train","soul train","never again"],
+"ain":["Champagne Pain","Window Rain","left brain","right brain","night train","soul train","never again"],
+"gold":["Weißgold","Rotgold","Blattgold","ice cold","stone cold","old soul","soul sold"],
+"old":["Weißgold","Rotgold","Blattgold","ice cold","stone cold","old soul","soul sold"],
+"traum":["Albtraum","Tagtraum","Wunschtraum","Lebenstraum","Kindheitstraum","Fiebertraum","Lebensraum","Freiraum","Spielraum","Zwischenraum","Weltraum","Stammbaum","Familienbaum","Lebensbaum"],
+"aum":["Albtraum","Tagtraum","Wunschtraum","Lebenstraum","Kindheitstraum","Fiebertraum","Lebensraum","Freiraum","Spielraum","Zwischenraum","Weltraum","Stammbaum","Lebensbaum"],
+"leute":["Stadtleute","Fachleute","Geschäftsleute","noch heute","Kriegsbeute","Jagdbeute","Wolfsmeute"],
+"eute":["Stadtleute","Fachleute","Geschäftsleute","noch heute","Kriegsbeute","Jagdbeute","Wolfsmeute"],
+"seite":["Schattenseite","Sonnenseite","Kehrseite","Rückseite","Vorderseite","Nachtseite","endlose Weite","dahingleite","bestreite","begleite"],
+"eite":["Schattenseite","Sonnenseite","Kehrseite","Rückseite","Nachtseite","endlose Weite","dahingleite","bestreite","begleite"],
+"freude":["Lebensfreude","Schadenfreude","Vorfreude","Spielfreude","Schaffensfreude","Altbaugebäude","Regierungsgebäude","Hochhausgebäude"],
+"eude":["Lebensfreude","Schadenfreude","Vorfreude","Spielfreude","Schaffensfreude","Altbaugebäude","Regierungsgebäude"],
+"träume":["Albträume","Tagträume","Wunschträume","Kindheitsträume","Fieberträume","Freiräume","Spielräume","Zwischenräume","Lebensräume","Stammbäume","Familienbäume"],
+"äume":["Albträume","Tagträume","Wunschträume","Kindheitsträume","Fieberträume","Freiräume","Spielräume","Zwischenräume","Stammbäume","Familienbäume"],
+"leere":["innere Leere","Familienehre","Berufsehre","Weltmeere","bleischwere","Lebenslehre","Irrlehre","Gegenlehre"],
+"ehre":["Familienehre","Berufsehre","innere Leere","Weltmeere","bleischwere","Lebenslehre","Irrlehre","Gegenlehre"],
+"leise":["flüsterleise","Weltreise","Zeitreise","Heimreise","Seelenreise","Gedankenreise","Denkweise","Lebensweise","Spielweise","Teufelskreise","Freundeskreise","Leibspeise","Gegenbeweise"],
+"eise":["flüsterleise","Weltreise","Zeitreise","Heimreise","Seelenreise","Gedankenreise","Denkweise","Lebensweise","Teufelskreise","Freundeskreise","Leibspeise","Gegenbeweise"],
+"eige":["aufsteige","absteige","einsteige","umsteige","totschweige","zuneige","abneige"],
+"auge":["Adlerauge","Falkenauge","Glasauge","Aberglaube","Kinderglaube","Irrglaube","Friedenstaube","Brieftaube","Ringeltaube"],
+"aube":["Aberglaube","Kinderglaube","Irrglaube","Friedenstaube","Brieftaube","Ringeltaube","Adlerauge","Falkenauge"],
+"zeile":["Textzeile","Schlagzeile","Kopfzeile","Fußzeile","Zwischenzeile","Langeweile","Kurzweile","Ersatzteile","Einzelteile","Windeseile","Extrameile","Stahlseile"],
+"eile":["Textzeile","Schlagzeile","Kopfzeile","Fußzeile","Zwischenzeile","Langeweile","Kurzweile","Ersatzteile","Einzelteile","Windeseile","Extrameile","Stahlseile"],
+"gefühle":["Bauchgefühle","Heimatgefühle","Freiheitsgefühle","Schuldgefühle","Zeitgefühle","Abendkühle","Morgenkühle","Grabeskühle","Windmühle","Wassermühle","Gebetsmühle"],
+"ühle":["Bauchgefühle","Heimatgefühle","Freiheitsgefühle","Schuldgefühle","Zeitgefühle","Abendkühle","Morgenkühle","Grabeskühle","Windmühle","Gebetsmühle"],
+"gefühl":["Bauchgefühl","Heimatgefühl","Freiheitsgefühl","Schuldgefühl","Zeitgefühl","Abendkühle","Grabeskühle"],
+"ühl":["Bauchgefühl","Heimatgefühl","Freiheitsgefühl","Schuldgefühl","Zeitgefühl","Fernziel","Lebensziel","Machtspiel","Glücksspiel","Lebensstil","Künstlerprofil"],
+"später":["Monate später","Stiefvater","Großvater","Familienvater","Landesvater","Kasperletheater","Straßentheater","Stadttheater","Morgenkater","Lebensberater","Kunstberater","Landesverräter"],
+"äter":["Stiefvater","Großvater","Familienvater","Landesvater","Kasperletheater","Straßentheater","Morgenkater","Lebensberater","Kunstberater","Landesverräter"],
+"ater":["Stiefvater","Großvater","Familienvater","Landesvater","Kasperletheater","Straßentheater","Morgenkater","Lebensberater","Kunstberater"],
+"brüder":["Waffenbrüder","Blutsbrüder","Seelenbrüder","Ordensbrüder","Kinderlieder","Liebeslieder","Volkslieder","Wiegenlieder","immer wieder","Kettenglieder"],
+"üder":["Waffenbrüder","Blutsbrüder","Seelenbrüder","Ordensbrüder","Kinderlieder","Liebeslieder","Volkslieder","Wiegenlieder","Kettenglieder"],
+"ieder":["Kinderlieder","Liebeslieder","Volkslieder","Wiegenlieder","Waffenbrüder","Blutsbrüder","Seelenbrüder","immer wieder","Kettenglieder"],
+"zeiten":["Kriegszeiten","Friedenszeiten","Glanzzeiten","Hochzeiten","Mahlzeiten","Jahreszeiten","Schattenseiten","Sonnenseiten","Kehrseiten","Rückseiten","dahingleiten","bestreiten","endlose Weiten"],
+"eiten":["Kriegszeiten","Friedenszeiten","Glanzzeiten","Hochzeiten","Jahreszeiten","Schattenseiten","Sonnenseiten","Kehrseiten","dahingleiten","bestreiten","endlose Weiten"],
+"größe":["Körpergröße","Lebensgröße","Übergröße","Mindestgröße","Herzstöße","Windstöße","Atemstöße"],
+"öße":["Körpergröße","Lebensgröße","Übergröße","Mindestgröße","Herzstöße","Windstöße","Atemstöße"],
+"küsse":["Abschiedsküsse","Judasküsse","Handküsse","Gedankenflüsse","Redeflüsse","Blutflüsse","Kurzschlüsse","Rückschlüsse","Trugschlüsse","Fehlschlüsse"],
+"üsse":["Abschiedsküsse","Judasküsse","Handküsse","Gedankenflüsse","Redeflüsse","Kurzschlüsse","Rückschlüsse","Trugschlüsse","Fehlschlüsse","Hochgenüsse"],
+"fälle":["Sündenfälle","Zwischenfälle","Notfälle","Rückfälle","Überfälle","Anfälle","Hitzewelle","Kältewelle","Schockwelle","Druckwelle","Baustelle","Schwachstelle","Bruchstelle","Lichtquelle","Kraftquelle"],
+"elle":["Hitzewelle","Kältewelle","Schockwelle","Druckwelle","Gedankenwelle","Baustelle","Tankstelle","Haltestelle","Schwachstelle","Bruchstelle","Lichtquelle","Kraftquelle","Sündenfälle","Zwischenfälle"],
+"männer":["Ehrenmänner","Geschäftsmänner","Weltmänner","Staatsmänner","Szenekenner","Musikkenner","Weinkenner","Dauerbrenner"],
+"änner":["Ehrenmänner","Geschäftsmänner","Weltmänner","Staatsmänner","Szenekenner","Musikkenner","Dauerbrenner"],
+"enner":["Szenekenner","Musikkenner","Weinkenner","Dauerbrenner","Ehrenmänner","Geschäftsmänner","Weltmänner"],
+"gänge":["Werdegänge","Untergänge","Niedergänge","Sonnenuntergänge","Nachklänge","Wohlklänge","Missklänge","lebenslange","stundenlange","Warteschlange","Riesenschlange"],
+"änge":["Werdegänge","Untergänge","Niedergänge","Sonnenuntergänge","Nachklänge","Wohlklänge","Missklänge","lebenslange","stundenlange","Warteschlange"],
+"ange":["lebenslange","stundenlange","tagelange","Warteschlange","Riesenschlange","Giftschlange","Werdegänge","Untergänge","Nachklänge","Missklänge"],
+"junge":["Straßenjunge","Wunderjunge","Engelszunge","Schlangenzunge","Feuerzunge","Raucherlunge","Eisenlunge","Quantensprünge","Gedankensprünge","Seitensprünge"],
+"unge":["Straßenjunge","Wunderjunge","Engelszunge","Schlangenzunge","Feuerzunge","Raucherlunge","Quantensprünge","Gedankensprünge","Seitensprünge"],
+"ünge":["Quantensprünge","Gedankensprünge","Seitensprünge","Straßenjunge","Wunderjunge","Engelszunge","Feuerzunge"],
+"gäste":["Ehrengäste","Stammgäste","Überraschungsgäste","Essensreste","Mauerreste","sterbliche Reste","Schutzweste","Rettungsweste","Stadtfeste","Volksfeste"],
+"äste":["Ehrengäste","Stammgäste","Überraschungsgäste","Essensreste","Mauerreste","Schutzweste","Rettungsweste","Stadtfeste","Volksfeste"],
+"este":["Essensreste","Mauerreste","sterbliche Reste","Schutzweste","Rettungsweste","Stadtfeste","Volksfeste","Erntedankfeste","Ehrengäste","Stammgäste"],
+"nächte":["Winternächte","Sommernächte","Sternennächte","Silvesternächte","Großmächte","Weltmächte","Supermächte","dunkle Mächte","Bergbauschächte","Lüftungsschächte"],
+"ächte":["Winternächte","Sommernächte","Sternennächte","Silvesternächte","Großmächte","Weltmächte","Supermächte","dunkle Mächte"],
+"hände":["Kinderhände","Mörderhände","Engelshände","Hauswände","Felswände","Klangwände","Heimatländer","Nachbarländer","Straßenränder","Bildränder","Wochenende","Lebensende","Zeitenwende","Kehrtwende","Stadtlegende","Musiklegende"],
+"ände":["Kinderhände","Mörderhände","Engelshände","Hauswände","Felswände","Klangwände","Heimatländer","Nachbarländer","Straßenränder","Wochenende","Lebensende","Zeitenwende","Kehrtwende","Musiklegende"],
+"ende":["Wochenende","Lebensende","Kriegsende","Filmende","Zeitenwende","Lebenswende","Kehrtwende","Stadtlegende","Musiklegende","lebende Legende","Kinderhände","Engelshände"],
+"sätze":["Leitsätze","Grundsätze","Ansätze","Einsätze","Vorsätze","Parkplätze","Arbeitsplätze","Spielplätze","Marktplätze","Kunstschätze","Bodenschätze","Fischernetze","Spinnennetze","Sicherheitsnetze"],
+"ätze":["Leitsätze","Grundsätze","Ansätze","Einsätze","Vorsätze","Parkplätze","Arbeitsplätze","Spielplätze","Kunstschätze","Bodenschätze","Fischernetze","Sicherheitsnetze"],
+"etze":["Fischernetze","Spinnennetze","Sicherheitsnetze","Leitsätze","Grundsätze","Ansätze","Parkplätze","Arbeitsplätze","Kunstschätze","ersetze","versetze","übersetze"],
+"härte":["Knochenhärte","Herzenshärte","Stahlhärte","Lebenswerte","Familienwerte","Grundwerte","Sachwerte","Blutfährte","Duftfährte","Szenenexperte","Musikexperte"],
+"ärte":["Knochenhärte","Herzenshärte","Stahlhärte","Lebenswerte","Familienwerte","Grundwerte","Blutfährte","Szenenexperte"],
+"erte":["Lebenswerte","Familienwerte","Grundwerte","Sachwerte","Knochenhärte","Herzenshärte","Blutfährte","Szenenexperte","Musikexperte"],
+"wörter":["Schimpfwörter","Liebeswörter","Zauberwörter","Codewörter","Schlüsselwörter","Wohnörter","Geburtsörter","Tatörter","Serienmörder","Auftragsmörder","Massenmörder"],
+"örter":["Schimpfwörter","Liebeswörter","Zauberwörter","Codewörter","Schlüsselwörter","Wohnörter","Geburtsörter","Serienmörder","Auftragsmörder"],
+"örder":["Serienmörder","Auftragsmörder","Massenmörder","Schimpfwörter","Liebeswörter","Zauberwörter","Schlüsselwörter"],
+"augen":["Adleraugen","Falkenaugen","Glasaugen","Kinderaugen","Aberglauben","Kinderglauben","Irrglauben","Friedenstauben","Brieftauben","ausrauben","berauben"],
+"auben":["Aberglauben","Kinderglauben","Irrglauben","Friedenstauben","Brieftauben","Adleraugen","Falkenaugen","Kinderaugen","ausrauben","berauben"],
+"zeichen":["Lebenszeichen","Warnzeichen","Fragezeichen","Ausrufezeichen","Wahrzeichen","Himmelszeichen","ausreichen","einreichen","weiterreichen","angleichen","ausgleichen","vergleichen","ausweichen","zurückweichen","durchstreichen"],
+"eichen":["Lebenszeichen","Warnzeichen","Fragezeichen","Ausrufezeichen","Wahrzeichen","ausreichen","weiterreichen","angleichen","ausgleichen","vergleichen","ausweichen","zurückweichen","durchstreichen","Karteileichen"],
+"träumen":["dahinträumen","weiterträumen","Freiräumen","Spielräumen","Zwischenräumen","Stammbäumen","Familienbäumen"],
+"äumen":["dahinträumen","weiterträumen","Freiräumen","Spielräumen","Zwischenräumen","Stammbäumen","Familienbäumen"],
+"zeiger":["Wegzeiger","Fingerzeiger","Taktzeiger","Bergsteiger","Einsteiger","Aufsteiger","Aussteiger","Totschweiger","Papiertiger","Säbelzahntiger","Streetfighter"],
+"eiger":["Wegzeiger","Fingerzeiger","Bergsteiger","Einsteiger","Aufsteiger","Aussteiger","Totschweiger","Papiertiger","Streetfighter"],
+"jäger":["Kopfgeldjäger","Schatzjäger","Geisterjäger","Trendjäger","Hoffnungsträger","Geheimnisträger","Würdenträger","Botschaftsträger","Totschläger","Baseballschläger","Flüchtlingslager","Trainingslager","Nachtlager"],
+"äger":["Kopfgeldjäger","Schatzjäger","Geisterjäger","Trendjäger","Hoffnungsträger","Geheimnisträger","Würdenträger","Totschläger","Baseballschläger","Flüchtlingslager","Nachtlager"],
+"ager":["Flüchtlingslager","Trainingslager","Warenlager","Nachtlager","Kopfgeldjäger","Schatzjäger","Geisterjäger","Hoffnungsträger","Geheimnisträger","Totschläger"],
+"vögel":["Zugvögel","Raubvögel","Paradiesvögel","Nachtvögel","Großsegel","Grundregel","Spielregel","Faustregel","Ausnahmeregel","Lichtkegel","Schattenkegel","Rückspiegel","Zerrspiegel"],
+"ögel":["Zugvögel","Raubvögel","Paradiesvögel","Nachtvögel","Großsegel","Grundregel","Spielregel","Faustregel","Lichtkegel","Rückspiegel","Zerrspiegel"],
+"egel":["Grundregel","Spielregel","Faustregel","Ausnahmeregel","Großsegel","Lichtkegel","Schattenkegel","Rückspiegel","Handspiegel","Zerrspiegel","Gütesiegel","Dachziegel"],
+"iegel":["Rückspiegel","Handspiegel","Zerrspiegel","Wasserspiegel","Gütesiegel","Stadtsiegel","Dachziegel","Mauerziegel","Grundregel","Spielregel"],
+"jünger":["Hoffnungsjünger","Welthunger","Lebenshunger","Wissenshunger","Mittelfinger","Zeigefinger","Ringfinger","Hoffnungsbringer","Lichtbringer","Unglücksbringer","Fallschirmspringer"],
+"ünger":["Hoffnungsjünger","Welthunger","Lebenshunger","Wissenshunger","Mittelfinger","Zeigefinger","Hoffnungsbringer","Lichtbringer","Fallschirmspringer"],
+"inger":["Mittelfinger","Zeigefinger","Ringfinger","Hoffnungsbringer","Lichtbringer","Unglücksbringer","Fallschirmspringer","Weitspringer","Welthunger","Lebenshunger"],
+"sänger":["Straßensänger","Soulsänger","Chansonsänger","Opernsänger","Durchhänger","Kleiderhänger","Schlüsselanhänger","Glücksanhänger","Traumfänger","Blickfänger","Rattenfänger"],
+"änger":["Straßensänger","Soulsänger","Chansonsänger","Opernsänger","Durchhänger","Kleiderhänger","Schlüsselanhänger","Traumfänger","Blickfänger","Rattenfänger"],
+"könner":["Alleskönner","Nichtskönner","Szenekönner","Kunstgönner","Musikgönner","Ehrenmänner","Szenekenner","Dauerbrenner"],
+"önner":["Alleskönner","Nichtskönner","Szenekönner","Kunstgönner","Musikgönner"],
+"bäcker":["Meisterbäcker","Faktenchecker","Szenechecker","Doppeldecker","Weltentdecker","Funkwecker","Reisewecker"],
+"äcker":["Meisterbäcker","Faktenchecker","Szenechecker","Doppeldecker","Weltentdecker","Funkwecker"],
+"ecker":["Faktenchecker","Szenechecker","Doppeldecker","Weltentdecker","Funkwecker","Reisewecker","Meisterbäcker"],
+"rapper":["Straßenrapper","Battle-Rapper","Freestyle-Rapper","Untergrundrapper"],
+"apper":["Straßenrapper","Battle-Rapper","Freestyle-Rapper","Untergrundrapper"],
+"blätter":["Herbstblätter","Tagebuchblätter","Notenblätter","Kleeblätter","Aprilwetter","Sauwetter","Traumwetter","Unwetter","Lebensretter","Seelenretter","Weltretter","Taschenmesser","Jagdmesser"],
+"ätter":["Herbstblätter","Tagebuchblätter","Notenblätter","Kleeblätter","Aprilwetter","Traumwetter","Unwetter","Lebensretter","Seelenretter","Taschenmesser"],
+"etter":["Aprilwetter","Sauwetter","Traumwetter","Unwetter","Lebensretter","Seelenretter","Weltretter","Herbstblätter","Tagebuchblätter","Taschenmesser","Jagdmesser"],
+"esser":["immer besser","Taschenmesser","Küchenmesser","Jagdmesser","Allesesser","Fleischesser","Aprilwetter","Lebensretter","Seelenretter"],
+"zähne":["Milchzähne","Weisheitszähne","Haifischzähne","Goldzähne","Löwenmähne","Pferdemähne","Feuermähne","Freudenträne","Krokodilsträne","Abschiedsträne","Zukunftspläne","Lebenspläne","Musikszene","Straßenszene"],
+"ähne":["Milchzähne","Weisheitszähne","Haifischzähne","Goldzähne","Löwenmähne","Pferdemähne","Freudenträne","Krokodilsträne","Zukunftspläne","Lebenspläne","Musikszene"],
+"äne":["Freudenträne","Krokodilsträne","Abschiedsträne","Zukunftspläne","Lebenspläne","Fluchtpläne","Baupläne","Musikszene","Straßenszene","Filmszene","Milchzähne","Goldzähne"],
+"ene":["Musikszene","Straßenszene","Filmszene","Kunstszene","Freudenträne","Krokodilsträne","Zukunftspläne","Lebenspläne","Milchzähne","Goldzähne"],
+"jahren":["Kriegsjahren","Friedensjahren","Glanzjahren","Kinderjahren","heimfahren","losfahren","weiterfahren","durchfahren","bewahren","aufbewahren","Lebensgefahren","Traumpaaren","glasklaren","kristallklaren"],
+"ahren":["Kriegsjahren","Friedensjahren","Glanzjahren","Kinderjahren","heimfahren","weiterfahren","durchfahren","bewahren","aufbewahren","Lebensgefahren","Traumpaaren","glasklaren"],
+"aren":["glasklaren","kristallklaren","Kriegsjahren","Friedensjahren","heimfahren","weiterfahren","bewahren","Lebensgefahren","Traumpaaren"],
+"ehren":["Familienehren","Berufsehren","Straßenehren","innere Leeren","Weltmeeren","Lebenslehren","Irrlehren","Gegenlehren","zurückkehren","heimkehren","umkehren","bleischweren"],
+"eren":["Familienehren","Berufsehren","Weltmeeren","Lebenslehren","Irrlehren","zurückkehren","heimkehren","umkehren","bleischweren"],
+"ehmen":["übernehmen","mitnehmen","annehmen","aufnehmen","wegnehmen","Überleben","Doppelleben","Seelenleben","miterleben","preisgegeben","hingegeben"],
+"ählen":["aufzählen","abzählen","nachzählen","auswählen","abwählen","davonstehlen","sich wegstehlen","nacherzählen","weitererzählen","Kinderseelen","Künstlerseelen"],
+"ehlen":["davonstehlen","sich wegstehlen","aufzählen","nachzählen","auswählen","nacherzählen","weitererzählen","Kinderseelen","Künstlerseelen"],
+"eelen":["Kinderseelen","Künstlerseelen","Wanderseelen","aufzählen","nachzählen","auswählen","davonstehlen","nacherzählen"],
+"tränen":["Freudentränen","Krokodilstränen","Abschiedstränen","Zukunftsplänen","Lebensplänen","Fluchtplänen","Musikszenen","Straßenszenen","Filmszenen","Milchzähnen","Goldzähnen","anlehnen","ablehnen","zurücklehnen"],
+"änen":["Freudentränen","Krokodilstränen","Abschiedstränen","Zukunftsplänen","Lebensplänen","Fluchtplänen","Musikszenen","Straßenszenen","Milchzähnen","Goldzähnen","anlehnen","zurücklehnen"],
+"enen":["Musikszenen","Straßenszenen","Filmszenen","Kunstszenen","Freudentränen","Krokodilstränen","Zukunftsplänen","Lebensplänen","Milchzähnen"],
+"ehnen":["anlehnen","ablehnen","zurücklehnen","Freudentränen","Krokodilstränen","Zukunftsplänen","Musikszenen","Milchzähnen"],
+"lich":["gefährlich","alltäglich","tagtäglich","unmöglich","menschenmöglich","unwirklich","unendlich","letztendlich","täuschend ähnlich","tödlich","königlich","menschlich","künstlich"],
+"liebe":["Mutterliebe","Fernliebe","Hassliebe","Jugendliebe","Selbstliebe","Tierliebe","wahre Liebe","Überlebenstriebe","Jagdtriebe","Herzensdiebe","Zeitdiebe","Schlafdiebe","Schicksalshiebe"],
+"iebe":["Mutterliebe","Fernliebe","Hassliebe","Jugendliebe","Selbstliebe","wahre Liebe","Überlebenstriebe","Herzensdiebe","Zeitdiebe","Schicksalshiebe"],
+"stadt":["Großstadt","Heimatstadt","Geisterstadt","Hafenstadt","Millionenstadt","Traumstadt","Altstadt","Neustadt","Tagebuchblatt","Notenblatt","Kleeblatt","Herbstblatt","schachmatt"],
+"adt":["Großstadt","Heimatstadt","Geisterstadt","Hafenstadt","Millionenstadt","Traumstadt","Altstadt","Tagebuchblatt","Notenblatt","Kleeblatt","schachmatt"],
+"blut":["Herzblut","Künstlerblut","Jägerblut","Drachenblut","Lebensmut","Todesmut","Übermut","Wagemut","Heldenmut","Riesenwut","Höllenwut","Diebesgut","Erbgut","Kulturgut","Zauberhut"],
+"ut":["Herzblut","Künstlerblut","Drachenblut","Lebensmut","Todesmut","Übermut","Wagemut","Riesenwut","Höllenwut","Diebesgut","Kulturgut","Zauberhut"],
+"kopf":["Dickkopf","Sturkopf","Querkopf","Hitzkopf","Wirrkopf","Wassertropf","Blutstropf","Kochtopf","Blumentopf","Schmelztopf"],
+"opf":["Dickkopf","Sturkopf","Querkopf","Hitzkopf","Wirrkopf","Wassertropf","Blutstropf","Kochtopf","Blumentopf"],
+"engel":["Schutzengel","Todesengel","Friedensengel","Racheengel","gefallener Engel","Charaktermängel","Systemmängel","Blumenstängel"],
+"teufel":["Höllenteufel","Spielteufel","Ordnungsteufel","Selbstzweifel","Glaubenszweifel","Restzweifel"],
+"eufel":["Höllenteufel","Spielteufel","Selbstzweifel","Glaubenszweifel","Restzweifel"],
+"himmel":["Sternenhimmel","Nachthimmel","Abendhimmel","Wolkenhimmel","Großstadthimmel","Blauschimmel","Edelschimmel","Menschengewimmel"],
+"immel":["Sternenhimmel","Nachthimmel","Abendhimmel","Wolkenhimmel","Großstadthimmel","Blauschimmel","Menschengewimmel"],
+"sterne":["Fixsterne","Leitsterne","Glückssterne","Filmsterne","Popsterne","endlose Ferne","Atomkerne","Zellkerne","Erdkerne","Straßenlaterne","Papierlaterne"],
+"erne":["Fixsterne","Leitsterne","Glückssterne","Filmsterne","endlose Ferne","Atomkerne","Zellkerne","Straßenlaterne","Papierlaterne"],
+"mond":["Vollmond","Halbmond","Blutmond","Supermond","Erntemond","Großstadthorizont","Meereshorizont","Heimatfront","Wetterfront","Abgrund","Hintergrund","Untergrund","Beweggrund"],
+"ond":["Vollmond","Halbmond","Blutmond","Supermond","Großstadthorizont","Meereshorizont","Heimatfront","Wetterfront","Abgrund","Hintergrund","Untergrund"],
+"sonne":["Morgensonne","Abendsonne","Wintersonne","Sommersonne","Mitternachtssonne","Lebenswonne","Seelenwonne","Fahrzeugkolonne","Rauchkolonne"],
+"onne":["Morgensonne","Abendsonne","Wintersonne","Sommersonne","Mitternachtssonne","Lebenswonne","Seelenwonne","Fahrzeugkolonne"],
+"regen":["Sommerregen","Herbstregen","Geldregen","Blütenregen","Sternenregen","Kindersegen","Haussegen","Heimwegen","Irrwegen","Umwegen","Lebenswegen","hinlegen","festlegen","fortbewegen"],
+"egen":["Sommerregen","Herbstregen","Geldregen","Blütenregen","Sternenregen","Kindersegen","Haussegen","Heimwegen","Irrwegen","Lebenswegen","hinlegen","festlegen","fortbewegen"],
+"wind":["Gegenwind","Rückenwind","Nordwind","Herbstwind","Sturmwind","Fahrtwind","Wunderkind","Straßenkind","Sorgenkind","Glückskind","farbenblind","betriebsblind","liebesblind"],
+"ind":["Gegenwind","Rückenwind","Nordwind","Herbstwind","Sturmwind","Wunderkind","Straßenkind","Sorgenkind","Glückskind","farbenblind","liebesblind"],
+"meer":["Weltmeer","Südmeer","Nordmeer","menschenleer","seelenleer","inhaltsleer","bleischwer","tonnenschwer","herzensschwer","Großstadtverkehr","Gegenverkehr","Jagdgewehr","Sturmgewehr"],
+"eer":["Weltmeer","Südmeer","Nordmeer","menschenleer","seelenleer","inhaltsleer","bleischwer","tonnenschwer","Großstadtverkehr","Gegenverkehr","Sturmgewehr"],
+"könig":["Straßenkönig","Herzkönig","Pikkönig","Schattenkönig","viel zu wenig","auf ewig"],
+"önig":["Straßenkönig","Herzkönig","Pikkönig","Schattenkönig","viel zu wenig","auf ewig"],
+"bruder":["Waffenbruder","Blutsbruder","Seelenbruder","Ordensbruder","Gesichtspuder","Babypuder"],
+"uder":["Waffenbruder","Blutsbruder","Seelenbruder","Ordensbruder","Gesichtspuder","Babypuder"],
+"mutter":["Stiefmutter","Großmutter","Familienmutter","Leihmutter","Kanonenfutter","Seelenfutter","Gehirnfutter"],
+"utter":["Stiefmutter","Großmutter","Familienmutter","Leihmutter","Kanonenfutter","Seelenfutter","Gehirnfutter"],
+"kinder":["Straßenkinder","Wunderkinder","Sorgenkinder","Glückskinder","Einzelkinder","Wegfinder","Schatzfinder","Wahrheitsfinder","Buchbinder"],
+"inder":["Straßenkinder","Wunderkinder","Sorgenkinder","Glückskinder","Wegfinder","Schatzfinder","Wahrheitsfinder","Buchbinder"],
+"freunde":["Kindheitsfreunde","Jugendfreunde","Seelenfreunde","Staatsfeinde","Todfeinde","Erzfeinde","Kirchengemeinde","Stadtgemeinde"],
+"eunde":["Kindheitsfreunde","Jugendfreunde","Seelenfreunde","Staatsfeinde","Todfeinde","Erzfeinde","Kirchengemeinde"],
+"feinde":["Staatsfeinde","Todfeinde","Erzfeinde","Kindheitsfreunde","Jugendfreunde","Seelenfreunde","Kirchengemeinde","Stadtgemeinde"],
+"einde":["Staatsfeinde","Todfeinde","Erzfeinde","Kindheitsfreunde","Jugendfreunde","Seelenfreunde","Kirchengemeinde"],
+"krieg":["Weltkrieg","Bürgerkrieg","Bandenkrieg","Straßenkrieg","Nervenkrieg","Kleinkrieg","Endsieg","Pyrrhussieg","Kantersieg","Aufstieg","Abstieg","Einstieg"],
+"ieg":["Weltkrieg","Bürgerkrieg","Bandenkrieg","Straßenkrieg","Nervenkrieg","Endsieg","Pyrrhussieg","Kantersieg","Aufstieg","Abstieg"],
+"frieden":["Weltfrieden","Seelenfrieden","Hausfrieden","Waffenfrieden","Burgfrieden","Pläne schmieden"],
+"ieden":["Weltfrieden","Seelenfrieden","Hausfrieden","Waffenfrieden","Burgfrieden","Pläne schmieden"],
+"durst":["Lebensdurst","Wissensdurst","Rachedurst","Blutdurst"],
+"urst":["Lebensdurst","Wissensdurst","Rachedurst","Blutdurst"],
+"angst":["Todesangst","Zukunftsangst","Verlustangst","Bindungsangst","Höhenangst"],
+"schlaf":["Tiefschlaf","Halbschlaf","Winterschlaf","Schönheitsschlaf","Todesschlaf","messerscharf","rasiermesserscharf","haarscharf"],
+"af":["Tiefschlaf","Halbschlaf","Winterschlaf","Schönheitsschlaf","Todesschlaf","messerscharf","haarscharf"],
+"eine":["mutterseelenallein","Augenschein","Widerschein","Heiligenschein","Edelstein","Meilenstein","Grundstein","Bernstein","Feuerstein","streng geheim"],
+"oney":["Blood Money","Dirty Money","Easy Money","Paper Money","Monopoly Money"],
+"benz":["schwarzer Benz","Stern im Benz","nachts im Benz","Fenster runter im Benz","allein im Benz"],
+"auto":["nachts im Auto","allein im Auto","Regen aufm Auto","Stadtlicht im Auto","Herzschmerz im Auto"],
+"kette":["Goldkette","Silberkette","Eiskette","Perlenkette","schwere Kette","kalte Kette"],
+"diamant":["Rohdiamant","Blutdiamant","falscher Diamant","Herz aus Diamant","Tränen wie Diamant"],
+"million":["erste Million","nächste Million","Millionen Gedanken","Millionen Tränen","Millionen Narben"],
+"boss":["Straßenboss","Nachtboss","eigener Boss","still wie ein Boss","Herz vom Boss"],
+"hass":["Selbsthass","Liebe und Hass","kalter Hass","stiller Hass","Herz voller Hass"],
+"seele":["Künstlerseele","Kinderseele","Wanderseele","kaputte Seele","müde Seele","dunkle Seele"],
+"dämon":["innere Dämonen","Nacht-Dämonen","Herz-Dämonen","Stadt-Dämonen","alte Dämonen"],
+"ämon":["innere Dämonen","Nacht-Dämonen","Herz-Dämonen","Stadt-Dämonen","alte Dämonen"],
+"narben":["alte Narben","sichtbare Narben","innere Narben","Kriegsnarben","Herzensnarben","Narben auf der Seele"],
+"arben":["alte Narben","sichtbare Narben","innere Narben","Kriegsnarben","Herzensnarben"],
+"schmerz":["Herzschmerz","Weltschmerz","Seelenschmerz","Kopfschmerz","Phantomschmerz","Trennungsschmerz"],
+"erzen":["eiskaltes Herz","gebrochenes Herz","offenes Herz","schweres Herz","müdes Herz"],
+"mama":["für Mama","Tränen von Mama","Stolz von Mama","Gebete von Mama","Herz von Mama"],
+"papa":["für Papa","Schatten von Papa","Worte von Papa","Stolz von Papa"],
+"blumen":["rote Blumen","letzte Blumen","Blumen aufm Grab","verwelkte Blumen","Blumen im Regen"],
+"umen":["rote Blumen","letzte Blumen","Blumen aufm Grab","verwelkte Blumen"],
+"paris":["nachts in Paris","allein in Paris","Regen in Paris","Lichter von Paris","Herz in Paris"],
+"aris":["nachts in Paris","allein in Paris","Regen in Paris","Lichter von Paris"],
+"hotel":["einsames Hotel","letztes Hotel","nachts im Hotel","fremdes Hotel","kaltes Hotel"],
+"otel":["einsames Hotel","letztes Hotel","nachts im Hotel","fremdes Hotel"],
+"zigarette":["letzte Zigarette","kalte Zigarette","Asche von der Zigarette","Rauch von der Zigarette"],
+"ette":["Goldkette","Silberkette","letzte Zigarette","kalte Zigarette","Perlenkette","schwere Kette"],
+"whisky":["Whisky im Glas","letzter Whisky","kalter Whisky","Tränen im Whisky"],
+"glas":["Whisky im Glas","Tränen im Glas","Herz aus Glas","Stundenglas","Panzerglas","zerbrochenes Glas"],
+"las":["Whisky im Glas","Herz aus Glas","Stundenglas","Panzerglas","zerbrochenes Glas","Großstadtstraße"],
+"fame":["15 Minuten Fame","Preis vom Fame","allein mit Fame","kalter Fame","Hunger nach Fame"],
+"papier":["Geld auf Papier","Tränen auf Papier","Worte auf Papier","Herz auf Papier","Vertrag auf Papier"],
+"apier":["Geld auf Papier","Tränen auf Papier","Worte auf Papier","Herz auf Papier"],
+"uhrzeit":["falsche Uhrzeit","letzte Uhrzeit","nachts um drei","wach um drei","allein um drei"]
 };
+const RHYME_0815=new Set(["schmerz","macht","pracht","wacht","gedacht","gemacht","gebracht","stein","klein","fein","rein","bein","wein","bereit","weit","haus","maus","raus","hand","land","wand","sand","geld","welt","held","feld","licht","gesicht","pflicht","nicht","sohn","lohn","thron","tod","not","rot","brot","fluss","kuss","schluss","leben","geben","nehmen","sehen","gehen","stehen","lassen","fassen","passen","hassen","kommen","singen","springen","bringen","stunden","wunden","feuer","teuer","fall","ball","knall","bass","spass","krass","weg","dreck","preis","eis","heiss","block","schock","spur","natur","zahl","wahl","qual","jahr","klar","wahr","lang","gang","klang","jung","team","dream","flow","show","life","knife","wife","night","light","right","fight","money","honey","name","fame","game","shame","real","deal","love","hart","start","street","beat","heat","back","track","deep","sleep","ride","side","pain","rain","gold","cold","traum","raum","baum","leute","heute","seite","freude","leere","ehre","leise","reise","zeile","weile","gefühle","brüder","lieder","wieder","männer","kenner","lange","bange","beste","feste","nächte","mächte","hände","wände","sätze","plätze","schätze","wörter","mörder","augen","glauben","zeichen","reichen","gleichen","träume","räume","bäume","fehler","seele","träne","pläne","szene"]);
+function rhymeClean(list,word){const w=rhymeNorm(word);const seen=new Set();return list.filter(x=>{const n=rhymeNorm(x);if(!n||n===w||RHYME_0815.has(n)||seen.has(n))return false;seen.add(n);return true}).slice(0,18)}
 function rhymeNorm(w){return w.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/ß/g,"ss")}
+// Nur die besten 4 Reime zeigen, davon mindestens 2 mehrsilbig.
+// Reihenfolge der Listen = kuratierte Qualitaet (beste zuerst).
+function rhymeSyllables(x){const m=rhymeNorm(x).match(/[aeiouäöü]+/g);return m?m.length:0}
+function rhymeBest4(list){
+ if(list.length<=4)return list;
+ const ranked=list.map((x,i)=>({x,i,multi:rhymeSyllables(x)>=2}));
+ const picked=[];
+ // Zuerst die 2 besten mehrsilbigen sichern
+ for(const r of ranked){if(picked.length>=2)break;if(r.multi)picked.push(r)}
+ // Dann mit den naechstbesten auffuellen bis 4
+ for(const r of ranked){if(picked.length>=4)break;if(!picked.includes(r))picked.push(r)}
+ return picked.sort((a,b)=>a.i-b.i).map(r=>r.x);
+}
 function findRhymes(word){
  const w=rhymeNorm(word);if(!w)return[];
  const keys=Object.keys(RHYME_FAMILIES).sort((a,b)=>b.length-a.length);
- for(const k of keys){const kk=k.replace(/[0-9]+$/,"");if(w.endsWith(kk)&&w.length>=kk.length){
-   const list=RHYME_FAMILIES[k].filter(x=>rhymeNorm(x)!==w);
-   if(list.length)return list;
+ for(const k of keys){const kk=rhymeNorm(k);if(w.endsWith(kk)&&w.length>=kk.length){
+   const list=rhymeClean(RHYME_FAMILIES[k],word);
+   if(list.length)return rhymeBest4(list);
  }}
- // Fallback: gleicher Vokal + Endung aus allen Wörtern
+ // Fallback: nur lange, hochwertige Wörter mit gleicher Endung – keine 0815-Reime
  const all=[...new Set(Object.values(RHYME_FAMILIES).flat())];
  const m=w.match(/[aeiouäöü]+[^aeiouäöü]*$/);
  if(!m)return[];
- const suf=m[0];
- return all.filter(x=>{const n=rhymeNorm(x);return n!==w&&n.endsWith(suf)}).slice(0,24);
+ let suf=m[0];
+ if(suf.length<3)suf=w.slice(-Math.min(3,w.length));
+ if(suf.length<2)return[];
+ return rhymeBest4(rhymeClean(all.filter(x=>{const n=rhymeNorm(x);return n.length>=7&&n.endsWith(suf)}).sort((a,b)=>b.length-a.length),word));
 }
 function showRhymes(){
  const input=$("rhymeWord");let word=input.value.trim();
@@ -868,19 +1022,81 @@ function showRhymes(){
  if(!list.length){out.innerHTML='<span class="rhymeNone">Keine Reime gefunden – anderes Wort probieren.</span>';return}
  list.forEach(r=>{
   const b=document.createElement("button");b.type="button";b.textContent=r;
+  // Tastatur soll NICHT aufgehen: kein focus() aufs Textfeld, Einfuegen an
+  // der zuletzt gemerkten Cursor-Position. pointerdown preventDefault haelt
+  // den aktuellen Fokus-Zustand (Tastatur bleibt, wie sie ist).
+  b.addEventListener("pointerdown",e=>e.preventDefault());
   b.onclick=()=>{
-   const ta=$("lyricsText");const pos=ta.selectionStart||ta.value.length;
+   const ta=$("lyricsText");
+   const pos=Math.min(lyricsCursor==null?ta.value.length:lyricsCursor,ta.value.length);
    const before=ta.value.slice(0,pos),after=ta.value.slice(pos);
-   const sep=before&&!/\s$/.test(before)?" ":"";
+   const sep=before&&! /\s$/.test(before)?" ":"";
    ta.value=before+sep+r+" "+after;
+   lyricsCursor=(before+sep+r+" ").length;
    ta.dispatchEvent(new Event("input",{bubbles:true}));
-   ta.focus({preventScroll:true});const np=(before+sep+r+" ").length;ta.setSelectionRange(np,np);
+   $("lyricsHint").textContent="„"+r+"“ eingefügt.";
   };
   out.appendChild(b);
  });
 }
-$("rhymeBtn").onclick=showRhymes;
-$("rhymeWord").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showRhymes()}});
+$("rhymeBtn").onclick=()=>{showRhymes();$("rhymeWord").blur()};
+$("rhymeWord").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showRhymes();$("rhymeWord").blur()}});
+// Reim-Helfer ist eingeklappt und oeffnet nur per Anklicken – nicht automatisch.
+// Beim Oeffnen kein focus() (keine Tastatur); Reime zum letzten Wort direkt zeigen.
+function setRhymeOpen(open){
+ rhymeOpen=open;
+ $("rhymePanel").hidden=!open;
+ $("rhymeToggle").textContent=open?"Reim-Helfer schließen":"Reim-Helfer öffnen";
+ $("rhymeToggle").setAttribute("aria-expanded",open?"true":"false");
+ if(open)showRhymes();
+}
+$("rhymeToggle").addEventListener("pointerdown",e=>e.preventDefault());
+$("rhymeToggle").onclick=()=>setRhymeOpen(!rhymeOpen);
+// Cursor-Position merken, damit Reime ohne Tastatur/Fokus eingefuegt werden koennen
+["select","keyup","click","input"].forEach(ev=>$("lyricsText").addEventListener(ev,e=>{lyricsCursor=e.target.selectionStart}));
+// Lyrics hochziehen: Griff ueber der Lyrics-Leiste. Hochziehen oeffnet die
+// Lyrics (ohne Tastatur) und macht die Box groesser; Tippen = gross/klein.
+let lyricsH=0;try{lyricsH=parseInt(localStorage.getItem("kayzo-lyrics-h")||"0",10)||0}catch(e){}
+function defaultLyricsH(){return Math.min(392,Math.round(window.innerHeight*0.58))}
+function applyLyricsH(h,save){
+ const max=Math.round(window.innerHeight*0.84),min=240;
+ lyricsH=Math.max(min,Math.min(max,Math.round(h)));
+ $("lyricsBox").style.height=lyricsH+"px";
+ $("lyricsText").style.height=Math.max(118,Math.min(Math.round(lyricsH*0.62),lyricsH-230))+"px";
+ if(save)try{localStorage.setItem("kayzo-lyrics-h",String(lyricsH))}catch(e){}
+}
+if(lyricsH)applyLyricsH(lyricsH,false);
+(function(){
+ const handle=$("lyricsDrag");let drag=null;
+ handle.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(!lyricsOpen){lyricsOpen=true;syncLyrics()}
+  drag={y:e.clientY,h:lyricsH||$("lyricsBox").offsetHeight||defaultLyricsH(),moved:false};
+  try{handle.setPointerCapture(e.pointerId)}catch(err){}
+ });
+ handle.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dy=drag.y-e.clientY;
+  if(Math.abs(dy)>6)drag.moved=true;
+  if(drag.moved)applyLyricsH(drag.h+dy,false);
+ });
+ const end=()=>{
+  if(!drag)return;
+  if(!drag.moved){
+   // Tippen: gross <-> normal
+   const big=Math.round(window.innerHeight*0.78);
+   applyLyricsH((lyricsH||defaultLyricsH())<big-40?big:defaultLyricsH(),true);
+  }else applyLyricsH(lyricsH,true);
+  drag=null;
+ };
+ handle.addEventListener("pointerup",end);
+ handle.addEventListener("pointercancel",end);
+ handle.addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!lyricsOpen){lyricsOpen=true;syncLyrics()}const big=Math.round(window.innerHeight*0.78);applyLyricsH((lyricsH||defaultLyricsH())<big-40?big:defaultLyricsH(),true)}
+  if(e.key==="ArrowUp"){e.preventDefault();if(!lyricsOpen){lyricsOpen=true;syncLyrics()}applyLyricsH((lyricsH||defaultLyricsH())+60,true)}
+  if(e.key==="ArrowDown"){e.preventDefault();applyLyricsH((lyricsH||defaultLyricsH())-60,true)}
+ });
+})();
 
 function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
 function closePlayer(){switchToken++;audio.pause();lyricsOpen=false;syncLyrics();current=null;npDismissedId=null;hideNowPanel();$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
@@ -920,7 +1136,7 @@ function startBeat(b){
  const token=++switchToken;
  clearTimeout(preloadTimer);pendingPreload=null;
  if(preloadEl.dataset.file)cancelPreload();
- current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";syncLyrics();
+ current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";$("lyricsDrag").style.display="flex";syncLyrics();
  $("pCover").innerHTML=coverImgs(b);$("pCover").style.display=coverImgs(b)?"flex":"none";
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key].filter(Boolean).join(" · ");
  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
@@ -944,7 +1160,7 @@ function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";
 function playSong(i){const s=SONGS[i];switchToken++;audio.pause();current={title:s.title};hideNowPanel();
  $("pCover").innerHTML="";$("pCover").style.display="none";
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
- $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
+ $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";$("lyricsDrag").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
  render()}
 function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
@@ -972,7 +1188,7 @@ function ensureAudioGraph(){
  try{
   if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    actx=new AC();const src=actx.createMediaElementSource(audio);
-   gainNode=actx.createGain();analyserNode=actx.createAnalyser();analyserNode.fftSize=256;analyserNode.smoothingTimeConstant=.82;
+   gainNode=actx.createGain();analyserNode=actx.createAnalyser();analyserNode.fftSize=2048;analyserNode.smoothingTimeConstant=.72;analyserNode.minDecibels=-88;analyserNode.maxDecibels=-24;
    src.connect(analyserNode);analyserNode.connect(gainNode);gainNode.connect(actx.destination)}
   if(actx.state==="suspended")actx.resume();
   applyVolume(+$("volume").value);
@@ -995,47 +1211,115 @@ $("volume").oninput=e=>{ensureAudioGraph();applyVolume(+e.target.value)};
 $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
  const nv=v===0?(lastVol||100):0;$("volume").value=nv;applyVolume(nv)};
 
-// Live-Waveform links und rechts neben dem Play-Button
+// Live-Waveform links und rechts neben dem Play-Button — End-Level-Qualität:
+// Retina-scharf (DPR bis 3), 2048er-FFT, logarithmische Frequenzbänder,
+// 60 fps mit Attack/Release-Glättung, Farbverlauf + Glow + Peak-Kappen.
 (function(){
  const L=$("waveL"),R=$("waveR");if(!L||!R)return;
- const data=new Uint8Array(128);let level=new Array(28).fill(0);
- function drawOne(cv,flip){
-  const dpr=1,w=cv.clientWidth,h=cv.clientHeight;
-  if(!w||!h)return;
-  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
-  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
-  const n=Math.max(10,Math.min(28,Math.floor(w/9))),gap=3,bw=Math.max(2,(w-gap*(n-1))/n);
-  for(let i=0;i<n;i++){
-   const idx=flip?i:(n-1-i); // lauteste Baesse direkt am Play-Button
-   const v=level[Math.floor(idx/n*level.length)]||0;
-   const bh=Math.max(3,v*(h-6));
-   const x=i*(bw+gap),y=(h-bh)/2;
-   c.fillStyle=v>.03?"rgba(43,255,98,.95)":"rgba(43,255,98,.28)";
-   if(c.roundRect){c.beginPath();c.roundRect(x,y,bw,bh,bw/2);c.fill()}else c.fillRect(x,y,bw,bh);
+ const NB=64;                       // interne Frequenzbänder (Bass -> Höhen)
+ const level=new Float32Array(NB);  // geglätteter Pegel je Band
+ const peak=new Float32Array(NB);   // Peak-Kappen mit Schwerkraft
+ let freq=null,running=false,lastT=0,scrollingUntil=0;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ addEventListener("scroll",function(){scrollingUntil=performance.now()+90},{passive:true});
+
+ function setup(cv,flip){
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  const W=Math.round(w*dpr),H=Math.round(h*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv._grad=null}
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+  if(!cv._grad||cv._gradW!==w){
+   // Verlauf: aussen Mint/abgedunkelt -> am Play-Button sattes Neon-Grün/Lime
+   const g=c.createLinearGradient(flip?w:0,0,flip?0:w,0);
+   g.addColorStop(0,"rgba(0,229,160,.55)");
+   g.addColorStop(.55,"rgba(43,255,98,.92)");
+   g.addColorStop(1,"#8dff57");
+   cv._grad=g;cv._gradW=w;
   }
+  return{c,w,h};
  }
- let frame=0,running=false,scrollingUntil=0;
- // Beim schnellen Scrollen Waveform kurz pausieren: Scrollen hat Vorrang.
- addEventListener("scroll",function(){scrollingUntil=Date.now()+140},{passive:true});
- function start(){if(!running){running=true;requestAnimationFrame(tick)}}
- audio.addEventListener("play",start);
- function tick(){
-  if($("player").hidden||(audio.paused&&level.every(v=>v<.01))){running=false;return}
-  requestAnimationFrame(tick);
-  if(++frame%3)return; // 20fps reichen, weniger CPU = saubereres Audio
-  if(Date.now()<scrollingUntil)return; // nicht gegen das Scrollen malen
-  if(analyserNode&&!audio.paused){
-   analyserNode.getByteFrequencyData(data);
-   for(let i=0;i<level.length;i++){
-    const bin=2+Math.floor(Math.pow(i/level.length,1.6)*70);
-    const v=data[bin]/255;
-    level[i]=Math.max(v,level[i]*.82);
+ function bar(c,x,y,w,h,r){
+  if(h<w)h=w;
+  c.beginPath();
+  if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  c.fill();
+ }
+ function drawOne(cv,flip){
+  const s=setup(cv,flip);if(!s)return;
+  const{c,w,h}=s;c.clearRect(0,0,w,h);
+  const step=5,bw=3;                                  // schmale, feine Balken
+  const n=Math.max(8,Math.floor((w+step-bw)/step));
+  const total=n*step-(step-bw),x0=(w-total)/2,mid=h/2,maxH=h-4;
+  for(let i=0;i<n;i++){
+   // Balken am Play-Button = Bass, nach aussen = Höhen (logarithmisch)
+   const t=n===1?0:i/(n-1);
+   const pos=(flip?t:1-t)*(NB-1);
+   const i0=Math.floor(pos),i1=Math.min(NB-1,i0+1),f=pos-i0;
+   const v=level[i0]*(1-f)+level[i1]*f;
+   const pk=peak[i0]*(1-f)+peak[i1]*f;
+   const x=x0+i*step;
+   const bh=Math.max(3,Math.pow(v,.92)*maxH);
+   // Glow-Schicht (breiter, transparent) statt teurem shadowBlur
+   if(v>.04){c.globalAlpha=.16+.22*v;c.fillStyle="#2bff62";
+    bar(c,x-1.5,mid-bh/2-1.5,bw+3,bh+3,(bw+3)/2)}
+   // Hauptbalken mit Verlauf
+   c.globalAlpha=v>.02?1:.30;c.fillStyle=cv._grad;
+   bar(c,x,mid-bh/2,bw,bh,bw/2);
+   // Heller Kern in der Mitte = Glas-/Neon-Look
+   if(v>.05){c.globalAlpha=.28+.5*v;c.fillStyle="#eaffef";
+    bar(c,x+1,mid-bh/2+1,1,Math.max(2,bh-2),.5)}
+   // Peak-Kappen oben/unten, fallen langsam nach
+   if(pk>.06&&pk>v+.015){
+    const py=Math.pow(pk,.92)*maxH/2;
+    c.globalAlpha=.85;c.fillStyle="#c9ffd6";
+    bar(c,x,mid-py-2,bw,2,1);bar(c,x,mid+py,bw,2,1);
+   }
+  }
+  c.globalAlpha=1;
+ }
+ function sample(dt){
+  const playing=analyserNode&&!audio.paused&&!audio.ended;
+  if(playing){
+   if(!freq||freq.length!==analyserNode.frequencyBinCount)
+    freq=new Float32Array(analyserNode.frequencyBinCount);
+   analyserNode.getFloatFrequencyData(freq);
+   const sr=actx?actx.sampleRate:48000,binHz=sr/analyserNode.fftSize;
+   const fMin=28,fMax=15000,ratio=Math.pow(fMax/fMin,1/(NB-1));
+   const minDb=analyserNode.minDecibels,range=analyserNode.maxDecibels-minDb;
+   for(let i=0;i<NB;i++){
+    const f0=fMin*Math.pow(ratio,i),f1=f0*ratio;
+    let b0=Math.max(1,Math.floor(f0/binHz)),b1=Math.min(freq.length-1,Math.max(b0,Math.ceil(f1/binHz)));
+    let mx=-Infinity,sum=0,cnt=0;
+    for(let b=b0;b<=b1;b++){const d=freq[b];if(d>mx)mx=d;sum+=d;cnt++}
+    const db=mx*.72+(sum/cnt)*.28;                  // Peak + Mittel = Druck + Detail
+    let v=(db-minDb)/range;v=v<0?0:v>1?1:v;
+    v=Math.pow(v,1.25);
+    // Bass leicht betonen, Höhen nicht schrill
+    v*=i<8?1.12:i>NB-10?.88:1;if(v>1)v=1;
+    const k=v>level[i]?1-Math.pow(.0015,dt):1-Math.pow(.02,dt); // schneller Attack, weicher Release
+    level[i]+=(v-level[i])*k;
+    if(level[i]>=peak[i])peak[i]=level[i];
+    else peak[i]=Math.max(level[i],peak[i]-dt*.55);  // Kappen-Schwerkraft
    }
   }else{
-   for(let i=0;i<level.length;i++)level[i]*=.9;
+   const k=Math.pow(.001,dt);
+   for(let i=0;i<NB;i++){level[i]*=k;peak[i]=Math.max(level[i],peak[i]-dt*.7)}
   }
-  drawOne(L,false);drawOne(R,true);
  }
+ function tick(now){
+  if($("player").hidden){running=false;return}
+  const idle=audio.paused&&level.every(v=>v<.004);
+  if(idle){drawOne(L,false);drawOne(R,true);running=false;return}
+  requestAnimationFrame(tick);
+  const dt=Math.min(.05,Math.max(.001,(now-lastT)/1000||.016));lastT=now;
+  if(now<scrollingUntil&&!audio.paused)return;       // Scrollen hat Vorrang
+  sample(dt);drawOne(L,false);drawOne(R,true);
+ }
+ function start(){if(!running&&!reduced){running=true;lastT=performance.now();requestAnimationFrame(tick)}}
+ audio.addEventListener("play",start);
+ addEventListener("resize",function(){L._grad=null;R._grad=null;if(!running){drawOne(L,false);drawOne(R,true)}},{passive:true});
+ drawOne(L,false);drawOne(R,true);                    // ruhige Idle-Linie von Anfang an
 })();
 render();
 
