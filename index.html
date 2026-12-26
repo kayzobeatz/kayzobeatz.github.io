@@ -67,7 +67,7 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 #favBtn.on{background:var(--ice);color:var(--ice-on);border-color:var(--ice);box-shadow:0 0 16px rgba(0,217,255,.45)}
 .merk li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .merk li.merkItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px}
-.merkItem .mTitle{min-width:0}
+.merkItem .mTitle{min-width:0}.mNum{color:var(--ice);font-weight:800;font-variant-numeric:tabular-nums;display:inline-block;min-width:1.7em}
 .verSel{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;min-width:0}
 .merkItem .verSel{grid-column:1/-1;width:100%;border-color:rgba(155,234,255,.45)}
 .verSel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -274,7 +274,7 @@ function render(){
  renderMerk()}
 function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=false;
  $("merkTitle").innerHTML=ICO.heart(true)+"Deine Merkliste ("+items.length+")";
- $("merkList").innerHTML=items.length?items.map(b=>`<li class="merkItem"><span class="mTitle"><b>${esc(b.title)}</b>${b.artist?` <span style="color:var(--dim)">· ${esc(b.artist)}</span>`:""} <span style="color:var(--accent)">· ${b.bpm} BPM</span></span>
+ $("merkList").innerHTML=items.length?items.map((b,i)=>`<li class="merkItem"><span class="mTitle"><span class="mNum">${i+1}.</span><b>${esc(b.title)}</b>${b.artist?` <span style="color:var(--dim)">· ${esc(b.artist)}</span>`:""} <span style="color:var(--accent)">· ${b.bpm} BPM</span></span>
  <button aria-label="${esc(b.title)} entfernen" onclick="toggleFav(${b.id})" style="color:var(--dim);padding:0 8px">${ICO.close}</button>
  <select class="verSel" aria-label="Version für ${esc(b.title)} wählen" onchange="setVersion(${b.id},this.value)">${versionOptions(b.id)}</select></li>`).join(""):`<li style="color:var(--dim)">Noch leer – tippe unten bei einem Beat auf das Herz, dann erscheint er hier.</li>`;
  const total=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);
@@ -290,7 +290,7 @@ function setVersion(id,version,fromPlayer){if(!VERSIONS.some(v=>v[0]===version))
 async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
  if(!items.length){$("notice").textContent="Noch nichts zu kopieren: erst Herz bei einem Beat tippen, dann Version wählen.";return}
  const total=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);
- const text="Yo kayzo, ich feier diese Beats:\n"+items.map(b=>`• ${b.title}${b.artist?" ("+b.artist+")":""} – ${b.bpm} BPM, ${b.key} – Version: ${versionOf(b.id)} (${versionPrice(versionOf(b.id))} €)${b.usedIn?" (benutzt in "+b.usedIn+")":""}`).join("\n")+`\nGesamt: ${total} €\nGeht das so klar?`;
+ const text="Yo kayzo, ich feier diese Beats:\n"+items.map((b,i)=>`${i+1}. ${b.title}${b.artist?" ("+b.artist+")":""} – ${b.bpm} BPM, ${b.key} – Version: ${versionOf(b.id)} (${versionPrice(versionOf(b.id))} €)${b.usedIn?" (benutzt in "+b.usedIn+")":""}`).join("\n")+`\nGesamt: ${total} €\nGeht das so klar?`;
  try{await navigator.clipboard.writeText(text);$("notice").textContent="Nachricht kopiert. Jetzt DM an @kayz01x öffnen, Nachricht einfügen und senden."}
  catch(e){$("notice").textContent="Kopieren ging nicht – bitte nochmal auf „Nachricht kopieren“ tippen."}}
 
