@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2326-waveform-cover-raus">
+<meta name="kayzo-version" content="2026-12-26-2329-cover-panel-gross">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -320,10 +320,11 @@ button:active,.btn:active,.socials a:active{transform:none}
 .npActions .dl{flex:1;justify-content:center}
 #npUsed{margin-top:10px;font-size:13px}
 @media(min-width:1024px){
- #nowPanel{display:block}
+ #nowPanel{display:flex;flex-direction:column;width:clamp(320px,26vw,400px);overflow:hidden}
  #nowPanel[hidden]{display:none}
- .npBody{display:block}
- .npCover{width:100%;height:auto;aspect-ratio:1;margin-bottom:16px;border-radius:16px}
+ .npBody{display:flex;flex-direction:column;flex:1;min-height:0}
+ .npCover{width:100%;flex:1;min-height:340px;height:auto;aspect-ratio:auto;margin-bottom:16px;border-radius:16px}
+ .npMeta,.npChips,.npActions{flex:none}
  #npTitle{font-size:26px;white-space:normal}
  #npSub{font-size:15px;white-space:normal}
  /* Kein body.np-open-Versatz: main + Player bleiben mittig, nichts verschiebt sich. */
