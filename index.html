@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2350-mp3-direkt-raus">
+<meta name="kayzo-version" content="2026-12-26-2351-zoom-staerker">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -370,8 +370,8 @@ body.lyrics-open #player{max-height:100dvh;overflow-y:auto;overscroll-behavior:c
 <style>
 /* Performance schneller + Zoom aus (Handy): kein Pinch-/Doppel-Tap-Zoom,
    kein iOS-Auto-Zoom bei Eingaben (16px), weniger Mal-Arbeit beim Scrollen. */
-html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{touch-action:pan-x pan-y}body{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 input[type=range]{touch-action:pan-y}
 textarea,.lyricsBox textarea{touch-action:pan-y}
 @media(max-width:1023px){
@@ -1046,10 +1046,16 @@ render();
    Ein-Finger-Scrollen, Slider und Lyrics bleiben normal. */
 (function(){
  ['gesturestart','gesturechange','gestureend'].forEach(function(t){
+  window.addEventListener(t,function(e){e.preventDefault()},{passive:false});
   document.addEventListener(t,function(e){e.preventDefault()},{passive:false});
  });
- document.addEventListener('touchmove',function(e){
-  if(e.touches&&e.touches.length>1)e.preventDefault();
+ ['touchstart','touchmove'].forEach(function(t){
+  document.addEventListener(t,function(e){
+   if(e.touches&&e.touches.length>1)e.preventDefault();
+  },{passive:false});
+ });
+ document.addEventListener('wheel',function(e){
+  if(e.ctrlKey)e.preventDefault();
  },{passive:false});
  /* Doppel-Tap-Zoom ist schon ueber touch-action:pan-x pan-y aus,
     so bleibt schnelles Tippen auf Buttons heil. */
