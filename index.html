@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0001-reime-beste4">
+<meta name="kayzo-version" content="2026-12-27-0006-version-mittig-handy">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -105,6 +105,7 @@ li.beat.cur{background:var(--surface2)}
 .volpct{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 #pVersion{width:100%;min-width:0;margin:0}#pVerPrice{color:var(--accent);font-size:14px;font-weight:700}
 @media(max-width:480px){#player .in{padding:10px 12px}.seek{grid-template-columns:60px minmax(0,1fr) 64px;column-gap:12px}.vol{grid-template-columns:44px minmax(0,1fr) 64px;column-gap:10px}.bigplay{width:60px;height:60px}.prow{gap:6px}#player .icon,#player .fav{width:36px;height:36px}#player .dl{padding:0 9px}}
+@media(max-width:640px){#verRow{grid-template-columns:56px minmax(0,1fr) 56px;column-gap:10px;justify-content:center}#verRow label{text-align:left;justify-self:start}#pVersion{text-align:center;text-align-last:center;padding-left:38px}#pVerPrice{text-align:right;justify-self:end}}
 .topinfo h2{margin-top:18px;font-size:20px}.topinfo .foot{margin:8px 0 0}
 .time{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
@@ -321,7 +322,7 @@ button:active,.btn:active,.socials a:active{transform:none}
 .npLyricsCard{background:linear-gradient(160deg,#0d3d1c,#08250f);border-color:rgba(43,255,98,.35)}
 #npLyricsPreview{margin:0;font-size:17px;font-weight:700;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 #npLyricsPreview .dim{color:rgba(255,255,255,.55)}
-.npLyricsBtn{margin-top:12px;height:38px;border:0;border-radius:999px;background:var(--accent);color:#031207;font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px}
+.npLyricsBtn{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;height:38px;border:0;border-radius:999px;background:var(--accent);color:#031207;font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px}
 .npRows{display:grid;gap:0}
 .npRow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
 .npRow:first-child{border-top:0;padding-top:0}
@@ -348,9 +349,9 @@ button:active,.btn:active,.socials a:active{transform:none}
  #nowPanel{display:none!important}
 }
 
-.lyricsBar{display:flex;align-items:center;gap:10px;margin-top:10px}
-#lyricsBtn{flex:1;height:42px;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 16px}
-#lyricsSaved{color:var(--dim);font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 86px;text-align:right;overflow:hidden}
+.lyricsBar{position:relative;display:flex;align-items:center;justify-content:center;margin-top:10px}
+#lyricsBtn{flex:1 1 auto;width:100%;height:42px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 16px;box-sizing:border-box}
+#lyricsSaved{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:12px;font-weight:700;white-space:nowrap;text-align:right;pointer-events:none}
 #lyricsDrag{margin-top:10px;height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:grab;touch-action:none!important;user-select:none;-webkit-user-select:none;color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.04em}
 #lyricsDrag:active{cursor:grabbing;color:var(--accent)}
 #lyricsDrag .grip{width:52px;height:5px;border-radius:999px;background:rgba(255,255,255,.35)}
@@ -464,7 +465,7 @@ textarea,.lyricsBox textarea{touch-action:pan-y}
 <span class="volpct" id="pVerPrice"></span></div>
 <div id="lyricsDrag" role="button" tabindex="0" aria-label="Lyrics hochziehen für mehr Platz zum Schreiben"><span class="grip" aria-hidden="true"></span><span>Lyrics hochziehen</span></div>
 <div class="lyricsBar" id="lyricsBar"><button id="lyricsBtn" type="button" aria-expanded="false" aria-controls="lyricsBox">Lyrics schreiben</button><span id="lyricsSaved"></span></div>
-<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div class="lyricsTools"><label for="lyricsFrom">Text von anderem Beat übernehmen (zum Ausprobieren)</label><select id="lyricsFrom" aria-label="Beat auswählen, von dem der Text übernommen wird"></select><button id="lyricsImport" type="button">Übernehmen</button></div><button id="rhymeToggle" type="button" aria-expanded="false" aria-controls="rhymePanel">Reim-Helfer öffnen</button><div id="rhymePanel" hidden><div class="lyricsTools"><label for="rhymeWord">Reim-Helfer im Bojan-Style: nur die besten 4, davon 2 mehrsilbig – keine 0815-Reime</label><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
+<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div class="lyricsTools"><label for="lyricsFrom">Text von anderem Beat übernehmen (zum Ausprobieren)</label><select id="lyricsFrom" aria-label="Beat auswählen, von dem der Text übernommen wird"></select><button id="lyricsImport" type="button">Übernehmen</button></div><button id="rhymeToggle" type="button" aria-expanded="false" aria-controls="rhymePanel">Reim-Helfer öffnen</button><div id="rhymePanel" hidden><div class="lyricsTools"><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
 <div id="embed"></div>
 </div></div>
 <audio id="audio" preload="auto" playsinline></audio>
@@ -700,7 +701,7 @@ $("lyricsImport").onclick=()=>{
 const RHYME_FAMILIES={
 "nacht":["Mitternacht","Sternennacht","Winternacht","Sommernacht","überdacht","durchdacht","vollbracht","dargebracht","entfacht","erwacht","abgemacht","angebracht"],
 "acht":["Mitternacht","Sternennacht","überdacht","durchdacht","vollbracht","dargebracht","entfacht","erwacht","abgemacht","angebracht"],
-"herz":["auswärts","abwärts","vorwärts","rückwärts","seitwärts","eiskaltes Herz","gebrochenes Herz","offenes Herz"],
+"herz":["Herzschmerz","Weltschmerz","Seelenschmerz","Kopfschmerz","auswärts","abwärts","vorwärts","rückwärts","seitwärts"],
 "erz":["auswärts","abwärts","vorwärts","rückwärts","seitwärts","eiskaltes Herz","gebrochenes Herz"],
 "geld":["Schweigegeld","Kopfgeld","Blutgeld","Wechselgeld","Schattenwelt","Unterwelt","Parallelwelt","Zwischenwelt","Außenwelt","Innenwelt"],
 "eld":["Schweigegeld","Kopfgeld","Blutgeld","Wechselgeld","Schattenwelt","Unterwelt","Parallelwelt","Zwischenwelt","Traumwelt","Gegenwelt"],
@@ -740,7 +741,7 @@ const RHYME_FAMILIES={
 "auer":["Stadtmauer","Schutzmauer","Klangmauer","Brandmauer","Kreuzfeuer","Dauerfeuer","Fegefeuer","Strohfeuer","Höllenfeuer"],
 "fall":["Wasserfall","Sündenfall","Zwischenfall","Rückfall","Verfall","Zerfall","Überfall","Beifall","Bergkristall","Eiskristall","Schwermetall","Warnsignal","Notsignal"],
 "all":["Wasserfall","Sündenfall","Zwischenfall","Rückfall","Verfall","Zerfall","Überfall","Bergkristall","Eiskristall","Schwermetall","Warnsignal","Notsignal"],
-"straße":["Großstadtstraße","Einbahnstraße","Nebenstraße","Kontrabass","klatschnass","kreideblass","leichenblass","Stundenglas","Panzerglas","über die Maßen"],
+"straße":["Großstadtstraße","Einbahnstraße","Nebenstraße","Sackgasse","Seitengasse","Hintergasse","Einkaufsgasse"],
 "aße":["Großstadtstraße","Einbahnstraße","Nebenstraße","über die Maßen","klatschnass","kreideblass","Stundenglas","Panzerglas"],
 "asse":["Sackgasse","Nebengasse","Altstadtgasse","Oberklasse","Mittelklasse","Weltklasse","Meisterklasse","Menschenmasse","Landmasse","Reisepässe","loslasse","zurücklasse"],
 "aß":["klatschnass","patschnass","kreideblass","leichenblass","Großstadtstraße","Einbahnstraße","Stundenglas","Panzerglas","Kontrabass"],
@@ -766,7 +767,7 @@ const RHYME_FAMILIES={
 "ung":["letzte Hoffnung","Traumwohnung","Dachwohnung","Altbauwohnung","Gegenmeinung","Vorahnung","Todesahnung","Lebensplanung","Doppelbedeutung","Kindheitserinnerung","Seelenverbindung","Quantensprung","Gedankensprung","Seitensprung"],
 "team":["Dreamteam","Nervensystem","Sonnensystem","Immunsystem","Ökosystem","Luxusproblem","Hauptproblem","Kernproblem","unangenehm","unbequem"],
 "eam":["Dreamteam","Nervensystem","Sonnensystem","Immunsystem","Ökosystem","Luxusproblem","Hauptproblem","Kernproblem","unangenehm","unbequem"],
-"flow":["Afterglow","Overflow","Undertow","Vertigo","Slow Motion"],
+"flow":["Afterglow","Overflow","Undertow","Slowflow","Nightflow"],
 "ow":["Afterglow","Overflow","Undertow","Vertigo","Slow Motion"],
 "life":["Nightlife","Streetlife","Highlife","Afterlife","Medienhype"],
 "ife":["Nightlife","Streetlife","Highlife","Afterlife","Medienhype"],
@@ -948,61 +949,68 @@ const RHYME_FAMILIES={
 "schlaf":["Tiefschlaf","Halbschlaf","Winterschlaf","Schönheitsschlaf","Todesschlaf","messerscharf","rasiermesserscharf","haarscharf"],
 "af":["Tiefschlaf","Halbschlaf","Winterschlaf","Schönheitsschlaf","Todesschlaf","messerscharf","haarscharf"],
 "eine":["mutterseelenallein","Augenschein","Widerschein","Heiligenschein","Edelstein","Meilenstein","Grundstein","Bernstein","Feuerstein","streng geheim"],
-"oney":["Blood Money","Dirty Money","Easy Money","Paper Money","Monopoly Money"],
-"benz":["schwarzer Benz","Stern im Benz","nachts im Benz","Fenster runter im Benz","allein im Benz"],
-"auto":["nachts im Auto","allein im Auto","Regen aufm Auto","Stadtlicht im Auto","Herzschmerz im Auto"],
-"kette":["Goldkette","Silberkette","Eiskette","Perlenkette","schwere Kette","kalte Kette"],
-"diamant":["Rohdiamant","Blutdiamant","falscher Diamant","Herz aus Diamant","Tränen wie Diamant"],
-"million":["erste Million","nächste Million","Millionen Gedanken","Millionen Tränen","Millionen Narben"],
-"boss":["Straßenboss","Nachtboss","eigener Boss","still wie ein Boss","Herz vom Boss"],
-"hass":["Selbsthass","Liebe und Hass","kalter Hass","stiller Hass","Herz voller Hass"],
-"seele":["Künstlerseele","Kinderseele","Wanderseele","kaputte Seele","müde Seele","dunkle Seele"],
-"dämon":["innere Dämonen","Nacht-Dämonen","Herz-Dämonen","Stadt-Dämonen","alte Dämonen"],
-"ämon":["innere Dämonen","Nacht-Dämonen","Herz-Dämonen","Stadt-Dämonen","alte Dämonen"],
-"narben":["alte Narben","sichtbare Narben","innere Narben","Kriegsnarben","Herzensnarben","Narben auf der Seele"],
-"arben":["alte Narben","sichtbare Narben","innere Narben","Kriegsnarben","Herzensnarben"],
+"oney":["Sunny","Funny","Bunny"],
+"fame":["Flame","Blame","Same"],
+"benz":["Existenz","Konkurrenz","Intelligenz","Dekadenz","Präsenz","Tendenz","Frequenz","Konferenz","Referenz","Essenz"],
+"kette":["Goldkette","Silberkette","Perlenkette","Zigarette","Etikette","Serviette","Kassette","Silhouette","Marionette"],
+"diamant":["Rohdiamant","Blutdiamant","Brillant","interessant","arrogant","elegant","dominant","relevant","konstant","riskant"],
+"million":["Illusion","Explosion","Dimension","Ambition","Tradition","Generation","Isolation","Konfrontation","Halluzination"],
+"boss":["Traumschloss","Luftschloss","Wasserschloss","Bergschloss","Jagdschloss","Straßenboss"],
+"hass":["Selbsthass","Kontrabass","klatschnass","kreideblass","leichenblass","Regenfass","Pulverfass","Tintenfass"],
+"seele":["Künstlerseele","Kinderseele","Wanderseele","Raucherkehle","Silberkehle"],
+"dämon":["Babylon","Marathon","Pentagon","Lexikon"],
+"ämon":["Babylon","Marathon","Pentagon","Lexikon"],
+"narben":["Kriegsnarben","Herzensnarben","Regenbogenfarben","Herbstfarben","Lieblingsfarben","Wasserfarben"],
+"arben":["Kriegsnarben","Herzensnarben","Regenbogenfarben","Herbstfarben","Lieblingsfarben","Wasserfarben"],
 "schmerz":["Herzschmerz","Weltschmerz","Seelenschmerz","Kopfschmerz","Phantomschmerz","Trennungsschmerz"],
-"erzen":["eiskaltes Herz","gebrochenes Herz","offenes Herz","schweres Herz","müdes Herz"],
-"mama":["für Mama","Tränen von Mama","Stolz von Mama","Gebete von Mama","Herz von Mama"],
-"papa":["für Papa","Schatten von Papa","Worte von Papa","Stolz von Papa"],
-"blumen":["rote Blumen","letzte Blumen","Blumen aufm Grab","verwelkte Blumen","Blumen im Regen"],
-"umen":["rote Blumen","letzte Blumen","Blumen aufm Grab","verwelkte Blumen"],
-"paris":["nachts in Paris","allein in Paris","Regen in Paris","Lichter von Paris","Herz in Paris"],
-"aris":["nachts in Paris","allein in Paris","Regen in Paris","Lichter von Paris"],
-"hotel":["einsames Hotel","letztes Hotel","nachts im Hotel","fremdes Hotel","kaltes Hotel"],
-"otel":["einsames Hotel","letztes Hotel","nachts im Hotel","fremdes Hotel"],
-"zigarette":["letzte Zigarette","kalte Zigarette","Asche von der Zigarette","Rauch von der Zigarette"],
-"ette":["Goldkette","Silberkette","letzte Zigarette","kalte Zigarette","Perlenkette","schwere Kette"],
-"whisky":["Whisky im Glas","letzter Whisky","kalter Whisky","Tränen im Whisky"],
-"glas":["Whisky im Glas","Tränen im Glas","Herz aus Glas","Stundenglas","Panzerglas","zerbrochenes Glas"],
-"las":["Whisky im Glas","Herz aus Glas","Stundenglas","Panzerglas","zerbrochenes Glas","Großstadtstraße"],
-"fame":["15 Minuten Fame","Preis vom Fame","allein mit Fame","kalter Fame","Hunger nach Fame"],
-"papier":["Geld auf Papier","Tränen auf Papier","Worte auf Papier","Herz auf Papier","Vertrag auf Papier"],
-"apier":["Geld auf Papier","Tränen auf Papier","Worte auf Papier","Herz auf Papier"],
-"uhrzeit":["falsche Uhrzeit","letzte Uhrzeit","nachts um drei","wach um drei","allein um drei"]
+"erzen":["Seelenschmerzen","Kopfschmerzen","Trennungsschmerzen","Phantomschmerzen","Weltschmerzen"],
+"mama":["Drama","Panorama","Pyjama","Alabama","Melodrama"],
+"blumen":["Grabblumen","Rosenblumen","Volumen","Kostümen","Parfümen"],
+"umen":["Grabblumen","Rosenblumen","Volumen","Kostümen","Parfümen"],
+"paris":["Paradies","Verlies","Anis","Radieschen"],
+"aris":["Paradies","Verlies","Anis"],
+"hotel":["Karamell","Karussell","Bordell","Duell","Modell","Naturell","Aquarell"],
+"otel":["Karamell","Karussell","Bordell","Duell","Modell","Naturell"],
+"zigarette":["Goldkette","Silberkette","Perlenkette","Etikette","Serviette","Kassette","Silhouette","Marionette"],
+"ette":["Goldkette","Silberkette","Perlenkette","Zigarette","Etikette","Serviette","Kassette","Silhouette"],
+"whisky":["risky","frisky"],
+"glas":["Stundenglas","Panzerglas","Fernglas","Weinglas","Bierglas","Vergrößerungsglas"],
+"las":["Stundenglas","Panzerglas","Fernglas","Weinglas","Bierglas"],
+"papier":["Revier","Quartier","Klavier","Visier","Turnier","Manier","Passagier","Offizier"],
+"apier":["Revier","Quartier","Klavier","Visier","Turnier","Manier","Passagier"],
+"uhrzeit":["Einsamkeit","Vergangenheit","Unendlichkeit","Dunkelheit","Geborgenheit","Zerrissenheit"]
 };
 const RHYME_0815=new Set(["schmerz","macht","pracht","wacht","gedacht","gemacht","gebracht","stein","klein","fein","rein","bein","wein","bereit","weit","haus","maus","raus","hand","land","wand","sand","geld","welt","held","feld","licht","gesicht","pflicht","nicht","sohn","lohn","thron","tod","not","rot","brot","fluss","kuss","schluss","leben","geben","nehmen","sehen","gehen","stehen","lassen","fassen","passen","hassen","kommen","singen","springen","bringen","stunden","wunden","feuer","teuer","fall","ball","knall","bass","spass","krass","weg","dreck","preis","eis","heiss","block","schock","spur","natur","zahl","wahl","qual","jahr","klar","wahr","lang","gang","klang","jung","team","dream","flow","show","life","knife","wife","night","light","right","fight","money","honey","name","fame","game","shame","real","deal","love","hart","start","street","beat","heat","back","track","deep","sleep","ride","side","pain","rain","gold","cold","traum","raum","baum","leute","heute","seite","freude","leere","ehre","leise","reise","zeile","weile","gefühle","brüder","lieder","wieder","männer","kenner","lange","bange","beste","feste","nächte","mächte","hände","wände","sätze","plätze","schätze","wörter","mörder","augen","glauben","zeichen","reichen","gleichen","träume","räume","bäume","fehler","seele","träne","pläne","szene"]);
-function rhymeClean(list,word){const w=rhymeNorm(word);const seen=new Set();return list.filter(x=>{const n=rhymeNorm(x);if(!n||n===w||RHYME_0815.has(n)||seen.has(n))return false;seen.add(n);return true}).slice(0,18)}
+function rhymePhon(w){let x=rhymeNorm(w.split(/\s+/).pop());x=x.replace(/oney|unny/g,"ani").replace(/sch/g,"§").replace(/ch/g,"ç").replace(/ie/g,"i").replace(/ei|ai|ey|ay/g,"ai").replace(/eu|äu/g,"oi").replace(/ä/g,"e").replace(/tz|ts|z/g,"ts").replace(/ph/g,"f").replace(/v/g,"f").replace(/ck/g,"k").replace(/([aeiouäöü])h/g,"$1").replace(/(.)\1+/g,"$1");x=x.replace(/d$/,"t").replace(/g$/,"k").replace(/b$/,"p");return x}
+function rhymeTail(w){const x=rhymePhon(w);const m=[...x.matchAll(/[aeiouöü]+/g)];if(!m.length)return x;let i=m.length-1;const last=m[i];const rest=x.slice(last.index+last[0].length);if(i>0&&(last[0]==="e"&&(rest===""||rest==="n"||rest==="m"))){i--}return x.slice(m[i].index)}
+function rhymeClean(list,word){const w=rhymeNorm(word);const tail=rhymeTail(word);const seen=new Set();return list.filter(x=>{const n=rhymeNorm(x);const last=rhymeNorm(x.split(/\s+/).pop());if(!n||n===w||last===w||RHYME_0815.has(n)||seen.has(n))return false;if(rhymeTail(x)!==tail)return false;seen.add(n);return true}).slice(0,18)}
 function rhymeNorm(w){return w.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/ß/g,"ss")}
 // Nur die besten 4 Reime zeigen, davon mindestens 2 mehrsilbig.
 // Reihenfolge der Listen = kuratierte Qualitaet (beste zuerst).
+// Nochmal "Reime finden" druecken = neue Vorschlaege: Es kommen die
+// naechsten 4 aus der Liste, ohne Wiederholung, bis sie durch ist –
+// danach startet eine neue Runde (nicht direkt dieselben wie zuletzt).
 function rhymeSyllables(x){const m=rhymeNorm(x).match(/[aeiouäöü]+/g);return m?m.length:0}
-function rhymeBest4(list){
- if(list.length<=4)return list;
- const ranked=list.map((x,i)=>({x,i,multi:rhymeSyllables(x)>=2}));
- const picked=[];
- // Zuerst die 2 besten mehrsilbigen sichern
- for(const r of ranked){if(picked.length>=2)break;if(r.multi)picked.push(r)}
- // Dann mit den naechstbesten auffuellen bis 4
- for(const r of ranked){if(picked.length>=4)break;if(!picked.includes(r))picked.push(r)}
- return picked.sort((a,b)=>a.i-b.i).map(r=>r.x);
+function rhymeBatchAt(pool,offset){
+ // 4 Reime ab offset (mit Umlauf ans Listenende), davon mind. 2 mehrsilbig:
+ // Fehlen mehrsilbige, werden sie von weiter hinten in der Liste geholt.
+ const idx=[0,1,2,3].map(i=>(offset+i)%pool.length);
+ let multi=idx.filter(i=>rhymeSyllables(pool[i])>=2).length;
+ for(let j=4;j<pool.length&&multi<2;j++){
+  const cand=(offset+j)%pool.length;
+  if(rhymeSyllables(pool[cand])<2||idx.includes(cand))continue;
+  const pos=idx.map((v,k)=>k).reverse().find(k=>rhymeSyllables(pool[idx[k]])<2);
+  if(pos==null)break;
+  idx[pos]=cand;multi++;
+ }
+ return idx.sort((a,b)=>a-b).map(i=>pool[i]);
 }
-function findRhymes(word){
+function findRhymePool(word){
  const w=rhymeNorm(word);if(!w)return[];
  const keys=Object.keys(RHYME_FAMILIES).sort((a,b)=>b.length-a.length);
  for(const k of keys){const kk=rhymeNorm(k);if(w.endsWith(kk)&&w.length>=kk.length){
    const list=rhymeClean(RHYME_FAMILIES[k],word);
-   if(list.length)return rhymeBest4(list);
+   if(list.length)return list;
  }}
  // Fallback: nur lange, hochwertige Wörter mit gleicher Endung – keine 0815-Reime
  const all=[...new Set(Object.values(RHYME_FAMILIES).flat())];
@@ -1011,14 +1019,36 @@ function findRhymes(word){
  let suf=m[0];
  if(suf.length<3)suf=w.slice(-Math.min(3,w.length));
  if(suf.length<2)return[];
- return rhymeBest4(rhymeClean(all.filter(x=>{const n=rhymeNorm(x);return n.length>=7&&n.endsWith(suf)}).sort((a,b)=>b.length-a.length),word));
+ return rhymeClean(all.filter(x=>{const n=rhymeNorm(x);return n.length>=7&&n.endsWith(suf)}).sort((a,b)=>b.length-a.length),word);
 }
-function showRhymes(){
+let rhymeState={word:"",offset:0,last:[]};
+function nextRhymeBatch(word,advance){
+ const pool=findRhymePool(word);if(!pool.length)return[];
+ const w=rhymeNorm(word);
+ if(rhymeState.word!==w){rhymeState={word:w,offset:0,last:[]};advance=false}
+ if(!advance&&rhymeState.last.length)return rhymeState.last;
+ if(pool.length<=4){
+  // Zu wenige fuer neue Vorschlaege: Reihenfolge rotieren, damit sich
+  // beim Druecken wenigstens sichtbar etwas aendert.
+  let batch=pool.slice();
+  if(advance&&rhymeState.last.length>1){
+   batch=pool.slice(1).concat(pool.slice(0,1));
+   if(batch.join("|")===rhymeState.last.join("|"))batch.reverse();
+  }
+  rhymeState.last=batch;return batch;
+ }
+ // Jeder Druck geht 4 weiter durch die Liste (mit Umlauf), also kommen
+ // immer neue Vorschlaege statt derselben besten 4.
+ if(advance)rhymeState.offset=(rhymeState.offset+4)%pool.length;
+ const batch=rhymeBatchAt(pool,rhymeState.offset);
+ rhymeState.last=batch;return batch;
+}
+function showRhymes(advance){
  const input=$("rhymeWord");let word=input.value.trim();
  if(!word){const t=$("lyricsText").value.trim();const words=t.split(/\s+/).filter(Boolean);word=words.length?words[words.length-1]:"";input.value=word}
  const out=$("rhymeOut");out.innerHTML="";
  if(!word){out.innerHTML='<span class="rhymeNone">Erst ein Wort eingeben oder Text schreiben.</span>';return}
- const list=findRhymes(word);
+ const list=nextRhymeBatch(word,!!advance);
  if(!list.length){out.innerHTML='<span class="rhymeNone">Keine Reime gefunden – anderes Wort probieren.</span>';return}
  list.forEach(r=>{
   const b=document.createElement("button");b.type="button";b.textContent=r;
@@ -1039,8 +1069,9 @@ function showRhymes(){
   out.appendChild(b);
  });
 }
-$("rhymeBtn").onclick=()=>{showRhymes();$("rhymeWord").blur()};
-$("rhymeWord").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showRhymes();$("rhymeWord").blur()}});
+// "Reime finden" druecken = neue Vorschlaege (naechste 4, keine Wiederholung)
+$("rhymeBtn").onclick=()=>{showRhymes(true);$("rhymeWord").blur()};
+$("rhymeWord").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showRhymes(true);$("rhymeWord").blur()}});
 // Reim-Helfer ist eingeklappt und oeffnet nur per Anklicken – nicht automatisch.
 // Beim Oeffnen kein focus() (keine Tastatur); Reime zum letzten Wort direkt zeigen.
 function setRhymeOpen(open){
@@ -1048,7 +1079,7 @@ function setRhymeOpen(open){
  $("rhymePanel").hidden=!open;
  $("rhymeToggle").textContent=open?"Reim-Helfer schließen":"Reim-Helfer öffnen";
  $("rhymeToggle").setAttribute("aria-expanded",open?"true":"false");
- if(open)showRhymes();
+ if(open)showRhymes(false);
 }
 $("rhymeToggle").addEventListener("pointerdown",e=>e.preventDefault());
 $("rhymeToggle").onclick=()=>setRhymeOpen(!rhymeOpen);
