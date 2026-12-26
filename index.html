@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2218-nummern-ohne-kreis">
+<meta name="kayzo-version" content="2026-12-26-2220-buttons-gleiche-ebene">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -131,6 +131,9 @@ li.beat.cur{border:0;box-shadow:none;outline:none}
 .terms p{margin:0 0 6px;font-size:13px;line-height:1.5;color:#ffd7d7}
 .terms p:last-child{margin-bottom:0}
 .terms b{color:#fff}
+.merkActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;align-items:stretch}
+.merkActions .btn{width:100%;height:48px;min-height:48px;padding:0 10px;justify-content:center;text-align:center;line-height:1;white-space:nowrap}
+@media(max-width:480px){.merkActions .btn{font-size:13px;padding:0 6px;gap:6px}.merkActions .ico{width:16px;height:16px}}
 [hidden]{display:none!important}
 </style></head><body>
 <main id="main">
@@ -148,7 +151,7 @@ li.beat.cur{border:0;box-shadow:none;outline:none}
 </section>
 <section class="merk" id="merk"><h2 style="margin-top:0" id="merkTitle"></h2><div class="steps" aria-label="So geht es"><div class="step"><b>1.</b><span>Herz tippen = Beat merken</span></div><div class="step"><b>2.</b><span>Version wählen = Preis steht da</span></div><div class="step"><b>3.</b><span>„Nachricht kopieren“ tippen</span></div><div class="step"><b>4.</b><span>In DM an @kayz01x einfügen + senden</span></div></div><ul id="merkList" style="margin-top:8px"></ul>
 <p class="merkTotal" id="merkTotal"></p>
-<div class="row"><button class="btn" style="background:var(--ice);color:var(--ice-on);box-shadow:0 0 18px rgba(0,217,255,.45)" onclick="copyFavs()">Nachricht kopieren</button>
+<div class="merkActions"><button class="btn" style="background:var(--ice);color:var(--ice-on);box-shadow:0 0 18px rgba(0,217,255,.45)" onclick="copyFavs()">Nachricht kopieren</button>
 <a class="btn line" href="https://ig.me/m/kayz01x" target="_blank" rel="noreferrer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>DM an @kayz01x</a></div></section>
 <div class="pills"><span class="pill"><b id="nBeats"></b> Beats</span><span class="pill"><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg><b>3</b> Songs auf Spotify</span></div>
 <p class="notice" id="notice" role="status"></p>
