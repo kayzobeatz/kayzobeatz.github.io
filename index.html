@@ -35,7 +35,7 @@ h2{font-size:24px;font-weight:800;margin:28px 0 4px}.sub{color:var(--dim);font-s
 .tab.on{background:var(--text);color:var(--bg)}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
 input[type=search],select{background:var(--surface);color:var(--text);border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;min-width:0}
-input[type=search]{flex:1}input:focus{outline:2px solid var(--accent)}
+input[type=search]{flex:1}input[type=search]:focus{outline:2px solid var(--accent)}
 .chip{border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;white-space:nowrap}
 .chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .filters{background:var(--surface);border-radius:var(--r);padding:16px;margin-top:12px;display:grid;gap:16px}
@@ -94,7 +94,7 @@ li.beat.cur{background:var(--surface2)}
 #volume::-moz-range-progress{height:4px;border-radius:999px;background:#fff}
 #volume:hover::-moz-range-progress,#volume:focus-visible::-moz-range-progress{background:var(--accent)}
 #volume::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-#volume:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+#volume:focus,#volume:focus-visible,#volume:active{outline:none;border:0;box-shadow:none}
 .volbtn{width:32px;height:32px;justify-self:center;border:0;background:none;color:#b3b3b3;display:grid;place-items:center;line-height:1;padding:0}
 .volbtn:hover,.volbtn:focus-visible{color:#fff}
 .volbtn svg{width:20px;height:20px;display:block}
@@ -117,6 +117,12 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 #filterBtn .chev.up{transform:rotate(180deg)}
 select,.filters select,.verSel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232bff62' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:14px 14px;padding-right:38px}
 .filters select{background-position:right 12px center}
+/* Keine Rahmen/Outlines bei Lautstärke und Abspielen */
+li.beat.cur{border:0;box-shadow:none;outline:none}
+.cover,.play,.bigplay,.volbtn,#player .icon,#player .fav{-webkit-tap-highlight-color:transparent}
+#player .icon{border:0;box-shadow:none}
+.cover:focus,.cover:focus-visible,.cover:active,.play:focus,.play:focus-visible,.play:active,.bigplay:focus,.bigplay:focus-visible,.bigplay:active,.volbtn:focus,.volbtn:focus-visible,.volbtn:active,#player button:focus,#player button:focus-visible,#player button:active,#seek:focus,#seek:focus-visible,#seek:active,#volume:focus,#volume:focus-visible,#volume:active{outline:none!important;border-color:transparent;box-shadow:none!important}
+#seek,#volume{border:0;box-shadow:none;outline:none}
 [hidden]{display:none!important}
 </style></head><body>
 <main id="main">
