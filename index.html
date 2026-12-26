@@ -125,6 +125,8 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const fmt=s=>isFinite(s)&&s>0?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 const types=a=>a.replace(/·.*$/,"").replace(/\bType\b/gi,"").split(/\s+x\s+|\s*&\s*|,/i).map(s=>s.trim()).filter(s=>s.length>1);
+const dlName=b=>{const type=b.artist.replace(/\s*·\s*/g," ").trim(),key="#"+b.key.replace(/\s*Minor/i,"m").replace(/\s+/g,""),co=b.co.split(/\s*&\s*/).filter(Boolean).map(c=>"@"+c.replace(/\s+/g,"")).join(" ");
+ return [type?"["+type+"]":"",b.title,b.bpm,key,"@kayzo",co].filter(Boolean).join(" ")+".mp3"};
 
 $("nBeats").textContent=BEATS.length;$("nMp3").textContent=BEATS.length+"/"+BEATS.length;
 $("tabBeat").textContent="Beats ("+BEATS.length+")";
@@ -182,7 +184,7 @@ function render(){
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
   <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.date?`<span class="date">${b.date}</span>`:""}<span class="mp3">MP3 direkt</span></p>
   ${b.usedIn?`<p class="used">Benutzt in: <a href="${b.usedUrl}" target="_blank" rel="noreferrer">${esc(b.usedIn)} ↗</a></p>`:""}</div>
-  <a class="dl" href="${b.file}" download="${b.file.split('/').pop()}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
+  <a class="dl" href="${b.file}" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${fav?"♥":"♡"}</button></li>`}).join("");
  renderMerk()}
 function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=!items.length;
@@ -205,7 +207,7 @@ $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
  $("pUsed").innerHTML=b.usedIn?`Benutzt in: <a href="${b.usedUrl}" target="_blank" rel="noreferrer">${esc(b.usedIn)} ↗</a>`:"";
- const dl=$("pDl");dl.href=b.file;dl.download=b.file.split("/").pop();dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
+ const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();
  if(!audio.src.endsWith(b.file)){audio.src=b.file;audio.load()}else audio.currentTime=0;
  audio.play().catch(()=>{$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."});
