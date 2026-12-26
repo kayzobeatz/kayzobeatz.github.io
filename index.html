@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2333-cover-panel-wie-vorher">
+<meta name="kayzo-version" content="2026-12-26-2334-lyrics-kein-verschieben">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -335,14 +335,14 @@ button:active,.btn:active,.socials a:active{transform:none}
 
 .lyricsBar{display:flex;align-items:center;gap:10px;margin-top:10px}
 #lyricsBtn{flex:1;height:42px;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 16px}
-#lyricsSaved{color:var(--dim);font-size:12px;font-weight:700;white-space:nowrap}
-#lyricsBox{margin-top:10px}
-#lyricsText{width:100%;box-sizing:border-box;min-height:118px;max-height:34vh;resize:vertical;border:1px solid var(--border);border-radius:14px;background:#070c08;color:var(--text);font:inherit;font-size:16px;line-height:1.55;padding:12px 14px;outline:none}
+#lyricsSaved{color:var(--dim);font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 86px;text-align:right;overflow:hidden}
+#lyricsBox{margin-top:10px;height:min(392px,58vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+#lyricsText{width:100%;box-sizing:border-box;height:118px;resize:none;overflow-y:auto;border:1px solid var(--border);border-radius:14px;background:#070c08;color:var(--text);font:inherit;font-size:16px;line-height:1.55;padding:12px 14px;outline:none}
 #lyricsText::placeholder{color:var(--dim)}
 .lyricsActions{display:flex;align-items:center;gap:10px;margin-top:8px}
 #lyricsHint{color:var(--dim);font-size:12px;flex:1}
 #lyricsCopy{height:38px;border:0;border-radius:999px;background:var(--accent);color:#031207;font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px;white-space:nowrap}
-body.lyrics-open main.playing{padding-bottom:860px}
+body.lyrics-open #player{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 .lyricsTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .lyricsTools label{color:var(--dim);font-size:12px;font-weight:700;width:100%}
 .lyricsTools select,.lyricsTools input{flex:1;min-width:140px;height:40px;border:1px solid var(--border);border-radius:999px;background:#070c08;color:var(--text);font:inherit;font-size:16px;padding:0 14px;outline:none;box-sizing:border-box}
@@ -597,7 +597,7 @@ function syncLyrics(){
  if(src.some(b=>String(b.id)===prev))sel.value=prev;
  $("lyricsImport").disabled=!src.length;
 }
-$("lyricsBtn").onclick=()=>{lyricsOpen=!lyricsOpen;syncLyrics();if(lyricsOpen)$("lyricsText").focus()};
+$("lyricsBtn").onclick=()=>{lyricsOpen=!lyricsOpen;syncLyrics();if(lyricsOpen)$("lyricsText").focus({preventScroll:true})};
 let lyricsTimer=0;
 $("lyricsText").addEventListener("input",e=>{
  if(!current||!current.id)return;
@@ -621,7 +621,7 @@ $("lyricsImport").onclick=()=>{
  ta.dispatchEvent(new Event("input",{bubbles:true}));
  const b=BEATS.find(x=>String(x.id)===String(from));
  $("lyricsHint").textContent="Text von "+(b?b.title:"anderem Beat")+" übernommen – Original bleibt dort gespeichert.";
- ta.focus();
+ ta.focus({preventScroll:true});
 };
 const RHYME_FAMILIES={
 "acht":["Nacht","Macht","Wacht","gedacht","gemacht","gebracht","erwacht","entfacht","Schlacht","Pracht","acht","sacht","verlacht","übernacht"],
@@ -809,7 +809,7 @@ function showRhymes(){
    const sep=before&&!/\s$/.test(before)?" ":"";
    ta.value=before+sep+r+" "+after;
    ta.dispatchEvent(new Event("input",{bubbles:true}));
-   ta.focus();const np=(before+sep+r+" ").length;ta.setSelectionRange(np,np);
+   ta.focus({preventScroll:true});const np=(before+sep+r+" ").length;ta.setSelectionRange(np,np);
   };
   out.appendChild(b);
  });
