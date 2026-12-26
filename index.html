@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2338-bpm-anzeige-pitch">
+<meta name="kayzo-version" content="2026-12-26-2341-panel-spotify-format">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -299,36 +299,51 @@ button:active,.btn:active,.socials a:active{transform:none}
    Panel liegt als Overlay rechts darüber und passt seine Breite an den Bildschirm an.
    Inhalt und Player bleiben immer mittig und verschieben sich nicht, wenn das Cover kommt.
    Kein Blur (Performance). */
-#nowPanel{display:none;position:fixed;right:0;top:0;bottom:0;z-index:19;width:clamp(260px,24vw,320px);background:#0a110c;border-left:1px solid var(--border);padding:20px;overflow-y:auto;color:var(--text);box-sizing:border-box}
+#nowPanel{display:none;position:fixed;right:8px;top:8px;bottom:8px;z-index:19;width:clamp(300px,26vw,380px);background:#0a110c;border:1px solid var(--border);border-radius:16px;padding:16px 16px 430px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;color:var(--text);box-sizing:border-box}
 #nowPanel[hidden]{display:none}
-.npHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.npHead b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.npHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.npHead b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npClose{width:32px;height:32px;flex:none;border:0;background:none;color:var(--dim);display:grid;place-items:center;padding:0;cursor:pointer}
 .npClose svg{width:18px;height:18px;display:block}
-.npBody{display:flex;gap:12px;align-items:center;min-width:0}
-.npCover{width:72px;height:72px;flex:none;border-radius:14px;overflow:hidden;display:flex;background:#101510}
+.npCover{width:100%;aspect-ratio:1/1;flex:none;border-radius:12px;overflow:hidden;display:flex;background:#101510}
 .npCover img{flex:1 1 0;min-width:0;height:100%;object-fit:cover;object-position:center 22%;display:block}
 .npCover img+img{border-left:2px solid rgba(0,0,0,.6)}
+.npTitleRow{display:flex;align-items:flex-start;gap:8px;margin-top:14px}
 .npMeta{min-width:0;flex:1}
-.npMeta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#npTitle{font-size:19px;font-weight:800;line-height:1.2}
-#npSub{color:var(--dim);font-size:13px;margin-top:2px}
-.npChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.npChips span{border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--dim)}
-.npChips .bpm{color:var(--accent);border-color:rgba(43,255,98,.4)}
-.npActions{display:flex;align-items:center;gap:8px;margin-top:12px}
-.npActions .dl{flex:1;justify-content:center}
-#npUsed{margin-top:10px;font-size:13px}
-@media(min-width:1024px){
- #nowPanel{display:flex;flex-direction:column;width:clamp(300px,25vw,360px);bottom:auto;max-height:100vh;overflow-y:auto;border-bottom:1px solid var(--border);border-bottom-left-radius:18px}
- #nowPanel[hidden]{display:none}
- .npBody{display:flex;flex-direction:column;flex:none;min-height:0}
- .npCover{width:100%;flex:none;height:auto;aspect-ratio:4/5;margin-bottom:14px;border-radius:16px}
- .npMeta,.npChips,.npActions{flex:none}
- #npTitle{font-size:24px;white-space:normal}
- #npSub{font-size:14px;white-space:normal}
- /* Kein body.np-open-Versatz: main + Player bleiben mittig, nichts verschiebt sich. */
-}
+.npMeta p{margin:0}
+#npTitle{font-size:24px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#npSub{color:var(--dim);font-size:14px;margin-top:3px;line-height:1.45}
+.npTitleRow .fav{flex:none;margin-top:2px}
+.npActions{display:flex;align-items:center;gap:8px;margin-top:14px}
+.npActions .dl{flex:1;justify-content:center;height:44px;font-size:14px}
+.npCard{margin-top:14px;border:1px solid var(--border);border-radius:14px;background:#101a12;padding:14px}
+.npCard h3{margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--text)}
+.npLyricsCard{background:linear-gradient(160deg,#0d3d1c,#08250f);border-color:rgba(43,255,98,.35)}
+#npLyricsPreview{margin:0;font-size:17px;font-weight:700;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#npLyricsPreview .dim{color:rgba(255,255,255,.55)}
+.npLyricsBtn{margin-top:12px;height:38px;border:0;border-radius:999px;background:var(--accent);color:#031207;font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px}
+.npRows{display:grid;gap:0}
+.npRow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
+.npRow:first-child{border-top:0;padding-top:0}
+.npRow:last-child{padding-bottom:0}
+.npRow dt{color:var(--dim);flex:none}
+.npRow dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0}
+.npRow dd .accent{color:var(--accent)}
+.npRow dd a{color:#1db954;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.npRow dd a .ico{width:15px;height:15px}
+.npLic{display:grid;gap:6px}
+.npLic button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#0a110c;color:var(--text);font:inherit;padding:10px 12px;cursor:pointer}
+.npLic button b{font-size:13px}
+.npLic button span{color:var(--dim);font-size:12px}
+.npLic button strong{color:var(--accent);font-size:14px;white-space:nowrap}
+.npLic button.on{border-color:var(--accent);background:rgba(43,255,98,.10)}
+.npAboutImg{height:120px;border-radius:12px;background:var(--logo) center/cover no-repeat;margin-bottom:12px}
+.npAbout p{margin:0 0 8px;font-size:13px;line-height:1.55;color:var(--dim)}
+.npAbout p b{color:var(--text)}
+.npSocials{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.npSocials a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;text-decoration:none;color:var(--text)}
+.npSocials a:hover{border-color:var(--accent);color:var(--accent)}
+.npSocials .ico{width:16px;height:16px}
 @media(max-width:1023px){
  #nowPanel{display:none!important}
 }
@@ -402,13 +417,15 @@ body.lyrics-open #player{max-height:100dvh;overflow-y:auto;overscroll-behavior:c
 
 
 <aside id="nowPanel" hidden aria-label="Laufender Beat">
-<div class="npHead"><b>Jetzt läuft</b><button class="npClose" aria-label="Panel schließen" onclick="closeNowPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="npBody"><div class="npCover" id="npCover" aria-hidden="true"></div>
-<div class="npMeta"><p id="npTitle"></p><p id="npSub"></p></div></div>
-<div class="npChips" id="npChips"></div>
-<p id="npUsed" class="used" hidden></p>
-<div class="npActions"><a class="dl" id="npDl" href="#" download aria-label="Beat MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
+<div class="npHead"><b id="npHeadLabel">KAYZO</b><button class="npClose" aria-label="Panel schließen" onclick="closeNowPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="npCover" id="npCover" aria-hidden="true"></div>
+<div class="npTitleRow"><div class="npMeta"><p id="npTitle"></p><p id="npSub"></p></div>
 <button class="fav" id="npFav" aria-label="Merken"></button></div>
+<div class="npActions"><a class="dl" id="npDl" href="#" download aria-label="Beat MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3 herunterladen</span></a></div>
+<section class="npCard npLyricsCard" aria-label="Vorschau der Lyrics"><h3>Vorschau der Lyrics</h3><p id="npLyricsPreview"></p><button class="npLyricsBtn" id="npLyricsBtn" type="button">Lyrics schreiben</button></section>
+<section class="npCard" aria-label="Beat-Infos"><h3>Beat-Infos</h3><dl class="npRows" id="npInfos"></dl></section>
+<section class="npCard" aria-label="Lizenzen"><h3>Lizenzen</h3><div class="npLic" id="npLicenses"></div></section>
+<section class="npCard npAbout" aria-label="Informationen zu kayzo"><h3>Informationen zu kayzo</h3><div class="npAboutImg" aria-hidden="true"></div><p><b>kayzo</b> · made another one</p><p>Beat sichern: Version oben wählen, Herz tippen und die Nachricht per DM senden.</p><div class="npSocials"><a href="https://ig.me/m/kayz01x" target="_blank" rel="noreferrer">DM an @kayz01x</a><a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.tiktok.com/@kayzobeatz" target="_blank" rel="noreferrer">TikTok</a><a href="https://www.youtube.com/@kayz01x" target="_blank" rel="noreferrer">YouTube</a></div></section>
 </aside>
 <div id="player" hidden><div class="in">
 <div class="prow">
@@ -571,18 +588,44 @@ async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
  catch(e){$("notice").textContent="Kopieren ging nicht – bitte nochmal auf „Nachricht kopieren“ tippen."}}
 
 let npDismissedId=null;
+const NP_STREAMS={"MP3 Lease":"bis 100.000 Streams","WAV Lease":"bis 250.000 Streams","Stems":"bis 500.000 Streams","Unlimited":"unbegrenzt Streams"};
+function syncNowPanel(){const b=current;if(!b||!b.id)return;
+ const tempoEl=$("tempo"),keyEl=$("keyShift");
+ const tempo=tempoEl?+tempoEl.value:100,semis=keyEl?+keyEl.value:0;
+ const bpmNow=Math.round(b.bpm*tempo/100);
+ const keyNow=semis&&typeof shiftedKey==="function"?shiftedKey(b.key,semis):b.key;
+ const ver=versionOf(b.id);
+ const rows=[
+  ["BPM",`<span class="accent">${bpmNow} BPM</span>`+(tempo!==100?` <span style="color:var(--dim)">(Original ${b.bpm})</span>`:"")],
+  ["Tonart",esc(keyNow)+(semis?` <span style="color:var(--dim)">(Original ${esc(b.key)})</span>`:"")],
+  ["Type",esc(b.artist||"—")],
+  ["Producer","prod. kayzo"+(b.co?" &amp; "+esc(b.co):"")],
+ ];
+ if(isFinite(audio.duration)&&audio.duration>0)rows.push(["Länge",fmt(audio.duration)]);
+ rows.push(["Version",esc(ver)],["Preis",`<span class="accent">${versionPrice(ver)} €</span>`]);
+ if(b.usedIn)rows.push(["Benutzt in",`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}${esc(b.usedIn)}</a>`]);
+ rows.push(["Datei",esc(dlName(b))]);
+ $("npInfos").innerHTML=rows.map(r=>`<div class="npRow"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("");
+ $("npLicenses").innerHTML=VERSIONS.map(v=>`<button type="button" class="${v[0]===ver?"on":""}" data-npver="${esc(v[0])}" aria-pressed="${v[0]===ver}"><span><b>${esc(v[0])}</b><br><span>${NP_STREAMS[v[0]]||""}</span></span><strong>${v[1]} €</strong></button>`).join("");
+ const txt=(lyrics[b.id]||"").trim();
+ const lines=txt?txt.split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,3):[];
+ $("npLyricsPreview").innerHTML=lines.length?lines.map((x,i)=>i===2?`<span class="dim">${esc(x)}</span>`:esc(x)).join("\n"):'Noch kein Text auf diesem Beat.<br><span class="dim">Schreib direkt auf den Beat los.</span>';
+ $("npLyricsBtn").textContent=txt?"Lyrics öffnen":"Lyrics schreiben";
+}
 function showNowPanel(b){if(npDismissedId===b.id)return;
  $("npCover").innerHTML=coverImgs(b);
+ $("npHeadLabel").textContent="KAYZO";
  $("npTitle").textContent=b.title;
- $("npSub").textContent=b.artist||"kayzo Beat";
- $("npChips").innerHTML=`<span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>`+(b.co?`<span>prod. kayzo &amp; ${esc(b.co)}</span>`:`<span>prod. kayzo</span>`);
- if(b.usedIn){$("npUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("npUsed").hidden=false}
- else{$("npUsed").innerHTML="";$("npUsed").hidden=true}
+ $("npSub").textContent=[b.artist,"prod. kayzo"+(b.co?" & "+b.co:"")].filter(Boolean).join(" · ");
  const dl=$("npDl");dl.href=b.file;dl.download=dlName(b);dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
+ syncNowPanel();
  $("nowPanel").hidden=false;document.body.classList.add("np-open")}
 function hideNowPanel(){$("nowPanel").hidden=true;document.body.classList.remove("np-open")}
 function closeNowPanel(){if(current&&current.id)npDismissedId=current.id;hideNowPanel()}
 $("npFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
+$("npLicenses").onclick=e=>{const btn=e.target.closest("[data-npver]");if(!btn||!current||!current.id)return;setVersion(current.id,btn.dataset.npver,true)};
+$("npLyricsBtn").onclick=()=>{if(!lyricsOpen)$("lyricsBtn").click();$("lyricsText").focus({preventScroll:true})};
+audio.addEventListener("loadedmetadata",syncNowPanel);
 function syncLyrics(){
  const has=!!(current&&current.id&&lyrics[current.id]&&lyrics[current.id].trim());
  if(current&&current.id)$("lyricsText").value=lyrics[current.id]||"";
@@ -590,7 +633,7 @@ function syncLyrics(){
  $("lyricsBtn").setAttribute("aria-expanded",lyricsOpen?"true":"false");
  $("lyricsBox").hidden=!lyricsOpen;
  document.body.classList.toggle("lyrics-open",lyricsOpen);
- $("lyricsSaved").textContent=has?"Gespeichert":"";
+ $("lyricsSaved").textContent=has?"Gespeichert":"";syncNowPanel();
  const sel=$("lyricsFrom");const prev=sel.value;
  const src=BEATS.filter(b=>(!current||b.id!==current.id)&&lyrics[b.id]&&lyrics[b.id].trim());
  sel.innerHTML=src.length?src.map(b=>`<option value="${b.id}">Text von: ${b.title}</option>`).join(""):'<option value="">Noch kein Text auf anderen Beats</option>';
@@ -601,7 +644,7 @@ $("lyricsBtn").onclick=()=>{lyricsOpen=!lyricsOpen;syncLyrics();if(lyricsOpen)$(
 let lyricsTimer=0;
 $("lyricsText").addEventListener("input",e=>{
  if(!current||!current.id)return;
- lyrics[current.id]=e.target.value;
+ lyrics[current.id]=e.target.value;syncNowPanel();
  $("lyricsSaved").textContent="Speichert …";
  clearTimeout(lyricsTimer);
  lyricsTimer=setTimeout(()=>{try{localStorage.setItem("kayzo-lyrics",JSON.stringify(lyrics));$("lyricsSaved").textContent=lyrics[current.id].trim()?"Gespeichert":""}catch(err){$("lyricsSaved").textContent="Speichern ging nicht"}},250);
@@ -823,7 +866,7 @@ function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("pFav").innerHTML=ICO.heart(fav);$("pFav").classList.toggle("on",fav);
  $("npFav").innerHTML=ICO.heart(fav);$("npFav").classList.toggle("on",fav);
  if(current.id){$("pVersion").value=versionOf(current.id);
-  $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €"}
+  $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €";syncNowPanel()}
  $("bigPlay").innerHTML=audio.paused?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.6" height="14" rx="1.1"/></svg>'}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 const PLAY_SVG='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>';
@@ -922,11 +965,11 @@ function applyTempo(){const tempo=+$("tempo").value/100;
  audio.preservesPitch=true;audio.mozPreservesPitch=true;audio.webkitPreservesPitch=true;
  audio.playbackRate=tempo;
  $("tempoOut").textContent=current&&current.bpm?Math.round(current.bpm*tempo)+" BPM":$("tempo").value+"%";
- try{localStorage.setItem("kayzo-tempo",$("tempo").value)}catch(e){}}
+ try{localStorage.setItem("kayzo-tempo",$("tempo").value)}catch(e){}syncNowPanel()}
 function applyKey(){const semis=+$("keyShift").value;
  setPitch(semis);
  $("keyOut").textContent=semis===0?"Original":(semis>0?"+":"")+semis+" · "+(current&&current.key?shiftedKey(current.key,semis):"");
- try{localStorage.setItem("kayzo-key",$("keyShift").value)}catch(e){}}
+ try{localStorage.setItem("kayzo-key",$("keyShift").value)}catch(e){}syncNowPanel()}
 function applyFx(){applyTempo();applyKey()}
 try{const t=parseInt(localStorage.getItem("kayzo-tempo"),10),k=parseInt(localStorage.getItem("kayzo-key"),10);if(isFinite(t))$("tempo").value=Math.min(150,Math.max(50,t));if(isFinite(k))$("keyShift").value=Math.min(6,Math.max(-6,k))}catch(e){}
 $("tempo").oninput=applyTempo;$("keyShift").oninput=()=>{ensureAudioGraph();applyKey()};
