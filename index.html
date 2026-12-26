@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2329-cover-panel-gross">
+<meta name="kayzo-version" content="2026-12-26-2332-tempo-key">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -342,8 +342,16 @@ button:active,.btn:active,.socials a:active{transform:none}
 .lyricsActions{display:flex;align-items:center;gap:10px;margin-top:8px}
 #lyricsHint{color:var(--dim);font-size:12px;flex:1}
 #lyricsCopy{height:38px;border:0;border-radius:999px;background:var(--accent);color:#031207;font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px;white-space:nowrap}
-body.lyrics-open main.playing{padding-bottom:680px}
-</style></head><body>
+body.lyrics-open main.playing{padding-bottom:860px}
+.lyricsTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.lyricsTools label{color:var(--dim);font-size:12px;font-weight:700;width:100%}
+.lyricsTools select,.lyricsTools input{flex:1;min-width:140px;height:40px;border:1px solid var(--border);border-radius:999px;background:#070c08;color:var(--text);font:inherit;font-size:16px;padding:0 14px;outline:none;box-sizing:border-box}
+.lyricsTools button{height:40px;border:1px solid rgba(43,255,98,.45);border-radius:999px;background:#0e1a10;color:var(--accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 16px;white-space:nowrap}
+#rhymeOut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#rhymeOut button{height:32px;border:1px solid rgba(155,234,255,.4);border-radius:999px;background:#08141a;color:#9beaff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 12px}
+#rhymeOut .rhymeNone{color:var(--dim);font-size:12px}
+
+</style><style>.fx{display:grid;grid-template-columns:64px minmax(0,1fr) 92px 34px;align-items:center;gap:10px;margin-top:8px}.fx label{font-size:13px;color:var(--dim);font-weight:700}.fx output{font-size:13px;color:var(--accent);font-weight:800;text-align:right;white-space:nowrap}.fx button{width:34px;height:30px;border-radius:999px;border:1px solid var(--border);background:#101a12;color:#fff;cursor:pointer;font-size:15px;line-height:1}.fx input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:16px;cursor:pointer;width:100%}.fx input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:#535353}.fx input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--accent);border:0}.fx input[type=range]::-moz-range-track{height:4px;border-radius:999px;background:#535353}.fx input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:0}@media(max-width:480px){.fx{grid-template-columns:52px minmax(0,1fr) 78px 32px;gap:7px}.fx output{font-size:12px}}</style></head><body>
 <main id="main">
 <header>
 <h1>KAYZO<span>.</span></h1><p class="kicker">made another one</p>
@@ -415,8 +423,10 @@ body.lyrics-open main.playing{padding-bottom:680px}
 <input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100"></div>
 <div class="vol" id="verRow"><label for="pVersion">Version</label><select class="verSel" id="pVersion" aria-label="Version für diesen Beat wählen"></select>
 <span class="volpct" id="pVerPrice"></span></div>
+<div class="fx" id="tempoRow"><label for="tempo">Tempo</label><input type="range" id="tempo" aria-label="Tempo schneller oder langsamer" min="50" max="150" step="1" value="100"><output id="tempoOut">100%</output><button id="tempoReset" type="button" aria-label="Tempo zurücksetzen" title="Tempo zurücksetzen">↺</button></div>
+<div class="fx" id="keyRow"><label for="keyShift">Key</label><input type="range" id="keyShift" aria-label="Key Changer Halbtöne" min="-6" max="6" step="1" value="0"><output id="keyOut">Original</output><button id="keyReset" type="button" aria-label="Key zurücksetzen" title="Key zurücksetzen">↺</button></div>
 <div class="lyricsBar" id="lyricsBar"><button id="lyricsBtn" type="button" aria-expanded="false" aria-controls="lyricsBox">Lyrics schreiben</button><span id="lyricsSaved"></span></div>
-<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div></div>
+<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div class="lyricsTools"><label for="lyricsFrom">Text von anderem Beat übernehmen (zum Ausprobieren)</label><select id="lyricsFrom" aria-label="Beat auswählen, von dem der Text übernommen wird"></select><button id="lyricsImport" type="button">Übernehmen</button></div><div class="lyricsTools"><label for="rhymeWord">Reim-Helfer: Wort eingeben, Reim antippen = wird eingefügt</label><input id="rhymeWord" type="text" placeholder="z. B. Nacht" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div>
 <div id="embed"></div>
 </div></div>
 <audio id="audio" preload="auto"></audio>
@@ -581,6 +591,11 @@ function syncLyrics(){
  $("lyricsBox").hidden=!lyricsOpen;
  document.body.classList.toggle("lyrics-open",lyricsOpen);
  $("lyricsSaved").textContent=has?"Gespeichert":"";
+ const sel=$("lyricsFrom");const prev=sel.value;
+ const src=BEATS.filter(b=>(!current||b.id!==current.id)&&lyrics[b.id]&&lyrics[b.id].trim());
+ sel.innerHTML=src.length?src.map(b=>`<option value="${b.id}">Text von: ${b.title}</option>`).join(""):'<option value="">Noch kein Text auf anderen Beats</option>';
+ if(src.some(b=>String(b.id)===prev))sel.value=prev;
+ $("lyricsImport").disabled=!src.length;
 }
 $("lyricsBtn").onclick=()=>{lyricsOpen=!lyricsOpen;syncLyrics();if(lyricsOpen)$("lyricsText").focus()};
 let lyricsTimer=0;
@@ -597,6 +612,211 @@ $("lyricsCopy").onclick=async()=>{
  try{await navigator.clipboard.writeText(t);$("lyricsHint").textContent="Lyrics kopiert."}
  catch(e){$("lyricsText").select();$("lyricsHint").textContent="Text ist markiert – jetzt kopieren."}
 };
+$("lyricsImport").onclick=()=>{
+ if(!current||!current.id)return;
+ const from=$("lyricsFrom").value;const src=from?lyrics[from]:"";
+ if(!src||!src.trim()){$("lyricsHint").textContent="Erst auf einem anderen Beat Text schreiben.";return}
+ const ta=$("lyricsText");const cur=ta.value;
+ ta.value=cur.trim()?cur.replace(/\s+$/,"")+"\n\n"+src:src;
+ ta.dispatchEvent(new Event("input",{bubbles:true}));
+ const b=BEATS.find(x=>String(x.id)===String(from));
+ $("lyricsHint").textContent="Text von "+(b?b.title:"anderem Beat")+" übernommen – Original bleibt dort gespeichert.";
+ ta.focus();
+};
+const RHYME_FAMILIES={
+"acht":["Nacht","Macht","Wacht","gedacht","gemacht","gebracht","erwacht","entfacht","Schlacht","Pracht","acht","sacht","verlacht","übernacht"],
+"ein":["allein","Stein","Schein","klein","fein","rein","Bein","Wein","daheim","geheim","gemein","Verein","hinein","vorbei","zwei","drei","frei","dabei","Schrei","Blei"],
+"eit":["Zeit","bereit","weit","Einsamkeit","Wahrheit","Freiheit","Sicherheit","Gelegenheit","Vergangenheit","Ewigkeit","Dunkelheit","Klarheit","Bereitschaft"],
+"aus":["Haus","raus","Maus","Applaus","voraus","daraus","hinaus","geradeaus","Chaos"],
+"and":["Hand","Land","Wand","Sand","Rand","Brand","bekannt","verbrannt","Verstand","Widerstand","Bestand","Diamant","elegant","interessant"],
+"eld":["Geld","Welt","Feld","Held","Zelt","bestellt","erzählt","gefällt","gestellt","verstellt"],
+"erz":["Herz","Schmerz","Scherz","März","auswärts","abwärts","vorwärts"],
+"icht":["Licht","Gesicht","Gewicht","Pflicht","Gedicht","nicht","bricht","spricht","sticht","erlischt"],
+"ohn":["Sohn","Lohn","Thron","Kron","Person","Nation","Vision","Million","Saison","davon","schon","Balkon","Telefon","Emotion"],
+"ot":["Tod","Not","Rot","Boot","Brot","Angebot","Verbot","Idiot","Pilot"],
+"uss":["Fluss","Kuss","Schluss","Genuss","muss","Bus","plus","Verdruss","Überfluss"],
+"eben":["Leben","geben","nehmen","Streben","Beben","daneben","erleben","vergeben","umgeben","schweben","kleben"],
+"ehen":["sehen","gehen","stehen","drehen","flehen","verstehen","entstehen","bestehen","geschehen","umgehen"],
+"ieren":["passieren","verlieren","regieren","probieren","studieren","rasieren","telefonieren","funktionieren","respektieren","produzieren","dominieren"],
+"assen":["lassen","fassen","passen","hassen","Klassen","Straßen","Maßen","verlassen","erfassen","gelassen"],
+"ommen":["kommen","genommen","schwimmen","bestimmen","gewinnen","beginnen","drinnen","sinnen","erinnern"],
+"ingen":["singen","springen","bringen","klingen","ringen","zwingen","gelingen","verschwinden","gewinnen","beginnen"],
+"anken":["Gedanken","Schranken","danken","schwanken","Kranken","Banken","Flanken","erkranken"],
+"unden":["Stunden","Wunden","gefunden","gebunden","verschwunden","Sekunden","Runden","Kunden","gesunden"],
+"euer":["Feuer","teuer","Abenteuer","Steuer","Mauer","Dauer","Trauer","genauer","schlauer"],
+"all":["Fall","Ball","Knall","überall","Wasserfall","Kristall","Metall","normal","egal","Signal","final","brutal"],
+"ass":["Bass","Spaß","Straße","Maße","krass","nass","blass","Pass","Glas","das","was"],
+"eck":["Weg","Steg","Check","Dreck","weg","versteckt","entdeckt","geweckt","perfekt","direkt","Respekt","Effekt","Projekt"],
+"eis":["Preis","Eis","weiß","heiß","Kreis","Beweis","Fleiß","Reis","Gleis","Paradies"],
+"ock":["Block","Stock","Schock","Rock","Glocke","Socken","trocken","locken","hocken"],
+"uhr":["Spur","Natur","Figur","Kultur","nur","pur","Statur","Frisur","Agentur"],
+"ahl":["Zahl","Wahl","Saal","Mahl","Qual","Stahl","Signal","normal","egal","final","brutal","total","lokal"],
+"ehl":["Fehler","Seele","kehle","zählen","wählen","stehlen","fehlen","quälen","erzählen"],
+"ahr":["Jahr","klar","wahr","Gefahr","Paar","war","sogar","offenbar","wunderbar","unsichtbar"],
+"eim":["daheim","geheim","allein","Stein","Schein","klein","Reim","Leim","Keim"],
+"ang":["lang","Gang","Klang","Zwang","Drang","Anfang","entlang","Empfang","Gesang","bang"],
+"ung":["jung","Sprung","Hoffnung","Wohnung","Meinung","Ahnung","Planung","Bedeutung","Erinnerung","Verbindung"],
+"eam":["Team","Dream","System","Problem","extrem","angenehm","bequem"],
+"ow":["Flow","Show","low","slow","go","Know-how"],
+"ife":["life","knife","wife","Vibe","Hype","Type","Pipe"],
+"ight":["night","light","right","fight","bright","flight"],
+"oney":["Money","Honey","Sonny","Bunny"],
+"ame":["Name","Fame","Game","Shame","Dame","Flamme","zusammen","Rahmen"],
+"eal":["real","Deal","Meal","Feel","Wheel","viel","Ziel","Spiel","Stil","Profil","Gefühl"],
+"ove":["Love","above","dove","groove","move","prove"],
+"art":["Part","hart","Art","Start","smart","Bart","Fahrt","bewahrt","gepaart"],
+"eet":["Street","Beat","Heat","sweet","complete","repeat","elite"],
+"ack":["back","Stack","Track","Pack","black","Attack","Rucksack","Geschmack"],
+"eep":["deep","sleep","keep","jeep","creep"],
+"ide":["ride","side","wide","guide","slide","pride","hide"],
+"ain":["pain","rain","again","brain","chain","train","main","fame"],
+"old":["Gold","hold","cold","old","bold","fold","sold"],
+"eam2":["Traum","Raum","Baum","Schaum","kaum","Zaum"],
+"aum":["Traum","Raum","Baum","Schaum","kaum"],
+"eute":["Leute","heute","Beute","Meute","Häute"],
+"eite":["Seite","Weite","breite","gleite","streite","begleite"],
+"eude":["Freude","Leute","heute","Gebäude","Träume","Räume","Bäume"],
+"aeme":["Träume","Räume","Bäume","Säume"],
+"eere":["Leere","Ehre","Meere","schwere","Lehre","Kehre"],
+"eere2":["Ehre","Leere","Meere","Lehre"],
+"eise":["leise","Reise","Weise","Kreise","Preise","Speise","Beweise"],
+"eige":["zeige","steige","schweige","neige","Geige","Feige"],
+"auge":["Auge","tauge","sauge","glaube","Taube","Raube"],
+"aube":["Glaube","Taube","Raube","Schraube","Laube"],
+"eile":["Zeile","Weile","Teile","Eile","heile","Meile","Seile"],
+"eile2":["Zeile","Weile","Teile","Meile"],
+"uehle":["Gefühle","kühle","Mühle","Stühle"],
+"uehl":["Gefühl","kühl","viel","Ziel","Spiel","Stil","Profil"],
+"aehle":["zähle","wähle","stehle","fehle","erzähle","Seele","Fehler"],
+"ehen2":["sehen","gehen","stehen","drehen","verstehen","bestehen"],
+"aeter":["später","Vater","Theater","Kater","Berater","Verräter"],
+"ater":["Vater","später","Theater","Kater","Berater"],
+"ueder":["Brüder","Lieder","wieder","nieder","Glieder"],
+"ieder":["Lieder","wieder","Brüder","nieder","Glieder","Feder"],
+"eiten":["Zeiten","Seiten","reiten","gleiten","streiten","begleiten","Weiten"],
+"assen2":["lassen","fassen","passen","hassen","Klassen","Straßen"],
+"oesse":["Größe","Stöße","bloße","große","Soße"],
+"osse":["große","Größe","Stöße","bloße"],
+"uesse":["Küsse","Flüsse","Schlüsse","Genüsse","müsse"],
+"aelle":["Fälle","Welle","Stelle","Quelle","Hölle","schnelle","helle"],
+"elle":["Welle","Stelle","Quelle","Hölle","schnelle","helle","Fälle"],
+"aenne":["Männer","Kenner","Renner","Penner","Brenner"],
+"enner":["Männer","Kenner","Renner","Brenner"],
+"aenge":["Gänge","Klänge","lange","bange","Schlange","Wange"],
+"ange":["lange","bange","Schlange","Wange","Gänge","Klänge"],
+"uenge":["Junge","Zunge","Lunge","Sprünge","Hoffnung"],
+"unge":["Junge","Zunge","Lunge","Sprünge"],
+"aeste":["Gäste","feste","beste","Reste","Weste","Feste"],
+"este":["beste","feste","Reste","Weste","Gäste","Feste"],
+"aechte":["Nächte","Mächte","ächte","Schächte"],
+"echte":["Nächte","Mächte","rechte","echte","schlechte"],
+"aende":["Hände","Wände","Länder","Ränder","Bänder","Ende","Wende","Legende"],
+"ende":["Ende","Wende","Hände","Wände","Legende","Spende"],
+"aetze":["Sätze","Plätze","Schätze","Netze","letzte","setze"],
+"etze":["Sätze","Plätze","Schätze","Netze","letzte","setze","Hetze"],
+"aerte":["Härte","Werte","Fährte","Gärte"],
+"erte":["Werte","Härte","Fährte","Experte"],
+"oerter":["Wörter","Örter","Mörder","Förderer"],
+"oerder":["Mörder","Wörter","Örter"],
+"augen":["Augen","glauben","Tauben","rauben","schrauben"],
+"auben":["glauben","Tauben","rauben","Augen"],
+"eichen":["Zeichen","reichen","gleichen","weichen","Leichen","Eichen","streichen"],
+"eichen2":["Zeichen","reichen","gleichen","weichen","streichen"],
+"aumen":["Träumen","Räumen","Bäumen","säumen"],
+"eumen":["Träumen","Räumen","Bäumen"],
+"aeume":["Träume","Räume","Bäume","Säume"],
+"euer2":["Feuer","teuer","Abenteuer","Steuer"],
+"auer":["Mauer","Dauer","Trauer","genauer","schlauer","Feuer","teuer"],
+"eiger":["Zeiger","Steiger","schweiger","Tiger","Fighter","lighter"],
+"iger":["Tiger","Zeiger","Steiger","Fighter"],
+"aeger":["Jäger","Träger","Schläger","Lager","mager","klager"],
+"ager":["Lager","mager","Jäger","Träger","Schläger"],
+"oeger":["Vögel","Segel","Regel","Kegel","Nagel"],
+"egel":["Regel","Segel","Kegel","Vögel","Spiegel","Siegel"],
+"iegel":["Spiegel","Siegel","Regel","Segel","Ziegel"],
+"aegel":["Nägel","Vögel","Segel","Regel"],
+"uengel":["Jünger","Hunger","Finger","Singer","Bringer","Springer"],
+"inger":["Finger","Singer","Bringer","Springer","Jünger","Hunger"],
+"aenger":["Sänger","länger","Hänger","Fänger","Gänger"],
+"enger":["Sänger","länger","Hänger","Fänger"],
+"oenner":["Könner","Gönner","Männer","Kenner"],
+"aenner":["Männer","Kenner","Renner","Könner"],
+"uesse2":["Küsse","Flüsse","Schlüsse"],
+"aesse":["Pässe","Gasse","Klasse","Masse","asse"],
+"asse":["Gasse","Klasse","Masse","Pässe","lasse","fasse","passe","hasse"],
+"aecker":["Bäcker","Checker","Decker","Wecker","Lecker"],
+"ecker":["Checker","Decker","Wecker","Bäcker","lecker"],
+"aepper":["Rapper","Capper","Stepper","Trapper","Dapper"],
+"apper":["Rapper","Capper","Stepper","Trapper"],
+"aetter":["Blätter","Wetter","Retter","besser","Messer","Esser"],
+"etter":["Wetter","Retter","Blätter","besser","Messer"],
+"esser":["besser","Messer","Esser","Wetter","Retter"],
+"aesser":["besser","Messer","Esser","Wässer"],
+"oesser":["größer","besser","Messer"],
+"uesser":["süßer","größer","besser"],
+"aehler":["Fehler","Zähler","Wähler","Stehler","Seele"],
+"ehler":["Fehler","Zähler","Wähler","Seele","Kehle"],
+"aehne":["Zähne","Mähne","Träne","Pläne","Szene","Kähne"],
+"aene":["Träne","Pläne","Szene","Zähne","Mähne"],
+"ene":["Szene","Träne","Pläne","Zähne","Mähne","bene"],
+"aehren":["Jahren","fahren","wahren","Gefahren","Paaren","waren"],
+"ahren":["Jahren","fahren","wahren","Gefahren","Paaren","waren","klaren"],
+"aren":["klaren","Jahren","fahren","wahren","waren"],
+"aehren2":["Jahren","fahren","wahren"],
+"eeren":["Ehren","Leeren","Meeren","Lehren","kehren","schweren"],
+"eren":["Ehren","Lehren","kehren","schweren","Meeren"],
+"aehmen":["nehmen","Leben","geben","Streben","Beben","daneben"],
+"ehmen":["nehmen","Leben","geben","erleben","vergeben"],
+"aehlen":["zählen","wählen","stehlen","fehlen","erzählen","Seelen","Kehlen"],
+"ehlen":["zählen","wählen","stehlen","fehlen","erzählen","Seelen"],
+"aehnen":["Tränen","Plänen","Szenen","Zähnen","Mähnen","sehnen","lehnen"],
+"ehnen":["sehnen","lehnen","Tränen","Plänen","Szenen"],
+"aehnlich":["ähnlich","täglich","möglich","wirklich","endlich","ehrlich","gefährlich"],
+"ehrlich":["ehrlich","gefährlich","täglich","möglich","wirklich","endlich"],
+"aeglich":["täglich","möglich","wirklich","endlich","ehrlich"],
+"oeglich":["möglich","wirklich","endlich","täglich","ehrlich"],
+"irklich":["wirklich","endlich","möglich","täglich","ehrlich"],
+"endlich":["endlich","wirklich","möglich","täglich","ehrlich","unendlich"],
+"aendlich":["endlich","unendlich","wirklich","möglich"]
+};
+function rhymeNorm(w){return w.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/ß/g,"ss")}
+function findRhymes(word){
+ const w=rhymeNorm(word);if(!w)return[];
+ const keys=Object.keys(RHYME_FAMILIES).sort((a,b)=>b.length-a.length);
+ for(const k of keys){const kk=k.replace(/[0-9]+$/,"");if(w.endsWith(kk)&&w.length>=kk.length){
+   const list=RHYME_FAMILIES[k].filter(x=>rhymeNorm(x)!==w);
+   if(list.length)return list;
+ }}
+ // Fallback: gleicher Vokal + Endung aus allen Wörtern
+ const all=[...new Set(Object.values(RHYME_FAMILIES).flat())];
+ const m=w.match(/[aeiouäöü]+[^aeiouäöü]*$/);
+ if(!m)return[];
+ const suf=m[0];
+ return all.filter(x=>{const n=rhymeNorm(x);return n!==w&&n.endsWith(suf)}).slice(0,24);
+}
+function showRhymes(){
+ const input=$("rhymeWord");let word=input.value.trim();
+ if(!word){const t=$("lyricsText").value.trim();const words=t.split(/\s+/).filter(Boolean);word=words.length?words[words.length-1]:"";input.value=word}
+ const out=$("rhymeOut");out.innerHTML="";
+ if(!word){out.innerHTML='<span class="rhymeNone">Erst ein Wort eingeben oder Text schreiben.</span>';return}
+ const list=findRhymes(word);
+ if(!list.length){out.innerHTML='<span class="rhymeNone">Keine Reime gefunden – anderes Wort probieren.</span>';return}
+ list.forEach(r=>{
+  const b=document.createElement("button");b.type="button";b.textContent=r;
+  b.onclick=()=>{
+   const ta=$("lyricsText");const pos=ta.selectionStart||ta.value.length;
+   const before=ta.value.slice(0,pos),after=ta.value.slice(pos);
+   const sep=before&&!/\s$/.test(before)?" ":"";
+   ta.value=before+sep+r+" "+after;
+   ta.dispatchEvent(new Event("input",{bubbles:true}));
+   ta.focus();const np=(before+sep+r+" ").length;ta.setSelectionRange(np,np);
+  };
+  out.appendChild(b);
+ });
+}
+$("rhymeBtn").onclick=showRhymes;
+$("rhymeWord").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showRhymes()}});
+
 function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
 function closePlayer(){switchToken++;audio.pause();lyricsOpen=false;syncLyrics();current=null;npDismissedId=null;hideNowPanel();$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
 function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
@@ -635,7 +855,7 @@ function startBeat(b){
  const token=++switchToken;
  clearTimeout(preloadTimer);pendingPreload=null;
  if(preloadEl.dataset.file)cancelPreload();
- current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";syncLyrics();
+ current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";$("tempoRow").style.display="grid";$("keyRow").style.display="grid";syncLyrics();applyFx();
  $("pCover").innerHTML=coverImgs(b);$("pCover").style.display=coverImgs(b)?"flex":"none";
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
@@ -659,7 +879,7 @@ function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";
 function playSong(i){const s=SONGS[i];switchToken++;audio.pause();current={title:s.title};hideNowPanel();
  $("pCover").innerHTML="";$("pCover").style.display="none";
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
- $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
+ $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";$("tempoRow").style.display="none";$("keyRow").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
  render()}
 function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
@@ -677,6 +897,21 @@ $("seek").oninput=e=>{seeking=true;const v=+e.target.value;
  $("seek").style.setProperty("--seek",(audio.duration?v/audio.duration*100:0)+"%")};
 $("seek").onchange=e=>{audio.currentTime=+e.target.value;seeking=false};
 
+
+// Tempo + Key Changer
+const NOTES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function shiftedKey(key,semis){const m=String(key||"").match(/^([A-G]#?)\s*(.*)$/);if(!m)return key;const i=NOTES.indexOf(m[1]);if(i<0)return key;return NOTES[(i+semis%12+12)%12]+" "+m[2]}
+function applyFx(){const tempo=+$("tempo").value/100,semis=+$("keyShift").value;
+ audio.preservesPitch=semis===0;audio.mozPreservesPitch=semis===0;audio.webkitPreservesPitch=semis===0;
+ audio.playbackRate=tempo*Math.pow(2,semis/12);
+ $("tempoOut").textContent=current&&current.bpm?Math.round(current.bpm*tempo*Math.pow(2,semis/12))+" BPM":$("tempo").value+"%";
+ $("keyOut").textContent=semis===0?"Original":(semis>0?"+":"")+semis+" · "+(current&&current.key?shiftedKey(current.key,semis):"");
+ try{localStorage.setItem("kayzo-tempo",$("tempo").value);localStorage.setItem("kayzo-key",$("keyShift").value)}catch(e){}}
+try{const t=parseInt(localStorage.getItem("kayzo-tempo"),10),k=parseInt(localStorage.getItem("kayzo-key"),10);if(isFinite(t))$("tempo").value=Math.min(150,Math.max(50,t));if(isFinite(k))$("keyShift").value=Math.min(6,Math.max(-6,k))}catch(e){}
+$("tempo").oninput=applyFx;$("keyShift").oninput=applyFx;
+$("tempoReset").onclick=()=>{$("tempo").value=100;applyFx()};
+$("keyReset").onclick=()=>{$("keyShift").value=0;applyFx()};
+audio.addEventListener("loadedmetadata",applyFx);applyFx();
 // Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
 let actx=null,gainNode=null,analyserNode=null,lastVol=100;
 try{const v=parseInt(localStorage.getItem("kayzo-volume"),10);if(isFinite(v))lastVol=Math.min(100,Math.max(0,v))}catch(e){}
