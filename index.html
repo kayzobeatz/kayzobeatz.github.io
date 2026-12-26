@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-26-2244-play-mitte-gruen">
+<meta name="kayzo-version" content="2026-12-26-2246-waveform-play">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -181,9 +181,8 @@ input[type=search]:focus,select:focus-visible{outline:none;border-color:var(--ac
 .chip{min-height:42px;padding:8px 16px;transition:transform .2s ease,background .2s ease,color .2s ease,border-color .2s ease}
 .filters{border-radius:20px;padding:20px;border:1px solid rgba(43,255,98,.10)}
 ul{gap:10px;margin-top:18px}
-li.beat{height:92px;min-height:92px;border-radius:20px;padding:14px 16px;gap:14px;border:1px solid rgba(43,255,98,.09);transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease;animation:beatIn .45s ease both}
-li.beat:nth-child(2){animation-delay:.03s}li.beat:nth-child(3){animation-delay:.06s}li.beat:nth-child(4){animation-delay:.09s}li.beat:nth-child(5){animation-delay:.12s}li.beat:nth-child(6){animation-delay:.15s}
-@keyframes beatIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+li.beat{height:92px;min-height:92px;border-radius:20px;padding:14px 16px;gap:14px;border:1px solid rgba(43,255,98,.09);transition:background .15s ease,border-color .15s ease}
+
 li.beat.cur{border-color:rgba(43,255,98,.22)}
 .cover{width:60px;height:60px;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.30);transition:transform .2s ease,filter .2s ease}
 .title{font-size:18px;letter-spacing:-.015em}.artist{font-size:14px}.tags{gap:9px}
@@ -225,17 +224,14 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 .reveal{opacity:1;transform:none}
 }
 
-.pmeta{transition:opacity .16s ease,transform .16s ease}
-.pmeta.switching{opacity:.25;transform:translateY(3px)}
-#seek{transition:opacity .16s ease}
-#player.switching #seek{opacity:.45}
+/* Beat-Wechsel stabil: Player bleibt stehen */
 
 /* Play-Button Mitte + Grün wie vorher */
-.seek{grid-template-columns:72px minmax(0,1fr) 72px;grid-template-areas:"seek seek time" ". play .";row-gap:8px}
+.seek{grid-template-columns:1fr auto 1fr;grid-template-areas:"seek seek time" "waveL play waveR";row-gap:8px}.wave{width:100%;height:48px;align-self:center;display:block;min-width:0}#waveL{grid-area:waveL}#waveR{grid-area:waveR}
 #seek{grid-area:seek}
 .seek .time{grid-area:time;align-self:center}
 .bigplay{grid-area:play;justify-self:center;background:var(--accent);color:var(--on);box-shadow:0 8px 24px rgba(43,255,98,.35)}
-@media(max-width:480px){.seek{grid-template-columns:64px minmax(0,1fr) 64px}}
+@media(max-width:480px){.seek{grid-template-columns:1fr auto 1fr}.wave{height:42px}}
 </style></head><body>
 <main id="main">
 <header>
@@ -293,8 +289,8 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 <a class="dl" id="pDl" href="#" download aria-label="Beat MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
 <button class="fav" id="pFav" aria-label="Merken"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
 <button class="icon" aria-label="Player schließen" onclick="closePlayer()"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="seek" id="seekRow"><button class="bigplay" id="bigPlay" aria-label="Abspielen"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
-<input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"><span class="time" id="time">0:00 / 0:00</span></div>
+<div class="seek" id="seekRow"><canvas class="wave" id="waveL" aria-hidden="true"></canvas><button class="bigplay" id="bigPlay" aria-label="Abspielen"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
+<canvas class="wave" id="waveR" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"><span class="time" id="time">0:00 / 0:00</span></div>
 <div class="vol" id="volRow"><button class="volbtn" id="volBtn" aria-label="Stumm schalten"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></svg></button>
 <input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100"></div>
 <div class="vol" id="verRow"><label for="pVersion">Version</label><select class="verSel" id="pVersion" aria-label="Version für diesen Beat wählen"></select>
@@ -334,26 +330,8 @@ function preloadVisible(list){
  const run=()=>list.slice(2,6).forEach((b,i)=>setTimeout(()=>preloadBeat(b),i*220));
  if("requestIdleCallback" in window)requestIdleCallback(run,{timeout:900});else setTimeout(run,250);
 }
-// Cleaner Wechsel: kurz ausblenden, dann neuen Beat einblenden.
-let fadeLevel=1,fadeRaf=0,switchToken=0;
-function setFade(v){
- fadeLevel=Math.min(1,Math.max(0,v));
- const vol=+$("volume").value;
- if(typeof gainNode!=="undefined"&&gainNode)gainNode.gain.value=(vol/100)*fadeLevel;
- try{audio.volume=(vol/100)*fadeLevel}catch(e){}
- audio.muted=vol===0||fadeLevel===0;
-}
-function animateFade(target,ms,done){
- cancelAnimationFrame(fadeRaf);
- const from=fadeLevel,start=performance.now();
- const tick=now=>{
-  const t=ms?Math.min(1,(now-start)/ms):1;
-  const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  setFade(from+(target-from)*e);
-  if(t<1)fadeRaf=requestAnimationFrame(tick);else if(done)done();
- };
- fadeRaf=requestAnimationFrame(tick);
-}
+// Wechsel direkt und stabil, keine Verzögerung.
+let switchToken=0;
 
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ICO={
@@ -451,7 +429,7 @@ async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
  catch(e){$("notice").textContent="Kopieren ging nicht – bitte nochmal auf „Nachricht kopieren“ tippen."}}
 
 function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
-function closePlayer(){switchToken++;cancelAnimationFrame(fadeRaf);setFade(1);audio.pause();current=null;document.querySelector(".pmeta").classList.remove("switching");$("player").classList.remove("switching");$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
+function closePlayer(){switchToken++;audio.pause();current=null;$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
 function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("pFav").innerHTML=ICO.heart(fav);$("pFav").classList.toggle("on",fav);
  if(current.id){$("pVersion").value=versionOf(current.id);
@@ -460,36 +438,25 @@ function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 function startBeat(b){
  const token=++switchToken;
- const wasPlaying=current&&current.id&&current.id!==b.id&&!audio.paused;
  ensureAudioGraph();
- const begin=()=>{
-  if(token!==switchToken)return;
-  current=b;$("embed").innerHTML="";$("seekRow").style.display="grid";$("volRow").style.display="grid";$("verRow").style.display="grid";
-  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
-  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
-  else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
-  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
-  showPlayer();
-  $("seek").value=0;$("seek").max=0;$("time").textContent="0:00 / 0:00";$("notice").textContent="";
-  if(!audio.src.endsWith(b.file)){audio.src=b.file}else{try{audio.currentTime=0}catch(e){}}
-  setFade(0);
-  const p=audio.play();
-  const fadeIn=()=>{if(token!==switchToken)return;document.querySelector(".pmeta").classList.remove("switching");$("player").classList.remove("switching");animateFade(1,190)};
-  if(p&&p.then)p.then(fadeIn).catch(()=>{if(token===switchToken){setFade(1);document.querySelector(".pmeta").classList.remove("switching");$("player").classList.remove("switching");$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."}});
-  else fadeIn();
-  preloadAround(b);
-  syncPlayer();render();
- };
- if(wasPlaying){
-  document.querySelector(".pmeta").classList.add("switching");$("player").classList.add("switching");
-  preloadBeat(b);
-  animateFade(0,130,begin);
- }else begin();
+ preloadBeat(b);
+ current=b;$("embed").innerHTML="";$("seekRow").style.display="grid";$("volRow").style.display="grid";$("verRow").style.display="grid";
+ $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
+ if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
+ else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
+ const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
+ showPlayer();
+ $("seek").value=0;$("seek").max=0;$("time").textContent="0:00 / 0:00";$("notice").textContent="";
+ if(!audio.src.endsWith(b.file)){audio.src=b.file}else{try{audio.currentTime=0}catch(e){}}
+ const p=audio.play();
+ if(p&&p.catch)p.catch(()=>{if(token===switchToken)$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."});
+ preloadAround(b);
+ syncPlayer();render();
 }
 function toggleBeat(id){const b=BEATS.find(x=>x.id===id);
- if(current&&current.id===id){switchToken++;if(audio.paused){setFade(0);audio.play().then(()=>animateFade(1,160)).catch(()=>setFade(1))}else{animateFade(0,110,()=>{audio.pause();setFade(1);syncPlayer();render()})}syncPlayer();render();return}startBeat(b)}
+ if(current&&current.id===id){switchToken++;if(audio.paused){audio.play().catch(()=>{})}else{audio.pause()}syncPlayer();render();return}startBeat(b)}
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
-function playSong(i){const s=SONGS[i];switchToken++;cancelAnimationFrame(fadeRaf);setFade(1);audio.pause();current={title:s.title};
+function playSong(i){const s=SONGS[i];switchToken++;audio.pause();current={title:s.title};
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
  $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
@@ -505,13 +472,13 @@ audio.onloadedmetadata=audio.ontimeupdate;audio.onended=()=>step(1);
 $("seek").oninput=e=>{audio.currentTime=+e.target.value};
 
 // Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
-let actx=null,gainNode=null,lastVol=100;
+let actx=null,gainNode=null,analyserNode=null,lastVol=100;
 try{const v=parseInt(localStorage.getItem("kayzo-volume"),10);if(isFinite(v))lastVol=Math.min(100,Math.max(0,v))}catch(e){}
 function ensureAudioGraph(){
  try{
   if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    actx=new AC();const src=actx.createMediaElementSource(audio);
-   gainNode=actx.createGain();src.connect(gainNode);gainNode.connect(actx.destination)}
+   gainNode=actx.createGain();analyserNode=actx.createAnalyser();analyserNode.fftSize=256;analyserNode.smoothingTimeConstant=.82;src.connect(analyserNode);analyserNode.connect(gainNode);gainNode.connect(actx.destination)}
   if(actx.state==="suspended")actx.resume();
   applyVolume(+$("volume").value);
  }catch(e){/* Fallback: audio.volume */}
@@ -519,9 +486,9 @@ function ensureAudioGraph(){
 const volIcon=v=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/>'+(v===0?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9.5 5 5m0-5-5 5"/>':v<50?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6"/>':'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/>')+'</svg>';
 function applyVolume(v){
  v=Math.min(100,Math.max(0,v));
- if(gainNode)gainNode.gain.value=(v/100)*fadeLevel;
- try{audio.volume=(v/100)*fadeLevel}catch(e){}
- audio.muted=v===0||fadeLevel===0;
+ if(gainNode)gainNode.gain.value=v/100;
+ try{audio.volume=v/100}catch(e){}
+ audio.muted=v===0;
  $("volume").style.setProperty("--vol",v+"%");
  $("volBtn").innerHTML=volIcon(v);
  $("volBtn").setAttribute("aria-label",v===0?"Ton an":"Stumm schalten");
@@ -532,7 +499,45 @@ $("volume").value=lastVol;applyVolume(lastVol);
 $("volume").oninput=e=>{ensureAudioGraph();applyVolume(+e.target.value)};
 $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
  const nv=v===0?(lastVol||100):0;$("volume").value=nv;applyVolume(nv)};
+
+// Live-Waveform links und rechts neben dem Play-Button
+(function(){
+ const L=$("waveL"),R=$("waveR");if(!L||!R)return;
+ const data=new Uint8Array(128);let level=new Array(28).fill(0);
+ function drawOne(cv,flip){
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h)return;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const n=Math.max(10,Math.min(28,Math.floor(w/9))),gap=3,bw=Math.max(2,(w-gap*(n-1))/n);
+  for(let i=0;i<n;i++){
+   const idx=flip?i:(n-1-i); // lauteste Baesse direkt am Play-Button
+   const v=level[Math.floor(idx/n*level.length)]||0;
+   const bh=Math.max(3,v*(h-6));
+   const x=i*(bw+gap),y=(h-bh)/2;
+   c.fillStyle=v>.03?"rgba(43,255,98,.95)":"rgba(43,255,98,.28)";
+   if(c.roundRect){c.beginPath();c.roundRect(x,y,bw,bh,bw/2);c.fill()}else c.fillRect(x,y,bw,bh);
+  }
+ }
+ function tick(){
+  requestAnimationFrame(tick);
+  if($("player").hidden)return;
+  if(analyserNode&&!audio.paused){
+   analyserNode.getByteFrequencyData(data);
+   for(let i=0;i<level.length;i++){
+    const bin=2+Math.floor(Math.pow(i/level.length,1.6)*70);
+    const v=data[bin]/255;
+    level[i]=Math.max(v,level[i]*.82);
+   }
+  }else{
+   for(let i=0;i<level.length;i++)level[i]*=.9;
+  }
+  drawOne(L,false);drawOne(R,true);
+ }
+ tick();
+})();
 render();
+
 </script>
 <script>
 (function(){
