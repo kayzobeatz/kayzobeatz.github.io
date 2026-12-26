@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0006-version-mittig-handy">
+<meta name="kayzo-version" content="2026-12-27-0009-reime-jedes-wort-final">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -978,19 +978,35 @@ const RHYME_FAMILIES={
 "las":["Stundenglas","Panzerglas","Fernglas","Weinglas","Bierglas"],
 "papier":["Revier","Quartier","Klavier","Visier","Turnier","Manier","Passagier","Offizier"],
 "apier":["Revier","Quartier","Klavier","Visier","Turnier","Manier","Passagier"],
-"uhrzeit":["Einsamkeit","Vergangenheit","Unendlichkeit","Dunkelheit","Geborgenheit","Zerrissenheit"]
+"uhrzeit":["Einsamkeit","Vergangenheit","Unendlichkeit","Dunkelheit","Geborgenheit","Zerrissenheit"],
+"handy":["Candy","Brandy","Sandy","Randy","Dandy","Andy","Mandy","Shandy"],
+"baby":["Lady","Crazy","Lazy","Shady","Daily","Lately","Maybe","Safety","Wavy","Gravy","Navy","Candy","Brandy"],
+"gucci":["Sushi","Fuji","Pucci","Lucci","Mochi","Kimchi"],
+"spotify":["Butterfly","Lullaby","Alibi","July","Reply","Deny","Supply","Goodbye","Samurai","Dubai","Hawaii"],
+"phobie":["Philosophie","Biologie","Chemie","Energie","Melodie","Harmonie","Symphonie","Fantasie","Poesie","Magie","Strategie","Technologie","Psychologie","Astrologie","Nostalgie","Allergie","Therapie","Chirurgie","Anarchie","Monarchie","Demokratie","Bürokratie","Aristokratie","Diplomatie"],
+"ie":["Philosophie","Biologie","Chemie","Energie","Melodie","Harmonie","Symphonie","Fantasie","Poesie","Magie","Strategie","Technologie","Psychologie","Astrologie","Nostalgie","Allergie","Therapie","Chirurgie","Anarchie","Monarchie","Demokratie","Bürokratie","Aristokratie","Diplomatie","Melancholie","Euphorie","Utopie","Dystopie"],
+"y":["Candy","Brandy","Sandy","Randy","Dandy","Andy","Mandy","Baby","Lady","Crazy","Lazy","Shady","Daily","Lately","Maybe","Safety","Wavy","Gravy","Navy","Party","Bacardi","Harley","Marley","Charly","Whisky","risky","frisky"],
+"bär":["Millionär","Visionär","Revolutionär","Sekretär","Militär","Kommissär","Funktionär","Aktionär","Legionär","Pensionär"],
+"computer":["Shooter","Scooter","Tutor","Router","Hooter","Looter","Recruiter"],
+"zeug":["Werkzeug","Spielzeug","Fahrzeug","Feuerzeug","Schlagzeug","Rüstzeug","Bettzeug","Strickzeug","Nähzeug","Angelzeug","Campingzeug","Badezeug","Turnzeug","Schulzeug","Arbeitszeug","Winterzeug","Sommerzeug"],
+"zapfen":["Kiefernzapfen","Fichtenzapfen","Hopfenzapfen","Tannenzapfen","Lärchenzapfen","Zedernzapfen"],
+"orange":["Melange","lebenslange","stundenlange","tagelange","Warteschlange","Riesenschlange","Giftschlange","Schlange","Branche","Chance","Balance"],
+"fu":["Tofu","Guru","Hindu","Jujutsu","Aperçu","Bantu","Zulu","Honolulu","Kathmandu","Timbuktu"],
+"ächeln":["schwächeln","fächeln","lächeln"],
+"schwester":["Fenster","Gespenster","Münster","Monster","Hamster","Gangster"],
+"flugzeug":["Werkzeug","Spielzeug","Fahrzeug","Feuerzeug","Schlagzeug","Rüstzeug","Bettzeug","Strickzeug","Nähzeug","Angelzeug","Campingzeug","Badezeug","Turnzeug","Schulzeug","Arbeitszeug","Winterzeug","Sommerzeug"]
 };
 const RHYME_0815=new Set(["schmerz","macht","pracht","wacht","gedacht","gemacht","gebracht","stein","klein","fein","rein","bein","wein","bereit","weit","haus","maus","raus","hand","land","wand","sand","geld","welt","held","feld","licht","gesicht","pflicht","nicht","sohn","lohn","thron","tod","not","rot","brot","fluss","kuss","schluss","leben","geben","nehmen","sehen","gehen","stehen","lassen","fassen","passen","hassen","kommen","singen","springen","bringen","stunden","wunden","feuer","teuer","fall","ball","knall","bass","spass","krass","weg","dreck","preis","eis","heiss","block","schock","spur","natur","zahl","wahl","qual","jahr","klar","wahr","lang","gang","klang","jung","team","dream","flow","show","life","knife","wife","night","light","right","fight","money","honey","name","fame","game","shame","real","deal","love","hart","start","street","beat","heat","back","track","deep","sleep","ride","side","pain","rain","gold","cold","traum","raum","baum","leute","heute","seite","freude","leere","ehre","leise","reise","zeile","weile","gefühle","brüder","lieder","wieder","männer","kenner","lange","bange","beste","feste","nächte","mächte","hände","wände","sätze","plätze","schätze","wörter","mörder","augen","glauben","zeichen","reichen","gleichen","träume","räume","bäume","fehler","seele","träne","pläne","szene"]);
-function rhymePhon(w){let x=rhymeNorm(w.split(/\s+/).pop());x=x.replace(/oney|unny/g,"ani").replace(/sch/g,"§").replace(/ch/g,"ç").replace(/ie/g,"i").replace(/ei|ai|ey|ay/g,"ai").replace(/eu|äu/g,"oi").replace(/ä/g,"e").replace(/tz|ts|z/g,"ts").replace(/ph/g,"f").replace(/v/g,"f").replace(/ck/g,"k").replace(/([aeiouäöü])h/g,"$1").replace(/(.)\1+/g,"$1");x=x.replace(/d$/,"t").replace(/g$/,"k").replace(/b$/,"p");return x}
+function rhymePhon(w){let x=rhymeNorm(w.split(/\s+/).pop());x=x.replace(/oney|unny/g,"ani").replace(/sch/g,"§").replace(/ch/g,"ç").replace(/qu/g,"kv").replace(/x/g,"ks").replace(/c(?=[ei])/g,"ts").replace(/c/g,"k").replace(/y/g,"i").replace(/ie/g,"i").replace(/ei|ai|ey|ay/g,"ai").replace(/eu|äu/g,"oi").replace(/ä/g,"e").replace(/tz|ts|z/g,"ts").replace(/ph/g,"f").replace(/v/g,"f").replace(/ck/g,"k").replace(/([aeiouäöü])h/g,"$1").replace(/(.)\1+/g,"$1");x=x.replace(/d$/,"t").replace(/g$/,"k").replace(/b$/,"p");return x}
 function rhymeTail(w){const x=rhymePhon(w);const m=[...x.matchAll(/[aeiouöü]+/g)];if(!m.length)return x;let i=m.length-1;const last=m[i];const rest=x.slice(last.index+last[0].length);if(i>0&&(last[0]==="e"&&(rest===""||rest==="n"||rest==="m"))){i--}return x.slice(m[i].index)}
-function rhymeClean(list,word){const w=rhymeNorm(word);const tail=rhymeTail(word);const seen=new Set();return list.filter(x=>{const n=rhymeNorm(x);const last=rhymeNorm(x.split(/\s+/).pop());if(!n||n===w||last===w||RHYME_0815.has(n)||seen.has(n))return false;if(rhymeTail(x)!==tail)return false;seen.add(n);return true}).slice(0,18)}
+function rhymeClean(list,word,allow0815){const w=rhymeNorm(word);const tail=rhymeTail(word);const seen=new Set();return list.filter(x=>{const n=rhymeNorm(x);const last=rhymeNorm(x.split(/\s+/).pop());if(!n||n===w||last===w||(!allow0815&&RHYME_0815.has(n))||seen.has(n))return false;if(rhymeTail(x)!==tail)return false;seen.add(n);return true}).slice(0,60)}
 function rhymeNorm(w){return w.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/ß/g,"ss")}
 // Nur die besten 4 Reime zeigen, davon mindestens 2 mehrsilbig.
 // Reihenfolge der Listen = kuratierte Qualitaet (beste zuerst).
 // Nochmal "Reime finden" druecken = neue Vorschlaege: Es kommen die
 // naechsten 4 aus der Liste, ohne Wiederholung, bis sie durch ist –
 // danach startet eine neue Runde (nicht direkt dieselben wie zuletzt).
-function rhymeSyllables(x){const m=rhymeNorm(x).match(/[aeiouäöü]+/g);return m?m.length:0}
+function rhymeSyllables(x){const m=rhymeNorm(x).replace(/y/g,"i").match(/[aeiouäöü]+/g);return m?m.length:0}
 function rhymeBatchAt(pool,offset){
  // 4 Reime ab offset (mit Umlauf ans Listenende), davon mind. 2 mehrsilbig:
  // Fehlen mehrsilbige, werden sie von weiter hinten in der Liste geholt.
@@ -1005,27 +1021,455 @@ function rhymeBatchAt(pool,offset){
  }
  return idx.sort((a,b)=>a-b).map(i=>pool[i]);
 }
+
+// Universelle Reim-Engine: fuer JEDES Wort Reime finden, nicht nur fuer
+// die kuratierten Familien. Stufen: 1) kuratierte Familien (beste Qualitaet),
+// 2) grosses deutsches + englisches Rap-Lexikon mit exaktem Reim-Schwanz,
+// 3) Komposita aus exakten Treffern (mehrsilbig), 4) Assonanz/Slant-Reime
+// (gleiche Vokalfolge), 5) naechste phonetische Nachbarn. Stufe 5 liefert
+// immer Treffer, also gibt es nie mehr "Keine Reime gefunden".
+const RHYME_LEXICON=`Auto Motto Lotto Bravo Casino Kino Domino Tornado Avocado Desperado Eldorado Colorado Chicago Monaco Tokio Radio Video Studio Portfolio Szenario Impresario Mango Tango Fango Bongo Kongo Flamingo Bingo Dingo Ringo Domingo Santo Porto Toronto Kyoto Osaka Alaska Nebraska Sahara Nevada Kanada Armada Grenada Ballade Fassade Parade Schokolade Limonade Marmelade Roulade Serenade Promenade Barrikade Brigade Kaskade Nomade
+Papa Karma Drama Panorama Pyjama Alabama Melodrama Lama Rama Dharma Aura Laura Flora Dora Nora Kora Mora Sora Tora Bora Mora
+Orange Branche Chance Balance Melange Etage Garage Massage Passage Blamage Montage Collage Sabotage Reportage Hommage Visage Courage Menage Plantage Bandage
+Banane Fahne Sahne Plane Kraniche Membrane Platanen Bananen Fahnen Sahnen Planen Organen
+Computer Shooter Scooter Tutor Router Hooter Looter Recruiter
+Handy Candy Brandy Sandy Randy Dandy Andy Mandy Shandy
+Baby Lady Crazy Lazy Shady Daily Lately Maybe Safety Wavy Gravy Navy
+Heart Part Start Art Dark Park Shark Spark Mark Hard Yard Guard Scar Star Car Far Bar War More Door Floor Core Poor Sure Tour
+Love Above Dove Glove Push Shove Move Groove Prove Improve Remove Approve
+Night Light Right Fight Bright Flight Sight Height Tight Slight Midnight Moonlight Spotlight Starlight Daylight Twilight Highlight
+King Ring Ding Swing Bling Sting String Spring Training Feeling Healing Dealing Meeting Shopping Chopping Dropping Stopping Hopping Topping Camping Glamping Sampling Handling Gambling Wrestling Boxing Dancing Romancing
+Queen Screen Scene Green Clean Machine Routine Praline Vitrine Lawine Kabine Turbine Sardine Cousine Margarine Apfelsine Mandarine Nektarine Aubergine Limousine
+Diamond Silent Violent Island Highland Skyland Thailand England Holland Irland Schottland Finnland Russland Deutschland Heimatland Vaterland Mutterland Wunderland Märchenland Abendland Morgenland
+Rolex Komplex Reflex Apex Vortex Index Kodex Annex Konnex
+Gucci Sushi Fuji Pucci Lucci
+Nike Like Bike Mic Strike Spike Hike Dislike Alike Turnpike
+Adidas Ananas Atlas Kompass Bypass Unterlass Übermaß Augenmaß Mittelmaß Ebenmaß
+Ferrari Safari Atari Bulgari Party Bacardi Harley Marley Charly
+Lamborghini Martini Bikini Houdini Fellini Rossini Paganini Zucchini Linguini Mini
+iPhone Zone Krone Drohne Melone Zitrone Kanone Person Million Illusion Explosion Dimension Ambition Tradition Generation Isolation Konfrontation Halluzination Manipulation Faszination
+Instagram Programm Telegramm Diagramm Gramm Stamm Damm Kamm Lamm Schwamm Islam Vietnam Amsterdam Rotterdam Potsdam
+TikTok Block Schock Rock Stock Dock Lock Clock Knock Wohnblock Häuserblock Felsblock Eisblock Spazierstock Kulturschock Elektroschock Hitzeschock
+Spotify Fly High Sky Die Lie Try Cry Dry Shy Spy July Reply Deny Supply Goodbye Butterfly Lullaby Alibi Samurai Dubai Hawaii
+Fenster Gespenster Münster Monster Hamster Gangster
+Tisch Fisch Frisch Wisch Goldfisch Haifisch Tintenfisch Schwertfisch Walfisch Stockfisch Zierfisch Kampffisch Kugelfisch Clownfisch Paradiesfisch britisch kritisch politisch fantastisch dramatisch automatisch systematisch problematisch
+Stuhl Cool Pool Tool Fool School Regel Grundregel Spielregel Faustregel Ausnahmeregel Großsegel Lichtkegel Schattenkegel Rückspiegel Handspiegel Zerrspiegel Gütesiegel Stadtsiegel Dachziegel Mauerziegel
+Wasser Klasse Masse Gasse Sackgasse Nebengasse Altstadtgasse Oberklasse Mittelklasse Weltklasse Meisterklasse Menschenmasse Landmasse Reisepässe loslasse zurücklasse
+Erde Pferde Herde Behörde Beschwerde Gefährde
+Luft Duft Gruft Kluft Vernunft Zukunft Ankunft Herkunft Auskunft Unterkunft Zusammenkunft Wiederkunft
+Gott Spott Schrott Trott Komplott Bankrott Abgott Halbgott Sonnengott Kriegsgott Donnergott Meeresgott Liebesgott
+Geist Zeitgeist Kampfgeist Schutzgeist Hausgeist Poltergeist Freigeist Weltgeist Mannschaftsgeist Teamgeist Erfindergeist Unternehmergeist meist dreist verwaist bereist umkreist gespeist
+Körper Oberkörper Unterkörper Himmelskörper Fremdkörper Klangkörper Leuchtkörper Hohlkörper Festkörper Gaskörper Wasserkörper
+Auge Adlerauge Falkenauge Glasauge Aberglaube Kinderglaube Irrglaube Friedenstaube Brieftaube Ringeltaube
+Fuß Barfuß Plattfuß Klumpfuß Pferdefuß Hasenfuß Tausendfuß Hinkefuß Gruß Schluss Fluss Genuss Überfluss Verdruss Entschluss Beschluss Ausschluss Einschluss Zusammenschluss Ruß
+Mund Hund Grund Bund Rund gesund Bluthund Jagdhund Wachhund Straßenhund Kampfhund Schäferhund Abgrund Hintergrund Untergrund Vordergrund Beweggrund Schlund Schwund Pfund Volksmund Rosenmund Kirschmund Höllenmund
+Nase Stupsnase Hakennase Knollennase Adlernase Clownsnase Rotznase Schnapsnase Phase Base Vase Ekstase Oase Blase Seifenblase Sprechblase Gedankenblase Luftblase Wasserblase Harnblase Gallenblase Fischblase Schwimmblase
+Ohr Tor Chor Humor Dekor Labor Motor Autor Doktor Professor Direktor Inspektor Kollektor Reflektor Detektor Sektor Vektor Faktor Traktor Reaktor Generator Ventilator Himmelstor Höllentor Stadttor Burgtor Scheunentor Garagentor Einfahrtstor
+Haar Jahr klar wahr Gefahr Paar Altar Avatar Superstar Rockstar Popstar Filmstar Rapstar Weltstar Megastar Jaguar Kaviar Basar Radar Seminar
+Haut Braut Kraut Laut vertraut gebaut geklaut versaut getraut geschaut erbaut abgebaut aufgebaut umgebaut ausgebaut eingebaut Elefantenhaut Gänsehaut Hornhaut Netzhaut Bindehaut Schleimhaut Oberhaut Lederhaut Schlangenhaut Drachenhaut Babyhaut Samthaut Seidenhaut
+Knochen gebrochen gesprochen versprochen widersprochen ausgebrochen eingebrochen durchgebrochen zusammengebrochen gestochen bestochen erstochen gerochen gekrochen verkrochen Wochen Epochen
+Lächeln fächeln schwächeln Tränen Sehnen Lehnen Dehnen Gähnen Wähnen Erwähnen Ausdehnen Anlehnen Ablehnen Zurücklehnen
+Drache Rache Sache Wache Sprache Brache Lache Mache Schwache
+Wolf Golf Rolf Adolf Rudolf
+Löwe Möwe Seemöwe Silbermöwe Lachmöwe Sturmmöwe
+Tiger Sieger Krieger Flieger Lieger niedriger wichtiger richtiger mächtiger prächtiger kräftiger heftiger listiger lustiger mutiger ruhiger ewiger heiliger seliger
+Bär Meer Heer schwer leer sehr mehr Verkehr Gewehr Millionär Visionär Revolutionär Sekretär Militär
+Katze Tatze Fratze Glatze Matratze Wildkatze Hauskatze Raubkatze Schmusekatze Miezekatze
+Pferd Herd Schwert Wert verkehrt begehrt verehrt gelehrt vermehrt beschert unversehrt ehrenwert lebenswert sehenswert bemerkenswert liebenswert
+Blume Sonnenblume Mondblume Feuerblume Eisblume Grabblume Rosenblume Krume Pflaume Volumen Kostümen Parfümen Grabblumen
+Rose Hose Dose Pose Lose Blutrose Wildrose Heckenrose Kletterrose Teerose Monatsrose Psychose Neurose Diagnose Prognose Narkose Osmose Metamorphose Tuberkulose Sklerose Thrombose Aprikose Mimose Virtuose Matrose Franzose
+Hölle Wolle Baumwolle Rolle Hauptrolle Nebenrolle Kontrolle Selbstkontrolle Knolle Scholle Tolle Volle
+Prinzessin Königin Göttin Löwin Wölfin Heldin Freundin Feindin Sängerin Tänzerin Kriegerin Zauberin Herrscherin Kaiserin Priesterin Prophetin Dichterin Malerin Spielerin Gewinnerin Verliererin Anfängerin Nachfolgerin Begleiterin Beschützerin
+Verantwortung Hoffnung Wohnung Dachwohnung Altbauwohnung Gegenmeinung Vorahnung Todesahnung Lebensplanung Doppelbedeutung Kindheitserinnerung Seelenverbindung Quantensprung Gedankensprung Seitensprung Umarmung
+Schmetterling Frühling Zwilling Drilling Lehrling Liebling Feigling Schützling Häuptling Silberling
+Donaudampfschiff Raumschiff Kriegsschiff Handelsschiff Segelschiff Frachtschiff Passagierschiff Geisterschiff Piratenschiff Mutterschiff Flaggschiff
+Berg Zwerg Werk Netzwerk Handwerk Kunstwerk Bauwerk Meisterwerk Feuerwerk Regelwerk Uhrwerk Triebwerk Kraftwerk Wasserwerk
+Stadt Großstadt Heimatstadt Geisterstadt Hafenstadt Millionenstadt Traumstadt Altstadt Neustadt Tagebuchblatt Notenblatt Kleeblatt Herbstblatt schachmatt
+Land Strand Sand Wand Hand Widerstand Sachverstand Missstand Zustand Abstand Anstand Bestand Flächenbrand Rohdiamant stadtbekannt weltbekannt unbekannt
+Zeit Einsamkeit Vergangenheit Vergänglichkeit Unendlichkeit Dunkelheit Abwesenheit Geborgenheit Zerrissenheit Verlorenheit Entschlossenheit Wirklichkeit Möglichkeit
+Raum Traum Albtraum Tagtraum Wunschtraum Lebenstraum Kindheitstraum Fiebertraum Lebensraum Freiraum Spielraum Zwischenraum Weltraum Stammbaum Familienbaum Lebensbaum
+Weg Heimweg Fluchtweg Irrweg Umweg Lebensweg Kreuzweg Abweg gut versteckt wiederentdeckt unentdeckt Selbstrespekt Dominoeffekt Schmetterlingseffekt
+Ziel Fernziel Lebensziel Traumziel Machtspiel Endspiel Glücksspiel Wortspiel Lebensstil Künstlerprofil Bauchgefühl Freiheitsgefühl
+Spiel Beispiel Vorspiel Nachspiel Schauspiel Trauerspiel Lustspiel Festspiel Wettspiel Gedankenspiel Zahlenspiel Kartenspiel Würfelspiel
+Geld Schweigegeld Kopfgeld Blutgeld Wechselgeld Schattenwelt Unterwelt Parallelwelt Zwischenwelt Außenwelt Innenwelt Traumwelt Gegenwelt
+Preis Kaufpreis Mietpreis Blutpreis Trockeneis Gletschereis Packeis schneeweiß kreideweiß Teufelskreis Freundeskreis Lebenskreis Zauberkreis Gegenbeweis Liebesbeweis
+Kreis Teufelskreis Freundeskreis Lebenskreis Zauberkreis Halbkreis Umkreis Wirkungskreis Freundeskreis Familienkreis Bekanntenkreis
+Buch Tuch Fluch Spruch Anspruch Widerspruch Zuspruch Einspruch Freispruch Schuldspruch Richtspruch Zauberspruch
+Brief tief schief lief rief schlief Briefträger Liebesbrief Abschiedsbrief Drohbrief Brandbrief
+Bild wild mild Schild Vorbild Abbild Urbild Sinnbild Traumbild Spiegelbild Schattenbild Götterbild
+Wort Ort fort Sport Mord Bord Akkord Rekord Passwort Kennwort Stichwort Schlagwort Zauberwort Ehrenwort
+Satz Platz Schatz Spatz Leitsatz Grundsatz Ansatz Einsatz Vorsatz Parkplatz Arbeitsplatz Spielplatz Marktplatz Kunstschatz Bodenschatz
+Tag Schlag Vertrag Beitrag Vortrag Antrag Auftrag Nachtrag Ertrag Betrag Sarg arg stark Park Mark
+Nacht Mitternacht Sternennacht Winternacht Sommernacht überdacht durchdacht vollbracht dargebracht entfacht erwacht abgemacht angebracht
+Licht Mondlicht Zwielicht Gegenlicht Blaulicht Kerzenlicht Tageslicht Augenlicht Irrlicht Nordlicht Streiflicht Gleichgewicht Liebesgedicht
+Kraft Saft Haft Gesellschaft Wissenschaft Freundschaft Leidenschaft Eigenschaft Botschaft Landschaft Erbschaft Herrschaft Meisterschaft Bürgerschaft
+Macht Pracht Wacht gedacht gemacht gebracht überdacht durchdacht vollbracht dargebracht entfacht erwacht
+Stimme Grimme Schlimme Schwimme Krimme
+Liebe Mutterliebe Fernliebe Hassliebe Jugendliebe Selbstliebe Tierliebe wahre Liebe Überlebenstriebe Jagdtriebe Herzensdiebe Zeitdiebe Schlafdiebe Schicksalshiebe
+Seele Künstlerseele Kinderseele Wanderseele Raucherkehle Silberkehle
+Herz Herzschmerz Weltschmerz Seelenschmerz Kopfschmerz auswärts abwärts vorwärts rückwärts seitwärts
+Schmerz Herzschmerz Weltschmerz Seelenschmerz Kopfschmerz Phantomschmerz Trennungsschmerz
+Angst Todesangst Zukunftsangst Verlustangst Bindungsangst Höhenangst
+Mut Lebensmut Todesmut Übermut Wagemut Heldenmut Riesenwut Höllenwut Diebesgut Erbgut Kulturgut Zauberhut
+Wut Riesenwut Höllenwut Lebensmut Todesmut Übermut Wagemut Heldenmut
+Freund Kindheitsfreund Jugendfreund Seelenfreund Staatsfeind Todfeind Erzfeind
+Feind Staatsfeind Todfeind Erzfeind Kindheitsfreund Jugendfreund Seelenfreund
+König Straßenkönig Herzkönig Pikkönig Schattenkönig viel zu wenig auf ewig
+Prinz Provinz
+Engel Schutzengel Todesengel Friedensengel Racheengel gefallener Engel Charaktermängel Systemmängel Blumenstängel
+Teufel Höllenteufel Spielteufel Ordnungsteufel Selbstzweifel Glaubenszweifel Restzweifel
+Himmel Sternenhimmel Nachthimmel Abendhimmel Wolkenhimmel Großstadthimmel Blauschimmel Edelschimmel Menschengewimmel
+Sonne Morgensonne Abendsonne Wintersonne Sommersonne Mitternachtssonne Lebenswonne Seelenwonne Fahrzeugkolonne Rauchkolonne
+Mond Vollmond Halbmond Blutmond Supermond Erntemond Großstadthorizont Meereshorizont Heimatfront Wetterfront Abgrund Hintergrund Untergrund Beweggrund
+Stern Fixstern Leitstern Glücksstern Filmstern Popstern endlose Ferne Atomkern Zellkern Erdkern Straßenlaterne Papierlaterne
+Regen Sommerregen Herbstregen Geldregen Blütenregen Sternenregen Kindersegen Haussegen Heimwegen Irrwegen Umwegen Lebenswegen hinlegen festlegen fortbewegen
+Wind Gegenwind Rückenwind Nordwind Herbstwind Sturmwind Fahrtwind Wunderkind Straßenkind Sorgenkind Glückskind farbenblind betriebsblind liebesblind
+Meer Weltmeer Südmeer Nordmeer menschenleer seelenleer inhaltsleer bleischwer tonnenschwer herzensschwer Großstadtverkehr Gegenverkehr Jagdgewehr Sturmgewehr
+Feuer Kreuzfeuer Dauerfeuer Sperrfeuer Fegefeuer Freudenfeuer Strohfeuer Höllenfeuer Stadtmauer Schutzmauer Klangmauer Brandmauer
+Wasser Klasse Masse Gasse Wasserfall Sündenfall Zwischenfall Rückfall Verfall Zerfall Überfall Beifall Bergkristall Eiskristall Schwermetall Warnsignal Notsignal
+Bruder Waffenbruder Blutsbruder Seelenbruder Ordensbruder Gesichtspuder Babypuder
+Schwester Gestern Fenster Gespenster Münster Monster Hamster Gangster
+Mutter Stiefmutter Großmutter Familienmutter Leihmutter Kanonenfutter Seelenfutter Gehirnfutter
+Vater Stiefvater Großvater Familienvater Landesvater Kasperletheater Straßentheater Stadttheater Morgenkater Lebensberater Kunstberater Landesverräter
+Kinder Straßenkinder Wunderkinder Sorgenkinder Glückskinder Einzelkinder Wegfinder Schatzfinder Wahrheitsfinder Buchbinder
+Freunde Kindheitsfreunde Jugendfreunde Seelenfreunde Staatsfeinde Todfeinde Erzfeinde Kirchengemeinde Stadtgemeinde
+Krieg Weltkrieg Bürgerkrieg Bandenkrieg Straßenkrieg Nervenkrieg Kleinkrieg Endsieg Pyrrhussieg Kantersieg Aufstieg Abstieg Einstieg
+Frieden Weltfrieden Seelenfrieden Hausfrieden Waffenfrieden Burgfrieden Pläne schmieden
+Durst Lebensdurst Wissensdurst Rachedurst Blutdurst
+Schlaf Tiefschlaf Halbschlaf Winterschlaf Schönheitsschlaf Todesschlaf messerscharf rasiermesserscharf haarscharf
+Benz Existenz Konkurrenz Intelligenz Dekadenz Präsenz Tendenz Frequenz Konferenz Referenz Essenz
+Kette Goldkette Silberkette Perlenkette Zigarette Etikette Serviette Kassette Silhouette Marionette
+Diamant Rohdiamant Blutdiamant Brillant interessant arrogant elegant dominant relevant konstant riskant
+Boss Traumschloss Luftschloss Wasserschloss Bergschloss Jagdschloss Straßenboss
+Hass Selbsthass Kontrabass klatschnass kreideblass leichenblass Regenfass Pulverfass Tintenfass
+Dämon Babylon Marathon Pentagon Lexikon
+Narben Kriegsnarben Herzensnarben Regenbogenfarben Herbstfarben Lieblingsfarben Wasserfarben
+Blumen Grabblumen Rosenblumen Volumen Kostümen Parfümen
+Paris Paradies Verlies Anis Radieschen
+Hotel Karamell Karussell Bordell Duell Modell Naturell Aquarell
+Glas Stundenglas Panzerglas Fernglas Weinglas Bierglas Vergrößerungsglas
+Papier Revier Quartier Klavier Visier Turnier Manier Passagier Offizier
+Straße Großstadtstraße Einbahnstraße Nebenstraße Sackgasse Seitengasse Hintergasse Einkaufsgasse
+Block Wohnblock Häuserblock Startblock Felsblock Eisblock Spazierstock Kulturschock Elektroschock Hitzeschock knochentrocken staubtrocken
+Spur Blutspur Fußspur Duftspur Leuchtspur Tonspur Fahrspur Überholspur Hauptfigur Nebenfigur Schachfigur Wachsfigur Subkultur Gegenkultur Popkultur
+Zahl Kennzahl Qual der Wahl Spiegelsaal Thronsaal Konzertsaal Höllenqual Seelenqual Todesqual Edelstahl Federstahl Warnsignal Notsignal
+Fehler Denkfehler Systemfehler Kunstfehler Schreibfehler Herzfehler Kinderseele Künstlerseele aus voller Kehle aufzählen nachzählen auswählen davonstehlen nacherzählen
+Jahr Schaltjahr Kriegsjahr Trauerjahr Wunderjahr glasklar kristallklar sonnenklar Lebensgefahr Absturzgefahr Traumpaar Liebespaar offenbar unsichtbar unantastbar
+Lang lebenslang stundenlang tagelang wochenlang jahrelang meilenlang Werdegang Untergang Niedergang Sonnenuntergang Nachklang Missklang Kontrollzwang Freiheitsdrang Neuanfang Schwanengesang
+Team Dreamteam Nervensystem Sonnensystem Immunsystem Ökosystem Luxusproblem Hauptproblem Kernproblem unangenehm unbequem
+Flow Afterglow Overflow Undertow Slowflow Nightflow
+Name Künstlername Deckname Spitzname Straßenname Familienname Endgame Mindgame Herzdame Pikdame Zwillingsflamme Sparflamme Bilderrahmen Zeitrahmen
+Real surreal unreal Ideal Plattendeal Fernziel Lebensziel Traumziel Machtspiel Endspiel Glücksspiel Wortspiel Lebensstil Künstlerprofil Bauchgefühl Freiheitsgefühl
+Art Lebensart Denkart Spielart steinhart Neustart Fehlstart Blitzstart Kaltstart Dreitagebart Heimfahrt Höllenfahrt Geisterfahrt Achterbahnfahrt
+Street Wall Street Main Street Backstreet Side Street bittersweet on repeat Kulturelite
+Back Comeback Feedback Flashback Throwback Payback Setback Bonustrack Soundtrack Titeltrack Nachgeschmack Musikgeschmack Panic Attack
+Ride Nightride Joyride dark side bright side other side tour guide
+Pain Champagne Pain Window Rain left brain right brain night train soul train never again
+Gold Weißgold Rotgold Blattgold ice cold stone cold old soul soul sold
+Traum Albtraum Tagtraum Wunschtraum Lebenstraum Kindheitstraum Fiebertraum Lebensraum Freiraum Spielraum Zwischenraum Weltraum Stammbaum Familienbaum Lebensbaum
+Leute Stadtleute Fachleute Geschäftsleute noch heute Kriegsbeute Jagdbeute Wolfsmeute
+Seite Schattenseite Sonnenseite Kehrseite Rückseite Vorderseite Nachtseite endlose Weite dahingleite bestreite begleite
+Freude Lebensfreude Schadenfreude Vorfreude Spielfreude Schaffensfreude Altbaugebäude Regierungsgebäude Hochhausgebäude
+Leere innere Leere Familienehre Berufsehre Weltmeere bleischwere Lebenslehre Irrlehre Gegenlehre
+Leise flüsterleise Weltreise Zeitreise Heimreise Seelenreise Gedankenreise Denkweise Lebensweise Spielweise Teufelskreise Freundeskreise Leibspeise Gegenbeweise
+Zeile Textzeile Schlagzeile Kopfzeile Fußzeile Zwischenzeile Langeweile Kurzweile Ersatzteile Einzelteile Windeseile Extrameile Stahlseile
+Gefühle Bauchgefühle Heimatgefühle Freiheitsgefühle Schuldgefühle Zeitgefühle Abendkühle Morgenkühle Grabeskühle Windmühle Wassermühle Gebetsmühle
+Brüder Waffenbrüder Blutsbrüder Seelenbrüder Ordensbrüder Kinderlieder Liebeslieder Volkslieder Wiegenlieder immer wieder Kettenglieder
+Zeiten Kriegszeiten Friedenszeiten Glanzzeiten Hochzeiten Mahlzeiten Jahreszeiten Schattenseiten Sonnenseiten Kehrseiten Rückseiten dahingleiten bestreiten endlose Weiten
+Größe Körpergröße Lebensgröße Übergröße Mindestgröße Herzstöße Windstöße Atemstöße
+Küsse Abschiedsküsse Judasküsse Handküsse Gedankenflüsse Redeflüsse Blutflüsse Kurzschlüsse Rückschlüsse Trugschlüsse Fehlschlüsse
+Fälle Sündenfälle Zwischenfälle Notfälle Rückfälle Überfälle Anfälle Hitzewelle Kältewelle Schockwelle Druckwelle Baustelle Schwachstelle Bruchstelle Lichtquelle Kraftquelle
+Männer Ehrenmänner Geschäftsmänner Weltmänner Staatsmänner Szenekenner Musikkenner Weinkenner Dauerbrenner
+Gänge Werdegänge Untergänge Niedergänge Sonnenuntergänge Nachklänge Wohlklänge Missklänge lebenslange stundenlange Warteschlange Riesenschlange
+Junge Straßenjunge Wunderjunge Engelszunge Schlangenzunge Feuerzunge Raucherlunge Eisenlunge Quantensprünge Gedankensprünge Seitensprünge
+Gäste Ehrengäste Stammgäste Überraschungsgäste Essensreste Mauerreste sterbliche Reste Schutzweste Rettungsweste Stadtfeste Volksfeste
+Nächte Winternächte Sommernächte Sternennächte Silvesternächte Großmächte Weltmächte Supermächte dunkle Mächte Bergbauschächte Lüftungsschächte
+Hände Kinderhände Mörderhände Engelshände Hauswände Felswände Klangwände Heimatländer Nachbarländer Straßenränder Bildränder Wochenende Lebensende Zeitenwende Kehrtwende Stadtlegende Musiklegende
+Sätze Leitsätze Grundsätze Ansätze Einsätze Vorsätze Parkplätze Arbeitsplätze Spielplätze Marktplätze Kunstschätze Bodenschätze Fischernetze Spinnennetze Sicherheitsnetze
+Härte Knochenhärte Herzenshärte Stahlhärte Lebenswerte Familienwerte Grundwerte Sachwerte Blutfährte Duftfährte Szenenexperte Musikexperte
+Wörter Schimpfwörter Liebeswörter Zauberwörter Codewörter Schlüsselwörter Wohnörter Geburtsörter Tatörter Serienmörder Auftragsmörder Massenmörder
+Augen Adleraugen Falkenaugen Glasaugen Kinderaugen Aberglauben Kinderglauben Irrglauben Friedenstauben Brieftauben ausrauben berauben
+Zeichen Lebenszeichen Warnzeichen Fragezeichen Ausrufezeichen Wahrzeichen Himmelszeichen ausreichen einreichen weiterreichen angleichen ausgleichen vergleichen ausweichen zurückweichen durchstreichen
+Träumen dahinträumen weiterträumen Freiräumen Spielräumen Zwischenräumen Stammbäumen Familienbäumen
+Zeiger Wegzeiger Fingerzeiger Taktzeiger Bergsteiger Einsteiger Aufsteiger Aussteiger Totschweiger Papiertiger Säbelzahntiger Streetfighter
+Jäger Kopfgeldjäger Schatzjäger Geisterjäger Trendjäger Hoffnungsträger Geheimnisträger Würdenträger Botschaftsträger Totschläger Baseballschläger Flüchtlingslager Trainingslager Nachtlager
+Vögel Zugvögel Raubvögel Paradiesvögel Nachtvögel Großsegel Grundregel Spielregel Faustregel Ausnahmeregel Lichtkegel Schattenkegel Rückspiegel Zerrspiegel
+Jünger Hoffnungsjünger Welthunger Lebenshunger Wissenshunger Mittelfinger Zeigefinger Ringfinger Hoffnungsbringer Lichtbringer Unglücksbringer Fallschirmspringer
+Sänger Straßensänger Soulsänger Chansonsänger Opernsänger Durchhänger Kleiderhänger Schlüsselanhänger Glücksanhänger Traumfänger Blickfänger Rattenfänger
+Könner Alleskönner Nichtskönner Szenekönner Kunstgönner Musikgönner Ehrenmänner Szenekenner Dauerbrenner
+Bäcker Meisterbäcker Faktenchecker Szenechecker Doppeldecker Weltentdecker Funkwecker Reisewecker
+Rapper Straßenrapper Battle-Rapper Freestyle-Rapper Untergrundrapper
+Blätter Herbstblätter Tagebuchblätter Notenblätter Kleeblätter Aprilwetter Sauwetter Traumwetter Unwetter Lebensretter Seelenretter Weltretter Taschenmesser Jagdmesser
+Zähne Milchzähne Weisheitszähne Haifischzähne Goldzähne Löwenmähne Pferdemähne Feuermähne Freudenträne Krokodilsträne Abschiedsträne Zukunftspläne Lebenspläne Musikszene Straßenszene
+Jahren Kriegsjahren Friedensjahren Glanzjahren Kinderjahren heimfahren losfahren weiterfahren durchfahren bewahren aufbewahren Lebensgefahren Traumpaaren glasklaren kristallklaren
+Ehren Familienehren Berufsehren Straßenehren innere Leeren Weltmeeren Lebenslehren Irrlehren Gegenlehren zurückkehren heimkehren umkehren bleischweren
+Zählen aufzählen abzählen nachzählen auswählen abwählen davonstehlen sich wegstehlen nacherzählen weitererzählen Kinderseelen Künstlerseelen
+Tränen Freudentränen Krokodilstränen Abschiedstränen Zukunftsplänen Lebensplänen Fluchtplänen Musikszenen Straßenszenen Filmszenen Milchzähnen Goldzähnen anlehnen ablehnen zurücklehnen
+Lich gefährlich alltäglich tagtäglich unmöglich menschenmöglich unwirklich unendlich letztendlich täuschend ähnlich tödlich königlich menschlich künstlich
+Ieren dominieren manipulieren improvisieren visualisieren charakterisieren polarisieren hypnotisieren paralysieren kristallisieren revolutionieren kapitalisieren
+Lassen gottverlassen menschenverlassen gelassen unterlassen überlassen zurücklassen loslassen Nebenstraßen Einbahnstraßen Großstadtstraßen
+Kommen ankommen davonkommen durchkommen entkommen zurückkommen klarkommen herauskommen angenommen übernommen mitgenommen aufgenommen
+Ingen durchdringen eindringen vordringen hervorbringen zusammenbringen auseinanderbringen nachklingen ausklingen bezwingen erzwingen misslingen
+Anken Hintergedanken Nebengedanken in Schranken schwanken Datenbanken sich bedanken
+Unden Millisekunden Schrecksekunden Seelenwunden Kriegswunden Brandwunden wiedergefunden herausgefunden stattgefunden zeitgebunden ortsgebunden spurlos verschwunden Ehrenrunden
+Eben Überleben Doppelleben Nachtleben Seelenleben Innenleben miterleben wiedererleben preisgegeben hingegeben aufgegeben freigegeben Machtstreben
+Ehen Wiedersehen Ansehen Aufsehen Versehen missverstehen gegenüberstehen stillstehen offenstehen weiterbestehen Weltgeschehen Zeitgeschehen
+Aus Glashaus Kartenhaus Elternhaus Treppenhaus Penthouse Irrenhaus Waisenhaus Szenenapplaus geradeaus
+And Widerstand Sachverstand Missstand Zustand Abstand Bestand Flächenbrand Großbrand Rohdiamant Brillant stadtbekannt unbekannt
+Icht Mondlicht Zwielicht Gegenlicht Blaulicht Kerzenlicht Irrlicht Nordlicht Gleichgewicht Schwergewicht Liebesgedicht Schweigepflicht zusammenbricht widerspricht
+Ion Tunnelvision Explosion Illusion Dimension Ambition Tradition Generation Halluzination Manipulation Isolation Konfrontation Faszination
+Ot Heldentod Atemnot Seelennot Hungersnot Morgenrot Abendrot Blutrot Kontaktverbot Autopilot Kopilot
+Uss Überfluss Gedankenfluss Redefluss Blutfluss Abschiedskuss Judaskuss Kurzschluss Rückschluss Trugschluss Fehlschluss Hochgenuss
+Euer Kreuzfeuer Dauerfeuer Sperrfeuer Fegefeuer Freudenfeuer Strohfeuer Höllenfeuer Stadtmauer Schutzmauer Klangmauer Brandmauer
+All Wasserfall Sündenfall Zwischenfall Rückfall Verfall Zerfall Überfall Bergkristall Eiskristall Schwermetall Warnsignal Notsignal
+Asse Sackgasse Nebengasse Altstadtgasse Oberklasse Mittelklasse Weltklasse Meisterklasse Menschenmasse Landmasse Reisepässe loslasse zurücklasse
+Ass Kontrabass klatschnass patschnass kreideblass leichenblass Reisepass Gebirgspass Stundenglas Fernglas Panzerglas
+Eck gut versteckt wiederentdeckt unentdeckt aufgeweckt Selbstrespekt Dominoeffekt Schmetterlingseffekt Placeboeffekt Herzensprojekt Heimweg Fluchtweg Irrweg
+Eis Trockeneis Gletschereis Packeis schneeweiß kreideweiß Teufelskreis Freundeskreis Lebenskreis Zauberkreis Gegenbeweis Liebesbeweis Abstellgleis
+Ock Wohnblock Häuserblock Felsblock Eisblock Spazierstock Kulturschock Elektroschock Hitzeschock Kirchenglocke Taucherglocke knochentrocken staubtrocken
+Uhr Blutspur Duftspur Leuchtspur Tonspur Überholspur Hauptfigur Nebenfigur Schachfigur Subkultur Gegenkultur Popkultur Jugendkultur
+Ahl Qual der Wahl Spiegelsaal Thronsaal Konzertsaal Höllenqual Seelenqual Todesqual Edelstahl Federstahl Warnsignal Notsignal
+Ehler Denkfehler Systemfehler Kunstfehler Schreibfehler Herzfehler Kinderseele Künstlerseele aus voller Kehle
+Ahr glasklar kristallklar sonnenklar Lebensgefahr Ansteckungsgefahr Absturzgefahr Traumpaar Liebespaar offenbar unsichtbar unantastbar unberechenbar
+Ang lebenslang stundenlang tagelang jahrelang Werdegang Untergang Niedergang Sonnenuntergang Nachklang Missklang Kontrollzwang Tatendrang Neuanfang Schwanengesang
+Ung letzte Hoffnung Traumwohnung Dachwohnung Altbauwohnung Gegenmeinung Vorahnung Todesahnung Lebensplanung Doppelbedeutung Kindheitserinnerung Seelenverbindung Quantensprung Gedankensprung Seitensprung
+Eam Dreamteam Nervensystem Sonnensystem Immunsystem Ökosystem Luxusproblem Hauptproblem Kernproblem unangenehm unbequem
+Ow Afterglow Overflow Undertow Vertigo Slow Motion
+Ife Nightlife Streetlife Highlife Afterlife Medienhype
+Ight Midnight Moonlight Spotlight City Lights Neon Lights Starlight Daylight Twilight Highlight
+Ame Künstlername Deckname Spitzname Straßenname Minuten Fame Endgame Mindgame Herzdame Zwillingsflamme Sparflamme Bilderrahmen Zeitrahmen
+Eal surreal unreal Ideal Plattendeal Fernziel Lebensziel Traumziel Machtspiel Endspiel Glücksspiel Wortspiel Lebensstil Bauchgefühl Freiheitsgefühl
+Eet Wall Street Main Street Backstreet Side Street bittersweet on repeat
+Ack Comeback Feedback Flashback Throwback Payback Setback Bonustrack Soundtrack Titeltrack Nachgeschmack Musikgeschmack Panic Attack
+Ide Nightride Joyride dark side bright side other side tour guide
+Ain Champagne Pain Window Rain left brain right brain night train soul train never again
+Old Weißgold Rotgold Blattgold ice cold stone cold old soul soul sold
+Aum Albtraum Tagtraum Wunschtraum Lebenstraum Kindheitstraum Fiebertraum Lebensraum Freiraum Spielraum Zwischenraum Weltraum Stammbaum Lebensbaum
+Eute Stadtleute Fachleute Geschäftsleute noch heute Kriegsbeute Jagdbeute Wolfsmeute
+Eite Schattenseite Sonnenseite Kehrseite Rückseite Nachtseite endlose Weite dahingleite bestreite begleite
+Eude Lebensfreude Schadenfreude Vorfreude Spielfreude Schaffensfreude Altbaugebäude Regierungsgebäude
+Äume Albträume Tagträume Wunschträume Kindheitsträume Fieberträume Freiräume Spielräume Zwischenräume Stammbäume Familienbäume
+Ehre Familienehre Berufsehre innere Leere Weltmeere bleischwere Lebenslehre Irrlehre Gegenlehre
+Eise flüsterleise Weltreise Zeitreise Heimreise Seelenreise Gedankenreise Denkweise Lebensweise Teufelskreise Freundeskreise Leibspeise Gegenbeweise
+Eige aufsteige absteige einsteige umsteige totschweige zuneige abneige
+Aube Aberglaube Kinderglaube Irrglaube Friedenstaube Brieftaube Ringeltaube Adlerauge Falkenauge
+Eile Textzeile Schlagzeile Kopfzeile Fußzeile Zwischenzeile Langeweile Kurzweile Ersatzteile Einzelteile Windeseile Extrameile Stahlseile
+Ühle Bauchgefühle Heimatgefühle Freiheitsgefühle Schuldgefühle Zeitgefühle Abendkühle Morgenkühle Grabeskühle Windmühle Gebetsmühle
+Ühl Bauchgefühl Heimatgefühl Freiheitsgefühl Schuldgefühl Zeitgefühl Fernziel Lebensziel Machtspiel Glücksspiel Lebensstil Künstlerprofil
+Äter Stiefvater Großvater Familienvater Landesvater Kasperletheater Straßentheater Morgenkater Lebensberater Kunstberater Landesverräter
+Üder Waffenbrüder Blutsbrüder Seelenbrüder Ordensbrüder Kinderlieder Liebeslieder Volkslieder Wiegenlieder Kettenglieder
+Ieder Kinderlieder Liebeslieder Volkslieder Wiegenlieder Waffenbrüder Blutsbrüder Seelenbrüder immer wieder Kettenglieder
+Eiten Kriegszeiten Friedenszeiten Glanzzeiten Hochzeiten Jahreszeiten Schattenseiten Sonnenseiten Kehrseiten dahingleiten bestreiten endlose Weiten
+Öße Körpergröße Lebensgröße Übergröße Mindestgröße Herzstöße Windstöße Atemstöße
+Üsse Abschiedsküsse Judasküsse Handküsse Gedankenflüsse Redeflüsse Kurzschlüsse Rückschlüsse Trugschlüsse Fehlschlüsse Hochgenüsse
+Elle Hitzewelle Kältewelle Schockwelle Druckwelle Gedankenwelle Baustelle Tankstelle Haltestelle Schwachstelle Bruchstelle Lichtquelle Kraftquelle Sündenfälle Zwischenfälle
+Änner Ehrenmänner Geschäftsmänner Weltmänner Staatsmänner Szenekenner Musikkenner Dauerbrenner
+Enner Szenekenner Musikkenner Weinkenner Dauerbrenner Ehrenmänner Geschäftsmänner Weltmänner
+Änge Werdegänge Untergänge Niedergänge Sonnenuntergänge Nachklänge Wohlklänge Missklänge lebenslange stundenlange Warteschlange
+Ange lebenslange stundenlange tagelange Warteschlange Riesenschlange Giftschlange Werdegänge Untergänge Nachklänge Missklänge
+Unge Straßenjunge Wunderjunge Engelszunge Schlangenzunge Feuerzunge Raucherlunge Quantensprünge Gedankensprünge Seitensprünge
+Ünge Quantensprünge Gedankensprünge Seitensprünge Straßenjunge Wunderjunge Engelszunge Feuerzunge
+Äste Ehrengäste Stammgäste Überraschungsgäste Essensreste Mauerreste Schutzweste Rettungsweste Stadtfeste Volksfeste
+Este Essensreste Mauerreste sterbliche Reste Schutzweste Rettungsweste Stadtfeste Volksfeste Erntedankfeste Ehrengäste Stammgäste
+Ächte Winternächte Sommernächte Sternennächte Silvesternächte Großmächte Weltmächte Supermächte dunkle Mächte
+Ände Kinderhände Mörderhände Engelshände Hauswände Felswände Klangwände Heimatländer Nachbarländer Straßenränder Wochenende Lebensende Zeitenwende Kehrtwende Musiklegende
+Ende Wochenende Lebensende Kriegsende Filmende Zeitenwende Lebenswende Kehrtwende Stadtlegende Musiklegende lebende Legende Kinderhände Engelshände
+Ätze Leitsätze Grundsätze Ansätze Einsätze Vorsätze Parkplätze Arbeitsplätze Spielplätze Kunstschätze Bodenschätze Fischernetze Sicherheitsnetze
+Etze Fischernetze Spinnennetze Sicherheitsnetze Leitsätze Grundsätze Ansätze Parkplätze Arbeitsplätze Kunstschätze ersetze versetze übersetze
+Ärte Knochenhärte Herzenshärte Stahlhärte Lebenswerte Familienwerte Grundwerte Blutfährte Szenenexperte
+Erte Lebenswerte Familienwerte Grundwerte Sachwerte Knochenhärte Herzenshärte Blutfährte Szenenexperte Musikexperte
+Örter Schimpfwörter Liebeswörter Zauberwörter Codewörter Schlüsselwörter Wohnörter Geburtsörter Serienmörder Auftragsmörder
+Örder Serienmörder Auftragsmörder Massenmörder Schimpfwörter Liebeswörter Zauberwörter Schlüsselwörter
+Auben Aberglauben Kinderglauben Irrglauben Friedenstauben Brieftauben Adleraugen Falkenaugen Kinderaugen ausrauben berauben
+Eichen Lebenszeichen Warnzeichen Fragezeichen Ausrufezeichen Wahrzeichen ausreichen weiterreichen angleichen ausgleichen vergleichen ausweichen zurückweichen durchstreichen Karteileichen
+Äumen dahinträumen weiterträumen Freiräumen Spielräumen Zwischenräumen Stammbäumen Familienbäumen
+Eiger Wegzeiger Fingerzeiger Bergsteiger Einsteiger Aufsteiger Aussteiger Totschweiger Papiertiger Streetfighter
+Äger Kopfgeldjäger Schatzjäger Geisterjäger Trendjäger Hoffnungsträger Geheimnisträger Würdenträger Totschläger Baseballschläger Flüchtlingslager Nachtlager
+Ager Flüchtlingslager Trainingslager Warenlager Nachtlager Kopfgeldjäger Schatzjäger Geisterjäger Hoffnungsträger Geheimnisträger Totschläger
+Ögel Zugvögel Raubvögel Paradiesvögel Nachtvögel Großsegel Grundregel Spielregel Faustregel Lichtkegel Rückspiegel Zerrspiegel
+Egel Grundregel Spielregel Faustregel Ausnahmeregel Großsegel Lichtkegel Schattenkegel Rückspiegel Handspiegel Zerrspiegel Gütesiegel Dachziegel
+Iegel Rückspiegel Handspiegel Zerrspiegel Wasserspiegel Gütesiegel Stadtsiegel Dachziegel Mauerziegel Grundregel Spielregel
+Ünger Hoffnungsjünger Welthunger Lebenshunger Wissenshunger Mittelfinger Zeigefinger Hoffnungsbringer Lichtbringer Fallschirmspringer
+Inger Mittelfinger Zeigefinger Ringfinger Hoffnungsbringer Lichtbringer Unglücksbringer Fallschirmspringer Weitspringer Welthunger Lebenshunger
+Änger Straßensänger Soulsänger Chansonsänger Opernsänger Durchhänger Kleiderhänger Schlüsselanhänger Traumfänger Blickfänger Rattenfänger
+Önner Alleskönner Nichtskönner Szenekönner Kunstgönner Musikgönner
+Äcker Meisterbäcker Faktenchecker Szenechecker Doppeldecker Weltentdecker Funkwecker
+Ecker Faktenchecker Szenechecker Doppeldecker Weltentdecker Funkwecker Reisewecker Meisterbäcker
+Apper Straßenrapper Battle-Rapper Freestyle-Rapper Untergrundrapper
+Ätter Herbstblätter Tagebuchblätter Notenblätter Kleeblätter Aprilwetter Traumwetter Unwetter Lebensretter Seelenretter Taschenmesser
+Etter Aprilwetter Sauwetter Traumwetter Unwetter Lebensretter Seelenretter Weltretter Herbstblätter Tagebuchblätter Taschenmesser Jagdmesser
+Esser immer besser Taschenmesser Küchenmesser Jagdmesser Allesesser Fleischesser Aprilwetter Lebensretter Seelenretter
+Ähne Milchzähne Weisheitszähne Haifischzähne Goldzähne Löwenmähne Pferdemähne Freudenträne Krokodilsträne Zukunftspläne Lebenspläne Musikszene
+Äne Freudenträne Krokodilsträne Abschiedsträne Zukunftspläne Lebenspläne Fluchtpläne Baupläne Musikszene Straßenszene Filmszene Milchzähne Goldzähne
+Ene Musikszene Straßenszene Filmszene Kunstszene Freudenträne Krokodilsträne Zukunftspläne Lebenspläne Milchzähne Goldzähne
+Ahren Kriegsjahren Friedensjahren Glanzjahren Kinderjahren heimfahren weiterfahren durchfahren bewahren aufbewahren Lebensgefahren Traumpaaren glasklaren
+Aren glasklaren kristallklaren Kriegsjahren Friedensjahren heimfahren weiterfahren bewahren Lebensgefahren Traumpaaren
+Eren Familienehren Berufsehren Weltmeeren Lebenslehren Irrlehren zurückkehren heimkehren umkehren bleischweren
+Ehmen übernehmen mitnehmen annehmen aufnehmen wegnehmen Überleben Doppelleben Seelenleben miterleben preisgegeben hingegeben
+Ählen aufzählen abzählen nachzählen auswählen abwählen davonstehlen sich wegstehlen nacherzählen weitererzählen Kinderseelen Künstlerseelen
+Ehlen davonstehlen sich wegstehlen aufzählen nachzählen auswählen nacherzählen weitererzählen Kinderseelen Künstlerseelen
+Eelen Kinderseelen Künstlerseelen Wanderseelen aufzählen nachzählen auswählen davonstehlen nacherzählen
+Änen Freudentränen Krokodilstränen Abschiedstränen Zukunftsplänen Lebensplänen Fluchtplänen Musikszenen Straßenszenen Milchzähnen Goldzähnen anlehnen zurücklehnen
+Enen Musikszenen Straßenszenen Filmszenen Kunstszenen Freudentränen Krokodilstränen Zukunftsplänen Lebensplänen Milchzähnen
+Ehnen anlehnen ablehnen zurücklehnen Freudentränen Krokodilstränen Zukunftsplänen Musikszenen Milchzähnen
+Iebe Mutterliebe Fernliebe Hassliebe Jugendliebe Selbstliebe wahre Liebe Überlebenstriebe Herzensdiebe Zeitdiebe Schicksalshiebe
+Adt Großstadt Heimatstadt Geisterstadt Hafenstadt Millionenstadt Traumstadt Altstadt Tagebuchblatt Notenblatt Kleeblatt schachmatt
+Ut Herzblut Künstlerblut Drachenblut Lebensmut Todesmut Übermut Wagemut Riesenwut Höllenwut Diebesgut Kulturgut Zauberhut
+Opf Dickkopf Sturkopf Querkopf Hitzkopf Wirrkopf Wassertropf Blutstropf Kochtopf Blumentopf
+Eufel Höllenteufel Spielteufel Selbstzweifel Glaubenszweifel Restzweifel
+Immel Sternenhimmel Nachthimmel Abendhimmel Wolkenhimmel Großstadthimmel Blauschimmel Menschengewimmel
+Erne Fixsterne Leitsterne Glückssterne Filmsterne endlose Ferne Atomkerne Zellkerne Straßenlaterne Papierlaterne
+Ond Vollmond Halbmond Blutmond Supermond Großstadthorizont Meereshorizont Heimatfront Wetterfront Abgrund Hintergrund Untergrund
+Onne Morgensonne Abendsonne Wintersonne Sommersonne Mitternachtssonne Lebenswonne Seelenwonne Fahrzeugkolonne
+Egen Sommerregen Herbstregen Geldregen Blütenregen Sternenregen Kindersegen Haussegen Heimwegen Irrwegen Lebenswegen hinlegen festlegen fortbewegen
+Ind Gegenwind Rückenwind Nordwind Herbstwind Sturmwind Wunderkind Straßenkind Sorgenkind Glückskind farbenblind liebesblind
+Eer Weltmeer Südmeer Nordmeer menschenleer seelenleer inhaltsleer bleischwer tonnenschwer Großstadtverkehr Gegenverkehr Sturmgewehr
+Önig Straßenkönig Herzkönig Pikkönig Schattenkönig viel zu wenig auf ewig
+Uder Waffenbruder Blutsbruder Seelenbruder Ordensbruder Gesichtspuder Babypuder
+Utter Stiefmutter Großmutter Familienmutter Leihmutter Kanonenfutter Seelenfutter Gehirnfutter
+Inder Straßenkinder Wunderkinder Sorgenkinder Glückskinder Wegfinder Schatzfinder Wahrheitsfinder Buchbinder
+Eunde Kindheitsfreunde Jugendfreunde Seelenfreunde Staatsfeinde Todfeinde Erzfeinde Kirchengemeinde
+Einde Staatsfeinde Todfeinde Erzfeinde Kindheitsfreunde Jugendfreunde Seelenfreunde Kirchengemeinde
+Ieg Weltkrieg Bürgerkrieg Bandenkrieg Straßenkrieg Nervenkrieg Endsieg Pyrrhussieg Kantersieg Aufstieg Abstieg
+Ieden Weltfrieden Seelenfrieden Hausfrieden Waffenfrieden Burgfrieden Pläne schmieden
+Urst Lebensdurst Wissensdurst Rachedurst Blutdurst
+Af Tiefschlaf Halbschlaf Winterschlaf Schönheitsschlaf Todesschlaf messerscharf haarscharf
+Eine mutterseelenallein Augenschein Widerschein Heiligenschein Edelstein Meilenstein Grundstein Bernstein Feuerstein streng geheim
+OneY Sunny Funny Bunny
+Ame2 Flame Blame Same
+Ette Goldkette Silberkette Perlenkette Zigarette Etikette Serviette Kassette Silhouette
+Umen Grabblumen Rosenblumen Volumen Kostümen Parfümen
+Aris Paradies Verlies Anis
+Otel Karamell Karussell Bordell Duell Modell Naturell
+Las Stundenglas Panzerglas Fernglas Weinglas Bierglas
+Apier Revier Quartier Klavier Visier Turnier Manier Passagier
+Aße Großstadtstraße Einbahnstraße Nebenstraße über die Maßen klatschnass kreideblass Stundenglas Panzerglas
+Aß klatschnass patschnass kreideblass leichenblass Großstadtstraße Einbahnstraße Stundenglas Panzerglas Kontrabass
+Ekt Selbstrespekt Heidenrespekt Dominoeffekt Schmetterlingseffekt Placeboeffekt Herzensprojekt Großprojekt gut versteckt wiederentdeckt unentdeckt
+Eiß schneeweiß kreideweiß Trockeneis Gletschereis Teufelskreis Zauberkreis Gegenbeweis Liebesbeweis
+Erzen Seelenschmerzen Kopfschmerzen Trennungsschmerzen Phantomschmerzen Weltschmerzen
+Arben Kriegsnarben Herzensnarben Regenbogenfarben Herbstfarben Lieblingsfarben Wasserfarben`;
+const RHYME_PREFIXES=["Nacht","Herz","Seelen","Welt","Traum","Großstadt","Straßen","Lebens","Todes","Blut","Feuer","Mond","Sternen","Schatten","Geister","Königs","Engels","Teufels","Winter","Sommer","Morgen","Abend","Kinder","Jugend","Familien","Heimat","Kriegs","Friedens","Liebes","Schmerz","Gedanken","Zukunfts","Gold","Silber","Eis","Stein","Berg","Meeres","Himmels","Höllen","Sonnen","Regen","Sturm","Wind","Wald","Stadt","Land","Kunst","Musik","Film","Buch","Zeit","Raum","Licht","Dunkel","Kampf","Sieges","Ehren","Freiheits","Wahrheits","Kindheits","Erinnerungs","Sehnsuchts","Hoffnungs","Verzweiflungs","Einsamkeits","Mitternachts","Dämmerungs","Morgengrauen","Abendrot","Blutrot","Feuerrot"];
+let rhymeLexCache=null;
+function rhymeLexicon(){
+ if(rhymeLexCache)return rhymeLexCache;
+ const seen=new Set();const words=[];
+ const JUNK=new Set(["lich","ieren","ange","arben","ette","aris","ow","zu","af","ut","opf","eufel","immel","erne","ond","onne","egen","ind","eer","önig","uder","utter","inder","eunde","einde","ieg","ieden","urst","oney","ame2","umen","otel","las","apier","aße","aß","ekt","eiß","erzen","der","wahre","endlose","in","sich","spurlos","sterbliche","dunkle","lebende","immer","aus","voller","viel","wenig","auf","streng","noch","minuten","city","lights","neon","dark","bright","other","tour","guide","left","right","never","again","ice","old","sold","from","next","on","repeat","panic","champagne","slow","motion","side","attack","geheim","geradeaus","penthouse","ühl","ünge","eck","inschranken","sichbedanken"]);
+ const add=x=>{const n=rhymeNorm(x);if(n.length<3||seen.has(n)||JUNK.has(n))return;seen.add(n);words.push(x)};
+ Object.values(RHYME_FAMILIES).flat().forEach(add);
+ RHYME_LEXICON.split(/\s+/).forEach(add);
+ const byTail=new Map(),byVowel=new Map();
+ words.forEach(x=>{
+  const t=rhymeTail(x);
+  if(!byTail.has(t))byTail.set(t,[]);
+  byTail.get(t).push(x);
+  const v=t.replace(/[^aeiouöü]/g,"");
+  if(v){if(!byVowel.has(v))byVowel.set(v,[]);byVowel.get(v).push(x)}
+ });
+ const entries=words.map(x=>({x,n:rhymeNorm(x),tail:rhymeTail(x),vowels:rhymeVowels(x),syl:rhymeSyllables(x)}));
+ rhymeLexCache={words,byTail,byVowel,entries};
+ return rhymeLexCache;
+}
+function rhymeVowels(w){return rhymeTail(w).replace(/[^aeiouöü]/g,"")}
+function rhymeEdit(a,b){
+ const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+ let prev=Array.from({length:n+1},(_,j)=>j);
+ for(let i=1;i<=m;i++){let cur=[i];
+  for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  prev=cur}
+ return prev[n];
+}
+function rhymeQuality(x,word){
+ // Hoeher = besser: mehrsilbig + laenger + aehnliche Silbenzahl bevorzugen
+ let q=0;const syl=rhymeSyllables(x),ws=rhymeSyllables(word);
+ if(syl>=2)q+=40;if(syl>=3)q+=15;if(syl>=4)q+=5;
+ q+=Math.min(rhymeNorm(x).length,12);
+ q-=Math.abs(syl-ws)*8;
+ if(/^[A-ZÄÖÜ]/.test(x))q+=2;
+ return q;
+}
+function rhymeLexPool(word,allow0815){
+ const lex=rhymeLexicon();const tail=rhymeTail(word);
+ const exact=rhymeClean(lex.byTail.get(tail)||[],word,allow0815)
+  .sort((a,b)=>rhymeQuality(b,word)-rhymeQuality(a,word));
+ // Komposita aus exakten Nomen-Treffern: mehrsilbig, gleicher Reim-Schwanz
+ const compounds=[];
+ const NAME_OK=new Set(["rudolf","adolf","rolf","golf","paris","membrane","provinz","silbermöwe","sturmmöwe","lachmöwe","seemöwe","möwe"]);
+ const nouns=exact.length<4?exact.filter(x=>/^[A-ZÄÖÜ]/.test(x)&&rhymeNorm(x).length>=4&&rhymeNorm(x).length<=9&&!NAME_OK.has(rhymeNorm(x))).slice(0,6):[];
+ for(const noun of nouns){
+  for(const pre of RHYME_PREFIXES.slice(0,36)){
+   if(rhymeNorm(noun).startsWith(rhymeNorm(pre)))continue;
+   compounds.push(pre+noun.charAt(0).toLowerCase()+noun.slice(1));
+   if(compounds.length>=24)break;
+  }
+  if(compounds.length>=24)break;
+ }
+ const compClean=rhymeClean(compounds,word,allow0815)
+  .sort((a,b)=>rhymeQuality(b,word)-rhymeQuality(a,word));
+ return {exact,compounds:compClean};
+}
+function rhymeSlantPool(word,allow0815){
+ const lex=rhymeLexicon();const w=rhymeNorm(word);const tail=rhymeTail(word);
+ const vowels=rhymeVowels(word);
+ const cand=new Set();
+ if(vowels)(lex.byVowel.get(vowels)||[]).forEach(x=>cand.add(x));
+ // Auch Vokalfolge ohne letzten unbetonten Vokal (Assonanz im Rap)
+ if(vowels.length>1)(lex.byVowel.get(vowels.slice(0,-1))||[]).forEach(x=>cand.add(x));
+ const seen=new Set();const out=[];
+ cand.forEach(x=>{
+  const n=rhymeNorm(x);const last=rhymeNorm(x.split(/\s+/).pop());
+  if(!n||n===w||last===w||(!allow0815&&RHYME_0815.has(n))||seen.has(n))return;
+  if(rhymeTail(x)===tail)return; // exakte stehen schon weiter vorne
+  seen.add(n);out.push(x);
+ });
+ return out.map(x=>({x,d:rhymeEdit(rhymeTail(x),tail),q:rhymeQuality(x,word)}))
+  .sort((a,b)=>a.d-b.d||b.q-a.q).slice(0,40).map(o=>o.x);
+}
+function rhymeNearestPool(word){
+ // Letzte Stufe: phonetisch naechste Woerter aus dem ganzen Lexikon.
+ // Liefert fuer jedes Eingabewort Treffer (auch Fantasie-/Fremdwoerter).
+ const lex=rhymeLexicon();const w=rhymeNorm(word);const tail=rhymeTail(word);
+ const vowels=rhymeVowels(word);
+ return lex.entries.filter(e=>e.n!==w)
+  .map(e=>{
+   let score=rhymeEdit(e.tail,tail)*10+rhymeEdit(e.vowels,vowels)*14;
+   score-=Math.min((e.syl>=2?40:0)+Math.min(e.n.length,12),60)/10;
+   return {x:e.x,score};
+  })
+  .sort((a,b)=>a.score-b.score)
+  .slice(0,40).map(o=>o.x);
+}
 function findRhymePool(word){
  const w=rhymeNorm(word);if(!w)return[];
+ const seen=new Set();const pool=[];
+ const pushAll=list=>{list.forEach(x=>{const n=rhymeNorm(x);if(!seen.has(n)){seen.add(n);pool.push(x)}})};
+ // 1) Kuratierte Familien zuerst (beste Qualitaet, keine 0815-Reime)
  const keys=Object.keys(RHYME_FAMILIES).sort((a,b)=>b.length-a.length);
  for(const k of keys){const kk=rhymeNorm(k);if(w.endsWith(kk)&&w.length>=kk.length){
    const list=rhymeClean(RHYME_FAMILIES[k],word);
-   if(list.length)return list;
+   if(list.length){pushAll(list);break}
  }}
- // Fallback: nur lange, hochwertige Wörter mit gleicher Endung – keine 0815-Reime
- const all=[...new Set(Object.values(RHYME_FAMILIES).flat())];
- const m=w.match(/[aeiouäöü]+[^aeiouäöü]*$/);
- if(!m)return[];
- let suf=m[0];
- if(suf.length<3)suf=w.slice(-Math.min(3,w.length));
- if(suf.length<2)return[];
- return rhymeClean(all.filter(x=>{const n=rhymeNorm(x);return n.length>=7&&n.endsWith(suf)}).sort((a,b)=>b.length-a.length),word);
+ // 2) Lexikon: exakter Reim-Schwanz + Komposita
+ let lex=rhymeLexPool(word,false);
+ pushAll(lex.exact);pushAll(lex.compounds);
+ // 3) Assonanz/Slant, wenn noch zu wenige fuer Rotation
+ if(pool.length<12)pushAll(rhymeSlantPool(word,false));
+ // 4) 0815 nur als Notfall, wenn sonst keine 4 Reime zusammenkommen
+ if(pool.length<4){
+  lex=rhymeLexPool(word,true);
+  pushAll(lex.exact);pushAll(lex.compounds);pushAll(rhymeSlantPool(word,true));
+ }
+ // 5) Garantie: naechste phonetische Nachbarn – immer genug fuer
+ // mehrere Runden neuer Vorschlaege, nie "Keine Reime gefunden"
+ if(pool.length<12)pushAll(rhymeNearestPool(word));
+ return pool.slice(0,60);
 }
-let rhymeState={word:"",offset:0,last:[]};
+
+let rhymeState={word:"",offset:0,last:[],pool:null};
 function nextRhymeBatch(word,advance){
- const pool=findRhymePool(word);if(!pool.length)return[];
  const w=rhymeNorm(word);
- if(rhymeState.word!==w){rhymeState={word:w,offset:0,last:[]};advance=false}
+ if(rhymeState.word!==w){rhymeState={word:w,offset:0,last:[],pool:findRhymePool(word)};advance=false}
+ const pool=rhymeState.pool;if(!pool||!pool.length)return[];
  if(!advance&&rhymeState.last.length)return rhymeState.last;
  if(pool.length<=4){
   // Zu wenige fuer neue Vorschlaege: Reihenfolge rotieren, damit sich
@@ -1047,7 +1491,7 @@ function showRhymes(advance){
  const input=$("rhymeWord");let word=input.value.trim();
  if(!word){const t=$("lyricsText").value.trim();const words=t.split(/\s+/).filter(Boolean);word=words.length?words[words.length-1]:"";input.value=word}
  const out=$("rhymeOut");out.innerHTML="";
- if(!word){out.innerHTML='<span class="rhymeNone">Erst ein Wort eingeben oder Text schreiben.</span>';return}
+ if(!word||!rhymeNorm(word)){out.innerHTML='<span class="rhymeNone">Erst ein Wort eingeben oder Text schreiben.</span>';return}
  const list=nextRhymeBatch(word,!!advance);
  if(!list.length){out.innerHTML='<span class="rhymeNone">Keine Reime gefunden – anderes Wort probieren.</span>';return}
  list.forEach(r=>{
