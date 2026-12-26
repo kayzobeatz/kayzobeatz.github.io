@@ -29,7 +29,7 @@ h2 .ico,.pill .ico,.tab .ico{margin-right:6px}
 h2{font-size:24px;font-weight:800;margin:28px 0 4px}.sub{color:var(--dim);font-size:14px;margin:0 0 12px}
 .songs{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}@media(max-width:639px){.songs{grid-template-columns:1fr}}
 .song{background:var(--surface);border-radius:var(--r);padding:12px;height:100%;display:flex;flex-direction:column;align-items:flex-start;min-width:0}.song p{margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.play{width:44px;height:44px;border-radius:50%;background:#1db954;color:#000;font-weight:900;display:grid;place-items:center}
+.play{width:44px;height:44px;border-radius:50%;background:#1db954;color:#000;font-weight:900;display:grid;place-items:center;line-height:1;padding:0}
 .beatbtn{margin-top:6px;border:1px solid var(--accent2);color:var(--accent2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .tabs{display:flex;gap:8px;margin-top:28px}.tab{flex:1;border-radius:999px;padding:10px;background:var(--surface);color:var(--dim);font-weight:700;font-size:14px}
 .tab.on{background:var(--text);color:var(--bg)}
@@ -45,12 +45,12 @@ label{font-size:14px;font-weight:600}
 ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
 li.beat{background:var(--surface);border-radius:var(--r);padding:12px;display:flex;gap:12px;align-items:center;height:88px;min-height:88px}
 li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
-.cover{width:56px;height:56px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff}
+.cover{width:56px;height:56px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;line-height:1;padding:0}
 .meta{min-width:0;flex:1;display:grid;grid-template-rows:24px 20px 18px;align-content:center}.meta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .artist{color:var(--dim);font-size:14px;line-height:20px}.tags{font-size:12px;font-weight:600;display:flex;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;margin-top:2px;line-height:16px}.tags span{white-space:nowrap}
 .tags .bpm,.tags .mp3{color:var(--accent)}.tags .date{color:var(--dim)}
 .used{color:var(--accent2);font-size:12px;font-weight:700}.usedLink{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #1db954;color:#1db954;display:grid;place-items:center;text-decoration:none;font-weight:900;font-size:16px}.usedSpacer{flex:none;width:38px;height:38px}
-.dl{height:38px;padding:0 14px;flex:none;border-radius:999px;background:#00e5a0;color:#022018;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.03em;line-height:1;text-decoration:none;box-shadow:0 4px 14px rgba(0,229,160,.22);transition:transform .15s ease,filter .15s ease}.dl svg{width:16px;height:16px;flex:none}.dl:hover{filter:brightness(1.08);transform:translateY(-1px)}.dl:active{transform:translateY(0)}.dl:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}@media(max-width:480px){.dl{height:36px;padding:0 11px;font-size:12px;gap:5px}.dl svg{width:15px;height:15px}#player .icon,#player .fav{width:38px;height:38px}}
+.dl{height:38px;padding:0 14px;flex:none;border-radius:999px;background:#00e5a0;color:#022018;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.03em;line-height:1;text-decoration:none;box-shadow:0 4px 14px rgba(0,229,160,.22);transition:transform .15s ease,filter .15s ease}.dl svg{width:16px;height:16px;flex:none;display:block}.dl:hover{filter:brightness(1.08);transform:translateY(-1px)}.dl:active{transform:translateY(0)}.dl:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}@media(max-width:480px){.dl{height:36px;padding:0 11px;font-size:12px;gap:5px}.dl svg{width:15px;height:15px}#player .icon,#player .fav{width:38px;height:38px}}
 .fav{width:44px;height:44px;flex:none;border-radius:50%;font-size:20px;color:var(--dim)}.fav.on{color:var(--accent2)}
 .eq{display:flex;align-items:flex-end;gap:4px;height:20px}.eq i{width:6px;height:100%;background:var(--accent);border-radius:3px;animation:eq .9s ease-in-out infinite alternate;transform-origin:bottom}
 .eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}
@@ -70,8 +70,8 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 #player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(12,18,13,.96);border-top:1px solid var(--border);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom)}
 #player .in{max-width:768px;margin:auto;padding:12px 16px}
 .prow{display:flex;align-items:center;gap:8px}.pmeta{flex:1;min-width:0}.pmeta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:18px}
-.bigplay{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on);font-weight:900;display:grid;place-items:center}
+.icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:18px;line-height:1;padding:0}
+.bigplay{width:48px;height:48px;flex:none;border-radius:50%;background:var(--accent);color:var(--on);font-weight:900;display:grid;place-items:center;line-height:1;padding:0}
 .seek{display:flex;align-items:center;gap:12px;margin-top:8px}.seek input{flex:1;accent-color:var(--accent);min-width:0}
 .vol{display:flex;align-items:center;gap:10px;margin-top:4px}.vol input{flex:1;accent-color:var(--accent);min-width:0;max-width:220px}
 .volbtn{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:16px}
@@ -81,6 +81,16 @@ li.beat.cur{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
 .time{font-size:12px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
 iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 .notice{color:var(--accent);font-size:14px;font-weight:600}
+.arrow{display:block;flex:none}
+.play .arrow{width:19px;height:19px}.cover .arrow{width:21px;height:21px}
+.bigplay .arrow{width:21px;height:21px}.icon .arrow{width:21px;height:21px}
+.beatbtn{display:inline-flex;align-items:center;gap:6px}.beatbtn .arrow{width:11px;height:11px}
+.price.cta .arrow{width:16px;height:16px}
+#filterBtn{display:inline-flex;align-items:center;gap:6px;line-height:1}
+#filterBtn .chev{width:14px;height:14px;transition:transform .2s ease}
+#filterBtn .chev.up{transform:rotate(180deg)}
+select,.filters select,.verSel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232bff62' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:14px 14px;padding-right:38px}
+.filters select{background-position:right 12px center}
 [hidden]{display:none!important}
 </style></head><body>
 <main id="main">
@@ -111,9 +121,9 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 <div class="row"><input type="search" id="search" aria-label="Suchen" placeholder="Beat, Type, BPM (z. B. 130), Tonart suchen …">
 <select id="sort" aria-label="Sortieren">
 <option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option>
-<option value="bpmAsc">BPM: langsam → schnell</option><option value="bpmDesc">BPM: schnell → langsam</option>
+<option value="bpmAsc">BPM: langsam bis schnell</option><option value="bpmDesc">BPM: schnell bis langsam</option>
 <option value="key">Tonart A–Z</option><option value="nameAsc">Name A–Z</option><option value="nameDesc">Name Z–A</option></select></div>
-<div class="row"><button class="chip" id="filterBtn" aria-expanded="false">Filter ▾</button>
+<div class="row"><button class="chip" id="filterBtn" aria-expanded="false">Filter<svg class="arrow chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <button class="chip" id="favBtn">♥ Merkliste (0)</button>
 <button id="reset" hidden style="color:var(--dim);text-decoration:underline;font-weight:600;font-size:14px">Zurücksetzen</button>
 <span id="hits" style="margin-left:auto;color:var(--dim);font-size:14px"></span></div>
@@ -132,13 +142,13 @@ iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:8px}
 </main>
 
 <div id="player" hidden><div class="in">
-<div class="prow"><button class="icon" aria-label="Vorheriger Beat" onclick="step(-1)">‹</button>
+<div class="prow"><button class="icon" aria-label="Vorheriger Beat" onclick="step(-1)"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 5-7 7 7 7"/></svg></button>
 <div class="pmeta"><p id="pTitle" style="font-weight:700"></p><p id="pSub" style="color:var(--dim);font-size:12px"></p><p id="pUsed" class="used" hidden></p></div>
-<button class="icon" aria-label="Nächster Beat" onclick="step(1)">›</button>
-<a class="dl" id="pDl" href="#" download aria-label="Beat MP3 herunterladen" title="MP3 herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
+<button class="icon" aria-label="Nächster Beat" onclick="step(1)"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 5 7 7-7 7"/></svg></button>
+<a class="dl" id="pDl" href="#" download aria-label="Beat MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
 <button class="fav" id="pFav" aria-label="Merken">♡</button>
 <button class="icon" aria-label="Player schließen" onclick="closePlayer()">✕</button></div>
-<div class="seek" id="seekRow"><button class="bigplay" id="bigPlay" aria-label="Abspielen">▶</button>
+<div class="seek" id="seekRow"><button class="bigplay" id="bigPlay" aria-label="Abspielen"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
 <span class="time" id="time">0:00 / 0:00</span><input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"></div>
 <div class="vol" id="volRow"><button class="volbtn" id="volBtn" aria-label="Stumm schalten">🔊</button>
 <label for="volume">Lautstärke</label><input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100">
@@ -174,11 +184,11 @@ const dlName=b=>{const type=b.artist.replace(/\s*·\s*/g," ").trim(),key="#"+b.k
 
 $("nBeats").textContent=BEATS.length;$("nMp3").textContent=BEATS.length+"/"+BEATS.length;
 $("tabBeat").textContent="Beats ("+BEATS.length+")";
-$("songs").innerHTML=SONGS.map((s,i)=>`<div class="song"><button class="play" aria-label="${esc(s.title)} auf Spotify anhören" onclick="playSong(${i})">▶</button>
+$("songs").innerHTML=SONGS.map((s,i)=>`<div class="song"><button class="play" aria-label="${esc(s.title)} auf Spotify anhören" onclick="playSong(${i})"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
 <p style="font-weight:700;margin-top:8px">${esc(s.title)}</p><p style="color:#1db954;font-size:14px">${ICO.spotify}<span style="color:var(--dim)">${esc(s.artist)}</span></p>
-<button class="beatbtn" onclick="playBeatByTitle('${esc(s.beat)}')">Beat: ${esc(s.beat)} ▶</button></div>`).join("");
+<button class="beatbtn" onclick="playBeatByTitle('${esc(s.beat)}')">Beat: ${esc(s.beat)}<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button></div>`).join("");
 $("prices").innerHTML=PRICES.map(p=>`<li class="price"><span>${p[0]}</span><b>${p[1]}</b></li>`).join("")
- +`<li class="price cta"><a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">${ICO.instagram}Beat sichern → DM @kayz01x</a></li>`;
+ +`<li class="price cta"><a href="https://www.instagram.com/kayz01x" target="_blank" rel="noreferrer">${ICO.instagram}Beat sichern<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h14"/><path d="m13.5 6 6 6-6 6"/></svg>DM @kayz01x</a></li>`;
 $("pVersion").innerHTML=VERSIONS.map(v=>`<option value="${v[0]}">${v[0]}</option>`).join("");
 $("pVersion").onchange=e=>{if(current&&current.id)setVersion(current.id,e.target.value,true)};
 
@@ -213,11 +223,11 @@ function render(){
  document.querySelectorAll("#typeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.t===typeF));
  document.querySelectorAll("#bpmChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.b===bpmF));
  const active=[typeF,keyF,coF,bpmF!=="all"?bpmF:"",onlyFavs?"f":""].filter(Boolean).length;
- $("filterBtn").textContent="Filter"+(active?" ("+active+" aktiv)":"")+($("filters").hidden?" ▾":" ▴");
+ $("filterBtn").innerHTML="Filter"+(active?" ("+active+" aktiv)":"")+'<svg class="arrow chev'+($("filters").hidden?"":" up")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
  $("filterBtn").classList.toggle("on",active>0||!$("filters").hidden);
  $("favBtn").textContent="♥ Merkliste ("+favs.length+")";$("favBtn").classList.toggle("on",onlyFavs);
  $("reset").hidden=!(active||$("search").value);
- if(cat==="song"){$("list").innerHTML=SONGS.map((s,i)=>`<li class="beat"><button class="cover" style="background:#1db954;color:#000" aria-label="${esc(s.title)} anhören" onclick="playSong(${i})">▶</button>
+ if(cat==="song"){$("list").innerHTML=SONGS.map((s,i)=>`<li class="beat"><button class="cover" style="background:#1db954;color:#000" aria-label="${esc(s.title)} anhören" onclick="playSong(${i})"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
   <div class="meta"><p class="title">${esc(s.title)}</p><p class="artist">${esc(s.artist)} · prod. kayzo</p>
 <p class="tags"><span class="mp3">Beat: ${esc(s.beat)}</span></p></div><a class="usedLink" href="https://open.spotify.com/track/${s.spotify}" target="_blank" rel="noreferrer" aria-label="${esc(s.title)} auf Spotify öffnen" title="Auf Spotify öffnen">${ICO.spotify}</a></li>`).join("");
   $("hits").textContent=SONGS.length+" Treffer";$("empty").hidden=true;renderMerk();return}
@@ -225,13 +235,13 @@ function render(){
  $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
  $("list").innerHTML=list.map(b=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,fav=favs.includes(b.id),h=hue(b.title);
   return `<li class="beat${cur?" cur":""}"><button class="cover" aria-label="${esc(b.title)} anhören" onclick="toggleBeat(${b.id})"
-   style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':"▶"}</button>
+   style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))">${playing?'<span class="eq"><i></i><i></i><i></i></span>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</button>
   <div class="meta"><p class="title">${esc(b.title)}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
   <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.date?`<span class="date">${b.date}</span>`:""}<span class="mp3">${fav?esc(versionOf(b.id))+" · "+versionPrice(versionOf(b.id))+" €":"MP3 direkt"}</span></p>
 </div>
   ${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:`<span class="usedSpacer" aria-hidden="true"></span>`}
-  <a class="dl" href="${b.file}" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
+  <a class="dl" href="${b.file}" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${fav?"♥":"♡"}</button></li>`}).join("");
  renderMerk()}
 function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=false;
@@ -262,7 +272,7 @@ function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("pFav").textContent=fav?"♥":"♡";$("pFav").classList.toggle("on",fav);
  if(current.id){$("pVersion").value=versionOf(current.id);
   $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €"}
- $("bigPlay").textContent=audio.paused?"▶":"❚❚"}
+ $("bigPlay").innerHTML=audio.paused?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.6" height="14" rx="1.1"/></svg>'}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 function startBeat(b){current=b;$("embed").innerHTML="";$("seekRow").style.display="flex";$("volRow").style.display="flex";$("verRow").style.display="flex";ensureAudioGraph();
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key,"MP3 direkt"].filter(Boolean).join(" · ");
