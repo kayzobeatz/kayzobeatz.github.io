@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0025-seek-kein-zurueckspringen">
+<meta name="kayzo-version" content="2026-12-27-0026-seek-neu-eigene-leiste">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -85,7 +85,7 @@ li.beat.cur{background:var(--surface2)}
 .icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:18px;line-height:1;padding:0}
 .bigplay{width:64px;height:64px;flex:none;border:0;border-radius:50%;background:#fff;color:#000;font-weight:900;display:grid;place-items:center;line-height:1;padding:0;cursor:pointer}
 .seek{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;align-items:center;column-gap:14px;margin-top:10px}.vol{display:grid;grid-template-columns:48px minmax(0,1fr) 72px;align-items:center;column-gap:12px;margin-top:8px}
-.seek input,.vol input{width:100%;min-width:0;margin:0;accent-color:var(--accent)}
+.vol input{width:100%;min-width:0;margin:0;accent-color:var(--accent)}
 .vol{margin-top:6px;min-height:38px}
 #volRow{grid-template-columns:32px 150px;column-gap:4px;justify-content:start;min-height:32px;margin-top:2px}
 #volume{-webkit-appearance:none;appearance:none;background:transparent;height:16px;cursor:pointer;--vol:100%}
@@ -237,14 +237,15 @@ html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!importan
 .seekbar{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;column-gap:10px;margin-top:4px}
 .seekbar .time{font-size:11px;color:#b3b3b3;font-weight:500}
 #timeCur{text-align:right}#timeDur{text-align:left;justify-self:start}
-#seek{-webkit-appearance:none;appearance:none;background:transparent;height:16px;cursor:pointer;--seek:0%}
-#seek::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(to right,#fff var(--seek),#4d4d4d var(--seek))}
-#seek:hover::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--seek),#4d4d4d var(--seek))}
-#seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-#seek::-moz-range-track{height:4px;border-radius:999px;background:#4d4d4d}
-#seek::-moz-range-progress{height:4px;border-radius:999px;background:#fff}
-#seek:hover::-moz-range-progress{background:var(--accent)}
-#seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+/* Eigene Seek-Leiste statt nativer Range: iOS feuert bei Range eigene
+   input/change-Events und setzt den Wert selbst, das liess den Slider
+   zurueckspringen. Hier steuert nur unser Pointer-Code die Anzeige. */
+#seek{position:relative;height:44px;min-height:44px;cursor:pointer;--seek:0%;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;outline:none}
+#seek .seekTrack{position:absolute;left:0;right:0;top:50%;height:4px;transform:translateY(-50%);border-radius:999px;background:#4d4d4d;pointer-events:none}
+#seek .seekFill{position:absolute;left:0;top:0;height:100%;width:var(--seek);border-radius:999px;background:#fff;pointer-events:none}
+#seek .seekThumb{position:absolute;left:var(--seek);top:50%;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+#seek:hover .seekFill,#seek:focus-visible .seekFill,#seek.dragging .seekFill{background:var(--accent)}
+#seek.dragging .seekThumb{width:18px;height:18px}
 @media(max-width:480px){.controls{column-gap:8px}.wave{height:38px}.skip{width:40px;height:40px}.skip svg{width:24px;height:24px}.bigplay{width:54px;height:54px}}
 
 /* Performance + Zoom-Fix (iPhone): kein backdrop-blur auf vielen Karten,
@@ -588,7 +589,7 @@ html{scroll-behavior:auto!important}
 <button class="fav" id="pFav" aria-label="Merken"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
 <button class="icon" aria-label="Player schließen" onclick="closePlayer()"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="seek" id="seekRow"><div class="controls"><canvas class="wave" id="waveL" aria-hidden="true"></canvas><button class="skip" aria-label="Vorheriger Beat" onclick="step(-1)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4.5" y="5" width="2.6" height="14" rx="1"/><path d="M20 5.8v12.4c0 .8-.9 1.3-1.6.9L9.7 13a1.15 1.15 0 0 1 0-2L18.4 4.9c.7-.4 1.6.1 1.6.9z"/></svg></button><button class="bigplay" id="bigPlay" aria-label="Abspielen"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></button><button class="skip" aria-label="Nächster Beat" onclick="step(1)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="16.9" y="5" width="2.6" height="14" rx="1"/><path d="M4 5.8v12.4c0 .8.9 1.3 1.6.9l8.7-6.1a1.15 1.15 0 0 0 0-2L5.6 4.9C4.9 4.5 4 5 4 5.8z"/></svg></button><canvas class="wave" id="waveR" aria-hidden="true"></canvas></div>
-<div class="seekbar"><span class="time" id="timeCur">0:00</span><input type="range" id="seek" aria-label="Position im Beat" min="0" max="0" step="0.1" value="0"><span class="time" id="timeDur">0:00</span></div></div>
+<div class="seekbar"><span class="time" id="timeCur">0:00</span><div id="seek" role="slider" tabindex="0" aria-label="Position im Beat" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00"><div class="seekTrack"><div class="seekFill"></div><div class="seekThumb"></div></div></div><span class="time" id="timeDur">0:00</span></div></div>
 <div class="vol" id="volRow"><button class="volbtn" id="volBtn" aria-label="Stumm schalten"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></svg></button>
 <input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100"></div>
 <div class="vol" id="verRow"><label for="pVersion">Version</label><select class="verSel" id="pVersion" aria-label="Version für diesen Beat wählen"></select>
@@ -627,6 +628,7 @@ const preloadEl=new Audio();preloadEl.preload="auto";
 let pendingPreload=null,initialPreloadDone=false,preloadWait=null;
 const SPIN='<span class="spin" aria-hidden="true"></span>';
 let loadingId=null,intendedPlay=false;
+let seekDrag=null,seekLock=null;
 function setLoading(id){
  if(loadingId===id&&id)return;
  loadingId=id;
@@ -1976,14 +1978,14 @@ function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
  $("npFav").innerHTML=ICO.heart(fav);$("npFav").classList.toggle("on",fav);
  if(current.id){$("pVersion").value=versionOf(current.id);
   $("pVerPrice").textContent=versionPrice(versionOf(current.id))+" €";syncNowPanel()}
- const bp=$("bigPlay");bp.setAttribute("aria-busy",loadingId&&current.id===loadingId?"true":"false");bp.setAttribute("aria-label",loadingId&&current.id===loadingId?"Beat lädt":audio.paused?"Abspielen":"Pause");
- bp.innerHTML=loadingId&&current.id===loadingId?SPIN:audio.paused?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.6" height="14" rx="1.1"/></svg>'}
+ const bp=$("bigPlay");const playingUI=!audio.paused||!!(seekDrag&&seekDrag.wasPlaying);bp.setAttribute("aria-busy",loadingId&&current.id===loadingId?"true":"false");bp.setAttribute("aria-label",loadingId&&current.id===loadingId?"Beat lädt":playingUI?"Pause":"Abspielen");
+ bp.innerHTML=loadingId&&current.id===loadingId?SPIN:!playingUI?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.8" y="5" width="3.6" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.6" height="14" rx="1.1"/></svg>'}
 $("pFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 const PLAY_SVG='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>';
 const PAUSE_SVG='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 function updatePlayingUI(){
  document.querySelectorAll("#list .beat[data-id]").forEach(li=>{
-  const cur=current&&+li.dataset.id===current.id,playing=cur&&!audio.paused,loading=cur&&loadingId===current.id;
+  const cur=current&&+li.dataset.id===current.id,playing=cur&&(!audio.paused||!!(seekDrag&&seekDrag.wasPlaying)),loading=cur&&loadingId===current.id;
   li.classList.toggle("cur",!!cur);
   const btn=li.querySelector(".cover");if(btn)btn.setAttribute("aria-busy",loading?"true":"false");
   const icon=li.querySelector(".coverIcon");
@@ -2011,7 +2013,7 @@ function startBeat(b){
  else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();setLoading(b.id);
- $("seek").value=0;$("seek").max=0;$("timeCur").textContent="0:00";$("timeDur").textContent="0:00";$("seek").style.setProperty("--seek","0%");$("notice").textContent="";
+ seekUI(0);$("notice").textContent="";
  if(!audio.src.endsWith(b.file)){audio.src=b.file}
  else{try{audio.currentTime=0}catch(e){}}
  primedId=b.id;ensureAudioGraph();const p=audio.play();
@@ -2040,91 +2042,130 @@ function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
  startBeat(list[i<0?(d===1?0:list.length-1):(i+d+list.length)%list.length])}
 $("bigPlay").onclick=()=>{if(current&&current.id)toggleBeat(current.id)};
 audio.onplay=audio.onpause=()=>{syncPlayer();updatePlayingUI()};
-// Vorspulen ohne Zurückspringen und ohne Zwischenstellen:
-// - Während des Ziehens wird das Ziel nur angezeigt, audio.currentTime
-//   wird NICHT gesetzt. Es gibt keine rAF-/Zwischen-Seeks, die zwischendurch
-//   eine andere Stelle abspielen könnten.
-// - Erst Loslassen (pointerup/change/pointercancel, auch Tippen auf die
-//   Leiste) committed exakt ein einziges Ziel. Doppelte Events derselben
-//   Geste werden ignoriert, auch wenn der Slider-Wert dazwischen schon
-//   verändert wurde.
-// - Slider/Zeit bleiben auf dem Ziel, bis der Seek wirklich angekommen ist
-//   (seeked/playing mit currentTime nahe am Ziel). Ein spätes/veraltetes
-//   seeked mit alter Position beendet die Sperre nicht und setzt nichts
-//   zurück; stattdessen wird das aktuelle Ziel erneut gesetzt.
-// - Keine Timer/Verzögerung: Commit und play() passieren sofort.
-let seeking=false,seekPointer=false,seekTarget=null,seekAwaiting=false,
-    seekGesture=0,seekGestureCommitted=false,seekReissues=0,seekInputSeen=false;
+// Seek neu: eigene Leiste, einfach und ohne Zwischenstellen.
+// - Anfassen pausiert den Ton sofort. Ziehen ändert nur die Anzeige,
+//   audio.currentTime wird dabei NICHT gesetzt.
+// - Loslassen/Tippen setzt currentTime exakt einmal auf das Ziel und
+//   spielt sofort weiter, falls vorher gespielt wurde. War vorher
+//   Pause, bleibt es Pause an der Zielstelle.
+// - timeupdate darf Anzeige während Ziehen/Seek nicht überschreiben.
+//   Die Sperre (seekLock) löst sich erst, wenn currentTime nahe am
+//   Ziel ist. Ein spätes seeked mit alter Position ändert nichts und
+//   löst keinen zweiten Seek aus.
+// - Keine Timer, keine Verzögerung, Originaldateien aus beats/.
+const seekEl=$("seek");
 function seekUI(v){
  const dur=isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
- if(dur)$("seek").max=dur;
  v=isFinite(v)?Math.min(Math.max(0,v),dur||v):0;
- $("seek").value=v;$("timeCur").textContent=fmt(v);
- $("timeDur").textContent=fmt(audio.duration);
- $("seek").style.setProperty("--seek",(dur?v/dur*100:0)+"%");
+ seekEl.style.setProperty("--seek",(dur?v/dur*100:0)+"%");
+ $("timeCur").textContent=fmt(v);
+ $("timeDur").textContent=fmt(dur);
+ seekEl.setAttribute("aria-valuemax",String(Math.round(dur)));
+ seekEl.setAttribute("aria-valuenow",String(Math.round(v)));
+ seekEl.setAttribute("aria-valuetext",fmt(v)+" von "+fmt(dur));
+}
+function seekArrived(){
+ return seekLock!==null&&isFinite(audio.currentTime)&&Math.abs(audio.currentTime-seekLock)<=1.25;
+}
+function finishSeek(){
+ seekLock=null;clearLoading();seekUI(audio.currentTime);
+ if(current&&current.id&&!audio.paused)preloadAround(current);
 }
 function syncSeekUI(){
- // Solange gezogen wird oder ein Seek unterwegs ist, darf kein Render/
- // timeupdate die alte Audio-Position anzeigen.
- if((seekPointer||seekAwaiting)&&seekTarget!==null){seekUI(seekTarget);return}
+ if(seekDrag){seekUI(seekDrag.target);return}
+ if(seekLock!==null){
+  if(seekArrived())finishSeek();else seekUI(seekLock);
+  return;
+ }
  seekUI(audio.currentTime);
 }
 function seekBuffered(v){
  try{for(let i=0;i<audio.buffered.length;i++){if(v>=audio.buffered.start(i)&&v<=audio.buffered.end(i))return true}}catch(e){}
  return false;
 }
-function seekArrived(){
- return seekTarget!==null&&isFinite(audio.currentTime)&&Math.abs(audio.currentTime-seekTarget)<=1.25;
-}
-function finishSeek(){
- seeking=false;seekAwaiting=false;seekTarget=null;seekReissues=0;
- clearLoading();syncSeekUI();
- if(current&&current.id&&!audio.paused)preloadAround(current);
-}
-function issueSeek(v){
- // Jeder Preload wird sofort abgebrochen, damit die volle Bandbreite dem
- // Seek gehört.
- clearPreloadWait();pendingPreload=null;cancelPreload();
- try{audio.currentTime=v}catch(e){}
- if(seekBuffered(v))clearLoading();else if(current&&current.id)setLoading(current.id);
- if(intendedPlay){
-  if(actx&&actx.state==="suspended")actx.resume();
-  const p=audio.play();if(p&&p.catch)p.catch(()=>{});
- }
-}
-function commitSeek(v){
- if(seekGestureCommitted)return;
- seekGestureCommitted=true;
- if(!current||!current.id||!isFinite(audio.duration)||audio.duration<=0){
-  seeking=false;seekAwaiting=false;seekTarget=null;return;
- }
- v=Math.min(Math.max(0,v),Math.max(0,audio.duration-.05));
- seeking=true;seekAwaiting=true;seekTarget=v;seekReissues=0;seekUI(v);
- issueSeek(v);
-}
 function resetSeek(){
- seekGesture++;seekGestureCommitted=false;seekInputSeen=false;
- seeking=false;seekPointer=false;seekAwaiting=false;seekTarget=null;seekReissues=0;
+ if(seekDrag){try{seekEl.releasePointerCapture(seekDrag.id)}catch(e){}}
+ seekDrag=null;seekLock=null;seekEl.classList.remove("dragging");
 }
-audio.addEventListener("playing",()=>{
- if(seekAwaiting){
-  if(!seekPointer&&seekArrived())finishSeek();
-  // playing von der alten Stelle beendet nichts und zeigt nichts Altes.
-  return;
+function commitSeek(target,wasPlaying){
+ // Exakt ein currentTime-Setzen, sofort.
+ seekLock=target;seekUI(target);
+ clearPreloadWait();pendingPreload=null;cancelPreload();
+ try{audio.currentTime=target}catch(e){}
+ if(wasPlaying){
+  intendedPlay=true;
+  if(seekBuffered(target))clearLoading();else if(current&&current.id)setLoading(current.id);
+  if(typeof actx!=="undefined"&&actx&&actx.state==="suspended")actx.resume();
+  const p=audio.play();
+  if(p&&p.catch)p.catch(()=>{intendedPlay=false;clearLoading();syncPlayer();updatePlayingUI()});
+ }else{
+  intendedPlay=false;clearLoading();
  }
+ syncPlayer();updatePlayingUI();
+}
+function seekPos(e){
+ const r=seekEl.getBoundingClientRect();
+ const ratio=r.width?(e.clientX-r.left)/r.width:0;
+ const dur=audio.duration;
+ return Math.min(Math.max(0,ratio*dur),Math.max(0,dur-.05));
+}
+seekEl.addEventListener("pointerdown",e=>{
+ if(seekDrag||!current||!current.id||!isFinite(audio.duration)||audio.duration<=0)return;
+ e.preventDefault();
+ try{seekEl.focus({preventScroll:true})}catch(err){}
+ const wasPlaying=intendedPlay||!audio.paused;
+ seekLock=null;
+ seekDrag={id:e.pointerId,target:seekPos(e),wasPlaying};
+ try{seekEl.setPointerCapture(e.pointerId)}catch(err){}
+ seekEl.classList.add("dragging");
+ clearPreloadWait();pendingPreload=null;cancelPreload();
+ if(wasPlaying)audio.pause();
+ seekUI(seekDrag.target);syncPlayer();updatePlayingUI();
+});
+seekEl.addEventListener("pointermove",e=>{
+ if(!seekDrag||e.pointerId!==seekDrag.id)return;
+ e.preventDefault();
+ seekDrag.target=seekPos(e);
+ seekUI(seekDrag.target);
+});
+function endSeekDrag(e){
+ if(!seekDrag||e.pointerId!==seekDrag.id)return;
+ const target=seekDrag.target,wasPlaying=seekDrag.wasPlaying;
+ seekDrag=null;seekEl.classList.remove("dragging");
+ try{seekEl.releasePointerCapture(e.pointerId)}catch(err){}
+ commitSeek(target,wasPlaying);
+}
+seekEl.addEventListener("pointerup",endSeekDrag);
+seekEl.addEventListener("pointercancel",endSeekDrag);
+seekEl.addEventListener("lostpointercapture",endSeekDrag);
+seekEl.addEventListener("keydown",e=>{
+ if(!current||!current.id||!isFinite(audio.duration)||audio.duration<=0)return;
+ const base=seekLock!==null?seekLock:audio.currentTime;
+ let target=null;
+ if(e.key==="ArrowRight"||e.key==="ArrowUp")target=base+5;
+ else if(e.key==="ArrowLeft"||e.key==="ArrowDown")target=base-5;
+ else if(e.key==="Home")target=0;
+ else if(e.key==="End")target=audio.duration-.05;
+ if(target===null)return;
+ e.preventDefault();
+ target=Math.min(Math.max(0,target),Math.max(0,audio.duration-.05));
+ const wasPlaying=intendedPlay||!audio.paused;
+ if(wasPlaying)audio.pause();
+ commitSeek(target,wasPlaying);
+});
+audio.addEventListener("playing",()=>{
+ if(seekLock!==null){if(seekArrived())finishSeek();return}
  clearLoading();
- if(!seeking&&current&&current.id)preloadAround(current);
+ if(current&&current.id)preloadAround(current);
 });
 audio.addEventListener("canplay",()=>{
- if(seekAwaiting){if(seekArrived())clearLoading();return}
+ if(seekLock!==null){if(seekArrived())clearLoading();return}
  if(intendedPlay)clearLoading();
 });
 audio.addEventListener("seeked",()=>{
- if(seekPointer||!seekAwaiting)return;
- if(seekArrived()){finishSeek();return}
- // Veraltetes seeked (alte Position) oder Seek noch nicht angekommen:
- // Sperre und Zielanzeige bleiben, aktuelles Ziel sofort erneut setzen.
- if(seekTarget!==null&&seekReissues<3){seekReissues++;seekUI(seekTarget);issueSeek(seekTarget)}
+ if(seekDrag||seekLock===null)return;
+ if(seekArrived())finishSeek();
+ // Spätes seeked mit alter Position: nichts ändern, kein zweiter Seek.
 });
 audio.addEventListener("pause",()=>{if(!intendedPlay)clearLoading()});
 audio.addEventListener("error",()=>{
@@ -2132,38 +2173,12 @@ audio.addEventListener("error",()=>{
 },true);
 ["waiting","stalled"].forEach(ev=>audio.addEventListener(ev,()=>{
  clearPreloadWait();pendingPreload=null;cancelPreload();
- if(seeking&&current&&current.id)setLoading(current.id);
+ if(seekLock!==null&&current&&current.id)setLoading(current.id);
 }));
 audio.ontimeupdate=()=>{syncSeekUI()};
 audio.onloadedmetadata=()=>{syncSeekUI()};
-audio.addEventListener("durationchange",audio.onloadedmetadata);
-audio.onended=()=>{if(!seekPointer&&!seekAwaiting)step(1)};
-$("seek").addEventListener("pointerdown",()=>{
- seekGesture++;seekGestureCommitted=false;seekInputSeen=false;
- seekPointer=true;seeking=true;seekAwaiting=false;seekReissues=0;
- // Ziel erst durch input/pointerup festlegen; bis dahin alte Anzeige
- // nicht durch timeupdate überschreiben lassen.
- if(seekTarget===null)seekTarget=+$("seek").value;
- clearPreloadWait();pendingPreload=null;cancelPreload();
-});
-$("seek").oninput=e=>{
- // Nur anzeigen, nicht seeken. Ein input nach einem Commit (Tastatur)
- // beginnt eine neue Geste, die erst bei change committed wird.
- if(seekGestureCommitted&&!seekPointer){seekGesture++;seekGestureCommitted=false}
- const v=+e.target.value;seeking=true;seekTarget=v;seekInputSeen=true;seekUI(v);
-};
-const endSeek=e=>{
- seekPointer=false;
- // Exakt das zuletzt angezeigte Ziel committen, nicht einen evtl. schon
- // zurückgesetzten Slider-Wert. Nur ohne vorheriges input zählt der
- // Event-Wert (Tippen ohne input-Event).
- const v=seekInputSeen&&seekTarget!==null?seekTarget:+e.target.value;
- commitSeek(v);
-};
-$("seek").onchange=endSeek;
-$("seek").addEventListener("pointerup",endSeek);
-$("seek").addEventListener("pointercancel",endSeek);
-
+audio.addEventListener("durationchange",()=>{syncSeekUI()});
+audio.onended=()=>{if(!seekDrag&&seekLock===null)step(1)};
 let actx=null,gainNode=null,analyserNode=null,lastVol=100;
 audio.playbackRate=1;
 try{localStorage.removeItem("kayzo-tempo");localStorage.removeItem("kayzo-key")}catch(e){}
