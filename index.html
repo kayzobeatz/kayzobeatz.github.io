@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0086-blitzen-fix2">
+<meta name="kayzo-version" content="2026-12-27-0087-sort-dunkel2">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -452,6 +452,7 @@ body.fav-on #pTitle{color:#ff8a00!important;text-shadow:0 0 6px rgba(255,138,0,.
 *{border:none!important;outline:none!important}
 select{-webkit-appearance:none!important;appearance:none!important}.tabs{background:transparent!important}.tab{background:transparent!important}.tab.on{background:var(--accent)!important}#tabFav.on{background:#ff8a00!important}
 *:focus,*:focus-visible,*:active{outline:none!important;box-shadow:none!important}
+#sortWrap{position:relative;flex:1 1 100%}#sortBtn{width:100%;text-align:left;background:var(--card);color:var(--text);border-radius:999px;padding:14px 18px;font-size:16px}#sortMenu{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#101510;border-radius:18px;padding:6px;z-index:40}#sortMenu button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);padding:12px;border-radius:12px;font-size:16px}
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
@@ -622,10 +623,7 @@ html{scroll-behavior:auto!important}
 
 <nav class="tabs" aria-label="Kategorien"><button class="tab on" id="tabBeat"></button><button class="tab" id="tabSong"><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>Songs auf Spotify (3)</button><button class="tab" id="tabFav">Kayzos Favorites</button></nav>
 <div class="row"><input type="search" id="search" aria-label="Suchen" placeholder="Beat, Type, BPM (z. B. 130), Tonart suchen …">
-<select id="sort" aria-label="Sortieren">
-<option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option>
-<option value="bpmAsc">BPM: langsam bis schnell</option><option value="bpmDesc">BPM: schnell bis langsam</option>
-<option value="key">Tonart A–Z</option><option value="nameAsc">Name A–Z</option><option value="nameDesc">Name Z–A</option></select></div>
+<div id="sortWrap"><button id="sortBtn" type="button">Neueste zuerst</button><div id="sortMenu" hidden></div></div><input type="hidden" id="sort" value="newest"></div>
 <div class="row"><button class="chip" id="filterBtn" aria-expanded="false">Filter<svg class="arrow chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <button class="chip" id="favBtn"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Merkliste (0)</button>
 <button id="reset" hidden style="color:var(--dim);text-decoration:underline;font-weight:600;font-size:14px">Zurücksetzen</button>
@@ -816,7 +814,7 @@ $("bpmChips").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;bpmF
 [...new Set(BEATS.map(b=>b.key))].sort().forEach(k=>$("keySel").insertAdjacentHTML("beforeend",`<option>${esc(k)}</option>`));
 [...new Set(BEATS.flatMap(b=>b.co.split(/\s*&\s*/).filter(Boolean)))].sort().forEach(k=>$("coSel").insertAdjacentHTML("beforeend",`<option>${esc(k)}</option>`));
 $("keySel").onchange=e=>{keyF=e.target.value;render()};$("coSel").onchange=e=>{coF=e.target.value;render()};
-$("search").oninput=render;$("sort").onchange=render;
+$("search").oninput=render;const SORTS=[["newest","Neueste zuerst"],["oldest","Älteste zuerst"],["bpmAsc","BPM: langsam bis schnell"],["bpmDesc","BPM: schnell bis langsam"],["key","Tonart A–Z"],["nameAsc","Name A–Z"],["nameDesc","Name Z–A"]];$("sortMenu").innerHTML=SORTS.map(x=>`<button type="button" data-v="${x[0]}">${x[1]}</button>`).join("");$("sortBtn").onclick=()=>{$("sortMenu").hidden=!$("sortMenu").hidden};$("sortMenu").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("sort").value=b.dataset.v;$("sortBtn").textContent=b.textContent;$("sortMenu").hidden=true;render()});
 $("filterBtn").onclick=()=>{const f=$("filters");f.hidden=!f.hidden;$("filterBtn").setAttribute("aria-expanded",!f.hidden);const chev=$("filterBtn").querySelector(".chev");if(chev)chev.classList.toggle("up",!f.hidden)};
 $("favBtn").onclick=()=>{onlyFavs=!onlyFavs;render()};
 $("tabBeat").onclick=()=>{cat="beat";render()};$("tabSong").onclick=()=>{cat="song";render()};$("tabFav").onclick=()=>{cat="fav";render()};
