@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0040-theme-ohne-weiss-langsam">
+<meta name="kayzo-version" content="2026-12-27-0042-preise-neon">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -415,6 +415,7 @@ html[data-theme="blau"] .tabs,html[data-theme="rot"] .tabs,html[data-theme="lila
 @keyframes liveDriftB{from{transform:translate3d(0,0,0) scale(1.08)}to{transform:translate3d(-14vmax,-9vmax,0) scale(.96)}}
 html[data-theme="hell"] #liveBg{opacity:.55}
 @media(prefers-reduced-motion:reduce){#liveBg::before,#liveBg::after{animation:none}}
+.price{border:1px solid var(--accent)!important;box-shadow:0 0 14px rgba(43,255,98,.45),inset 0 0 14px rgba(43,255,98,.12)!important}.price b{color:var(--accent);text-shadow:0 0 8px rgba(43,255,98,.9),0 0 18px rgba(43,255,98,.6)}
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
@@ -2375,8 +2376,8 @@ document.addEventListener("pointerdown",e=>{const li=e.target.closest&&e.target.
 
 const THEMES=[["gruen","Grün"],["blau","Blau"],["rot","Rot"],["lila","Lila"]];
 function applyTheme(t,sweep){document.documentElement.dataset.theme=t;if(sweep){const sw=document.getElementById("themeSweep");if(sw){sw.classList.remove("run");void sw.offsetWidth;sw.classList.add("run")}}const n=(THEMES.find(x=>x[0]===t)||THEMES[0])[1];const el=document.getElementById("themeName");if(el)el.textContent=n;try{localStorage.setItem("kayzo-theme",t)}catch(e){}}
-applyTheme(THEMES.some(x=>x[0]===document.documentElement.dataset.theme)?document.documentElement.dataset.theme:"gruen");
-setInterval(()=>{if(document.hidden)return;const cur=document.documentElement.dataset.theme||"gruen";const i=THEMES.findIndex(x=>x[0]===cur);applyTheme(THEMES[(i+1)%THEMES.length][0],true)},16000);
+applyTheme("gruen");
+
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 
