@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0056-zuletzt-2">
+<meta name="kayzo-version" content="2026-12-27-0057-tab-farbe-sofort">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -64,7 +64,7 @@ h2{font-size:24px;font-weight:800;margin:28px 0 4px}.sub{color:var(--dim);font-s
 .play{width:44px;height:44px;border-radius:50%;background:#1db954;color:#000;font-weight:900;display:grid;place-items:center;line-height:1;padding:0}
 .beatbtn{margin-top:6px;border:1px solid var(--accent2);color:var(--accent2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .tabs{display:flex;gap:8px;margin-top:28px}.tab{flex:1;border-radius:999px;padding:10px;background:var(--surface);color:var(--dim);font-weight:700;font-size:14px}
-.tab.on{background:var(--text);color:var(--bg)}
+.tab.on{background:var(--accent);color:#04150a}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
 input[type=search],select{background:var(--surface);color:var(--text);border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:14px;min-width:0}
 input[type=search]{flex:1}input[type=search]:focus{outline:2px solid var(--accent)}
@@ -409,7 +409,6 @@ body.lyrics-open #player{max-height:100dvh;overflow-y:auto;overscroll-behavior:c
 #themeSweep{position:fixed;inset:0;z-index:999;pointer-events:none;background:linear-gradient(100deg,transparent 0%,var(--accent) 45%,var(--accent2,var(--accent)) 55%,transparent 100%);opacity:0;transform:translateX(-110%)}
 #themeSweep.run{animation:themeSweep 3s ease-out}
 @keyframes themeSweep{0%{opacity:0;transform:translateX(-110%)}25%{opacity:.45}100%{opacity:0;transform:translateX(110%)}}
-body,.card,#player,.tabs,button{transition:background-color 3s ease,color 3s ease,border-color 3s ease!important}
 #themeBtn{float:right;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
 #themeBtn .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);flex:none}
 html[data-theme="blau"]{--terms:#ff8a00;--terms2:#ffb02b;--terms-text:#ffe3c2;--ice:#2bffb0;--ice2:#00e5a0;--ice-on:#022b1c;--bg:#04070f;--surface:rgba(10,16,30,.92);--surface2:rgba(16,26,48,.94);--dim:#a9bde0;--border:#1d2f52;--accent:#2b8cff;--on:#02142b;--accent2:#5aa8ff}
