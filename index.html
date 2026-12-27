@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0031-player-service-worker">
+<meta name="kayzo-version" content="2026-12-27-0032-player-alles">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -628,7 +628,7 @@ const preloadEl=new Audio();preloadEl.preload="auto";
 let pendingPreload=null,initialPreloadDone=false,preloadWait=null;
 const SPIN='<span class="spin" aria-hidden="true"></span>';
 let loadingId=null,intendedPlay=false;const blobCache=new Map(),blobLoading=new Set();
-function cacheBeat(b){if(!b||!b.file||blobCache.has(b.file)||blobLoading.has(b.file))return;blobLoading.add(b.file);fetch(b.file).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{blobCache.set(b.file,URL.createObjectURL(bl))}).catch(()=>{}).finally(()=>blobLoading.delete(b.file))}
+function cacheBeat(b){if(!b||!b.file||blobCache.has(b.file)||blobLoading.has(b.file))return;blobLoading.add(b.file);fetch(b.file).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{blobCache.set(b.file,URL.createObjectURL(bl));const i=BEATS.indexOf(b);if(BEATS[i+1])cacheBeat(BEATS[i+1])}).catch(()=>{}).finally(()=>blobLoading.delete(b.file))}
 let seekDrag=null,seekLock=null,seekPlayAfter=false;
 function setLoading(id){
  if(loadingId===id&&id)return;
@@ -715,7 +715,7 @@ const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const fmt=s=>isFinite(s)&&s>0?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 const types=a=>a.replace(/·.*$/,"").replace(/\bType\b/gi,"").split(/\s+x\s+|\s*&\s*|,/i).map(s=>s.trim()).filter(s=>s.length>1);
 const BEAT_COVERS={"1":"covers/beats/1.jpg","Violet":"covers/beats/violet.jpg","Road":"covers/beats/road.jpg","Drop":"covers/beats/drop.jpg","Free":"covers/beats/free.jpg","Aura":"covers/beats/aura.jpg","Sprite":"covers/beats/sprite.jpg","Frost":"covers/beats/frost.jpg","Fan":"covers/beats/fan.jpg","Death":"covers/beats/death.jpg","Block":"covers/beats/block.jpg","Black":"covers/beats/black.jpg","Simplicity":"covers/beats/simplicity.jpg","Unfair":"covers/beats/unfair.jpg","Connect":"covers/beats/connect.jpg","Eclipse":"covers/beats/eclipse.jpg","Bentega":"covers/beats/bentega.jpg","VVS":"covers/beats/vvs.jpg","Invest":"covers/beats/invest.jpg","600 PS":"covers/beats/600-ps.jpg","CC":"covers/beats/cc.jpg","Smoke":"covers/beats/smoke.jpg","Afterparty":"covers/beats/afterparty.jpg","EY":"covers/beats/ey.jpg","Gib mir noch mehr":"covers/beats/gib-mir-noch-mehr.jpg","Comeback":"covers/beats/comeback.jpg","HMM HMM 2":"covers/beats/hmm-hmm-2.jpg","Vision":"covers/beats/vision.jpg","Dope Dealn":"covers/beats/dope-dealn.jpg","Sorry":"covers/beats/sorry.jpg","Blend":"covers/beats/blend.jpg","Trap":"covers/beats/trap.jpg","Face":"covers/beats/face.jpg","Club":"covers/beats/club.jpg","DAMN":"covers/beats/damn.jpg","Motion":"covers/beats/motion.jpg","Simple":"covers/beats/simple.jpg","Redline":"covers/beats/redline.jpg","16":"covers/beats/16.jpg","008":"covers/beats/008.jpg","Build":"covers/beats/build.jpg","Corazon":"covers/beats/corazon.jpg","Freestyle":"covers/beats/freestyle.jpg","woo":"covers/beats/woo.jpg","Flames Boi":"covers/beats/flames-boi.jpg","Next":"covers/beats/next.jpg","Bang":"covers/beats/bang.jpg","Thirteen":"covers/beats/thirteen.jpg"};
-const coverImgs=(b,i)=>BEAT_COVERS[b.title]?`<img src="${BEAT_COVERS[b.title]}" alt="" width="60" height="60" loading="${i<6?"eager":"lazy"}"${i<3?' fetchpriority="high"':""} decoding="async" onerror="this.remove()">`:'<span class="coverLogo"></span>';
+const coverImgs=(b,i)=>BEAT_COVERS[b.title]?`<img loading="lazy" decoding="async" src="${BEAT_COVERS[b.title]}" alt="" width="60" height="60" loading="${i<6?"eager":"lazy"}"${i<3?' fetchpriority="high"':""} decoding="async" onerror="this.remove()">`:'<span class="coverLogo"></span>';
 const dlName=b=>{const type=b.artist.replace(/\s*·\s*/g," ").trim(),key="#"+b.key.replace(/\s*Minor/i,"m").replace(/\s+/g,""),co=b.co.split(/\s*&\s*/).filter(Boolean).map(c=>"@"+c.replace(/\s+/g,"")).join(" ");
  return [type?"["+type+"]":"",b.title,b.bpm,key,"@kayzo",co].filter(Boolean).join(" ")+".mp3"};
 
@@ -2331,6 +2331,7 @@ document.addEventListener("dblclick",function(e){
  e.preventDefault();
 },{passive:false});
 
+document.addEventListener("pointerdown",e=>{const li=e.target.closest&&e.target.closest("[data-id]");if(li){const b=BEATS.find(x=>x.id===+li.dataset.id);if(b)cacheBeat(b)}},{passive:true});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 
