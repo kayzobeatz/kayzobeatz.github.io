@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0037-theme-auto-16">
+<meta name="kayzo-version" content="2026-12-27-0038-live-hintergrund">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -404,6 +404,17 @@ html[data-theme="hell"] #seek .seekFill,html[data-theme="hell"] #seek .seekThumb
 html[data-theme="hell"] .skip,html[data-theme="hell"] .volbtn{color:#4c5a4e}
 html[data-theme="blau"] #player,html[data-theme="rot"] #player,html[data-theme="lila"] #player{background:var(--surface)}
 html[data-theme="blau"] .tabs,html[data-theme="rot"] .tabs,html[data-theme="lila"] .tabs{background:var(--surface);border-color:var(--border)}
+
+/* Lebendiger Hintergrund: zwei langsame Farb-Lichter in Theme-Farben.
+   Nur transform/opacity (GPU), kein Blur, kein Repaint beim Scrollen. */
+#liveBg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#liveBg::before,#liveBg::after{content:"";position:absolute;width:90vmax;height:90vmax;border-radius:50%;will-change:transform;transition:background .6s ease}
+#liveBg::before{left:-35vmax;top:-45vmax;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 20%,transparent) 0%,transparent 62%);animation:liveDriftA 26s ease-in-out infinite alternate}
+#liveBg::after{right:-40vmax;bottom:-50vmax;background:radial-gradient(circle,color-mix(in srgb,var(--accent2,var(--accent)) 15%,transparent) 0%,transparent 62%);animation:liveDriftB 34s ease-in-out infinite alternate}
+@keyframes liveDriftA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(16vmax,10vmax,0) scale(1.12)}}
+@keyframes liveDriftB{from{transform:translate3d(0,0,0) scale(1.08)}to{transform:translate3d(-14vmax,-9vmax,0) scale(.96)}}
+html[data-theme="hell"] #liveBg{opacity:.55}
+@media(prefers-reduced-motion:reduce){#liveBg::before,#liveBg::after{animation:none}}
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
@@ -547,6 +558,7 @@ body.lyrics-open main.playing{padding-bottom:min(86dvh,860px)}
 html{scroll-behavior:auto!important}
 </style>
 </head><body>
+<div id="liveBg" aria-hidden="true"></div>
 <main id="main">
 <header>
 <div id="themeSweep" aria-hidden="true"></div>
