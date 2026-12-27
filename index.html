@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0121-player-lyrics-neu">
+<meta name="kayzo-version" content="2026-12-27-0123-lyrics-einfach">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -14,8 +14,8 @@ function trackDownload(id){try{const k="kayzo-downloads";const d=JSON.parse(loca
 document.addEventListener("keydown",e=>{
  const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
  if(e.code==="Space"){e.preventDefault();if(current)toggleBeat(current.id);else if(queue[0])toggleBeat(queue[0].id)}
- else if(e.key==="ArrowRight"&&current){e.preventDefault();audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10)}
- else if(e.key==="ArrowLeft"&&current){e.preventDefault();audio.currentTime=Math.max(0,audio.currentTime-10)}
+ else if(e.key==="ArrowRight"&&current){e.preventDefault();if(typeof requestSeekDelta==="function")requestSeekDelta(10)}
+ else if(e.key==="ArrowLeft"&&current){e.preventDefault();if(typeof requestSeekDelta==="function")requestSeekDelta(-10)}
 });
 
 // Zuletzt gehört
@@ -685,6 +685,28 @@ html{scroll-padding-bottom:560px}
 #lvConfirm .lvDanger{color:#ff5a5a}
 body.lyrics-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){#lyricsView{transition:none!important}}
+</style><style>/* Lyrics-Editor einfach: Titel/Fertig oben, grosses Textfeld, schmale Leiste unten */
+#lyricsView{gap:8px}
+.lvHead{gap:8px}
+#lvTitle{flex:1 1 auto;min-width:0}
+#lvSaved{flex:none;color:var(--dim);font-size:11px;font-weight:700;white-space:nowrap}
+.lvMenuWrap{position:relative;flex:none}
+#lvMenuBtn{width:44px;height:44px;border:0;border-radius:999px;background:var(--surface2);color:var(--text);font:inherit;font-size:20px;font-weight:800;line-height:1;cursor:pointer}
+#lvMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:5;min-width:184px;background:#101510;border-radius:16px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+#lvMenu[hidden]{display:none!important}
+#lvMenu button{display:block;width:100%;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:800;text-align:left;padding:0 14px;cursor:pointer;box-sizing:border-box}
+#lvMenu button:active{background:var(--surface2)}
+#lvMenu .lvDanger{color:#ff5a5a}
+#lvConfirm{justify-content:space-between}
+.lvBottom{display:flex;flex-direction:column;gap:2px;min-width:0}
+#lvSeek{width:100%;height:24px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none;cursor:pointer}
+#lvSeek::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:rgba(255,255,255,.2)}
+#lvSeek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:999px;background:var(--accent)}
+#lvSeek::-moz-range-track{height:4px;border-radius:999px;background:rgba(255,255,255,.2)}
+#lvSeek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:999px;background:var(--accent)}
+.lvPlayer{justify-content:center;gap:18px}
+.lvPlayer button{min-width:56px;padding:0 14px}
+#lvPlay{min-width:56px;width:56px;height:52px;border-radius:999px;font-size:18px}
 </style></head><body>
 <div id="liveBg" aria-hidden="true"></div>
 <main id="main">
@@ -764,37 +786,10 @@ body.lyrics-open{overflow:hidden!important}
 <div id="embed"></div>
 </div></div>
 <div id="lyricsView" hidden role="dialog" aria-modal="true" aria-label="Lyrics schreiben">
-<div class="lvHead"><div class="lvTitles"><p id="lvTitle">Lyrics</p><p id="lvMeta"></p></div><button id="lvDone" type="button">Fertig</button></div>
-<div class="lvTools">
-<button type="button" data-sec="[Hook]">[Hook]</button>
-<button type="button" data-sec="[Part]">[Part]</button>
-<button type="button" data-sec="[Bridge]">[Bridge]</button>
-<span id="lvBars" aria-label="Bar-Zähler">0 Bars</span>
-<button type="button" id="lvListBtn" aria-expanded="false">Meine Texte</button>
-</div>
-<div id="lvList" hidden></div>
-<textarea id="lyricsText" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea>
-<div class="lvStatus"><span id="lvSaved"></span><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span></div>
-<div class="lvTools lvLoopRow">
-<button type="button" id="lvA">A setzen</button>
-<button type="button" id="lvB">B setzen</button>
-<button type="button" id="lvLoop" aria-pressed="false">Loop aus</button>
-</div>
-<div class="lvPlayer">
-<button type="button" id="lvPrev" aria-label="Vorheriger Beat">⏮</button>
-<button type="button" id="lvBack" aria-label="5 Sekunden zurück">−5s</button>
-<button type="button" id="lvPlay" aria-label="Abspielen oder Pause">▶</button>
-<button type="button" id="lvFwd" aria-label="5 Sekunden vor">+5s</button>
-<button type="button" id="lvNext" aria-label="Nächster Beat">⏭</button>
-<input type="range" id="lvSeek" min="0" max="100" value="0" aria-label="Fortschritt">
-</div>
-<div class="lvTools lvActions">
-<button type="button" id="lyricsCopy">Kopieren</button>
-<button type="button" id="lvShare">Teilen</button>
-<button type="button" id="lvUndo">Rückgängig</button>
-<button type="button" id="lvDelete" class="lvDanger">Löschen</button>
-</div>
+<div class="lvHead"><p id="lvTitle">Lyrics</p><span id="lvSaved" aria-live="polite"></span><div class="lvMenuWrap"><button type="button" id="lvMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Mehr">…</button><div id="lvMenu" hidden role="menu"><button type="button" id="lyricsCopy" role="menuitem">Kopieren</button><button type="button" id="lvShare" role="menuitem">Teilen</button><button type="button" id="lvDelete" class="lvDanger" role="menuitem">Löschen</button></div></div><button id="lvDone" type="button">Fertig</button></div>
 <div id="lvConfirm" hidden><span>Text wirklich löschen?</span><button type="button" id="lvDeleteNo">Abbrechen</button><button type="button" id="lvDeleteYes" class="lvDanger">Ja, löschen</button></div>
+<textarea id="lyricsText" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea>
+<div class="lvBottom"><input type="range" id="lvSeek" min="0" max="100" value="0" aria-label="Fortschritt"><div class="lvPlayer"><button type="button" id="lvBack" aria-label="5 Sekunden zurück">−5s</button><button type="button" id="lvPlay" aria-label="Abspielen oder Pause">▶</button><button type="button" id="lvFwd" aria-label="5 Sekunden vor">+5s</button></div></div>
 </div>
 <audio id="audio" preload="auto" playsinline></audio>
 
@@ -819,21 +814,36 @@ function buildDD(menuId,btnId,items,onPick){const menu=$(menuId),btn=$(btnId);me
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".dd"))closeDDs()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDDs()});
 const $=id=>document.getElementById(id), audio=$("audio");
-// Schneller Start, ohne den laufenden Beat auszubremsen:
-// - Nur EIN separates Preload-Element mit preload="auto", nie alle Beats.
-// - Nach dem Seitenaufbau nur der oberste Beat der Liste.
-// - Waehrend der Wiedergabe nur der naechste Beat, sobald der laufende
-//   mindestens 6 Sekunden Puffer voraus hat (oder bis zum Ende gepuffert ist).
-// - Bei waiting/stalled des laufenden Beats wird ein fremder Preload sofort
-//   abgebrochen; ein Preload des gewaehlten Beats selbst bleibt bestehen.
-const preloadEl=new Audio();preloadEl.preload="auto";
-// Player/Preload/Seek/Waveform spielen die Originaldateien aus beats/,
-// genau wie der Download.
+// Schneller Start + sauberes Spulen (iPhone-Safari):
+// - Nur EIN Audio-Element (#audio, preload="auto"). Kein zweites
+//   Preload-Element, das Bandbreite vom laufenden Beat/Seek klaut.
+// - Oberster Beat wird in dasselbe Element geprimed.
+// - Naechster Beat wird erst per fetch in den Blob-Cache geholt, wenn der
+//   laufende Beat komplett gepuffert ist; der Fetch ist abbrechbar und
+//   wird bei Seek/waiting sofort gestoppt, damit die Seek-Range Vorrang hat.
+// - Der laufende Beat wird NIE parallel per fetch nochmal geladen und
+//   seine src wird beim Spulen NIE gewechselt (kein Reload-Stocken).
+audio.preload="auto";
 let pendingPreload=null,initialPreloadDone=false,preloadWait=null;
 const SPIN='<span class="spin" aria-hidden="true"></span>';
 let loadingId=null,intendedPlay=false;const blobCache=new Map(),blobLoading=new Set();
-function cacheBeat(b){if(!b||!b.file||blobCache.has(b.file)||blobLoading.has(b.file))return;blobLoading.add(b.file);fetch(b.file).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{blobCache.set(b.file,URL.createObjectURL(bl))}).catch(()=>{}).finally(()=>blobLoading.delete(b.file))}
-let seekDrag=null,seekLock=null,seekPlayAfter=false;
+let cacheAbort=null,cacheFile=null;
+function abortCache(exceptFile){
+ if(cacheAbort&&cacheFile!==exceptFile){try{cacheAbort.abort()}catch(e){}cacheAbort=null;cacheFile=null}
+}
+function cacheBeat(b){
+ if(!b||!b.file||blobCache.has(b.file)||blobLoading.has(b.file))return;
+ abortCache(b.file);
+ const ctrl=("AbortController" in window)?new AbortController():null;
+ cacheAbort=ctrl;cacheFile=b.file;blobLoading.add(b.file);
+ fetch(b.file,ctrl?{signal:ctrl.signal}:undefined)
+  .then(r=>r.ok?r.blob():Promise.reject(new Error("cache")))
+  .then(bl=>{blobCache.set(b.file,URL.createObjectURL(bl))})
+  .catch(()=>{})
+  .finally(()=>{blobLoading.delete(b.file);if(cacheFile===b.file){cacheAbort=null;cacheFile=null}});
+}
+let seekDrag=null,seekLock=null,seekPending=null,seekTimer=null,seekFadeTimer=null,seekSafetyTimer=null,seekFaded=false;
+let actx=null,gainNode=null,analyserNode=null,lastVol=100;
 function setLoading(id){
  if(loadingId===id&&id)return;
  loadingId=id;
@@ -854,33 +864,26 @@ function clearLoading(){
  if(typeof syncPlayer==="function"&&current)syncPlayer();
  if(typeof updatePlayingUI==="function")updatePlayingUI();
 }
-function preloadBeat(b){
- if(!b||!b.file)return;
- if(preloadEl.dataset.file===b.file)return;
- preloadEl.preload="auto";
- preloadEl.dataset.file=b.file;preloadEl.src=b.file;
- try{preloadEl.load()}catch(e){}
-}
-function stopPreloadExcept(b){
- if(preloadEl.dataset.file&&(!b||preloadEl.dataset.file!==b.file))cancelPreload();
-}
+function preloadBeat(b){cacheBeat(b)}
+function stopPreloadExcept(b){abortCache(b&&b.file)}
 function clearPreloadWait(){
  if(preloadWait){audio.removeEventListener("progress",preloadWait);audio.removeEventListener("canplaythrough",preloadWait);preloadWait=null}
 }
+function cancelPreload(){clearPreloadWait();pendingPreload=null;abortCache(null)}
 function preloadAround(b){
  clearPreloadWait();
  const list=queue.length?queue:BEATS;const i=list.findIndex(x=>x.id===(b&&b.id));
- const next=i>=0?list[i+1]:list[0];if(!next||next.id===b.id)return;
+ const next=i>=0?list[i+1]:list[0];if(!next||next.id===b.id||blobCache.has(next.file))return;
  pendingPreload=next;
  const tryLoad=()=>{
-  if(!current||current.id!==b.id||audio.paused)return;
-  let ahead=0,end=0;
-  try{if(audio.buffered.length){end=audio.buffered.end(audio.buffered.length-1);ahead=end-audio.currentTime}}catch(e){}
+  if(!current||current.id!==b.id||audio.paused||seekLock!==null||seekPending!==null)return;
+  let end=0;
+  try{if(audio.buffered.length)end=audio.buffered.end(audio.buffered.length-1)}catch(e){}
   const toEnd=isFinite(audio.duration)&&audio.duration>0&&end>=audio.duration-.5;
-  if(ahead>=6||toEnd){clearPreloadWait();preloadBeat(next)}
+  // Erst wenn der laufende Beat komplett da ist: sonst konkurriert der
+  // Download mit Wiedergabe/Seek um die Leitung (schwaches Netz).
+  if(toEnd){clearPreloadWait();preloadBeat(next)}
  };
- // Sofort prüfen; falls Puffer noch zu klein, ereignisgesteuert weiter
- // (progress/canplaythrough) statt per Timer zu warten.
  preloadWait=tryLoad;
  audio.addEventListener("progress",tryLoad);
  audio.addEventListener("canplaythrough",tryLoad);
@@ -889,21 +892,22 @@ function preloadAround(b){
 function preloadVisible(list){
  if(initialPreloadDone||!list||!list.length)return;
  initialPreloadDone=true;
- const first=list[0];
- if(!current)preloadBeat(first);
+ if(!current)primeBeat(list[0].id);
 }
 // iPhone-Schnellstart: schon beim Fingerdruck (pointerdown, vor dem Klick)
 // die MP3 in DASSELBE Audio-Element laden, das gleich abspielt.
-// So laeuft der Download ~100ms frueher und iOS muss beim Play nicht
-// erst Verbindung + Puffer aufbauen. Nur wenn gerade nichts spielt,
-// damit ein laufender Beat nie unterbrochen wird.
+// Kein AudioContext hier: der entsteht erst bei echter Wiedergabe-Geste,
+// sonst startet er suspended und haengt die Wiedergabe an Web Audio.
 let primedId=null;
-function primeBeat(id){
- if(current&&!audio.paused&&current.id!==id)return;
+function primeBeat(id,force){
+ // Hover darf einen pausierten Beat nicht aus dem Element werfen;
+ // nur echter Fingerdruck (force) primed den naechsten Beat.
+ if(current&&current.id!==id&&(!audio.paused||!force))return;
  const b=BEATS.find(x=>x.id===id);if(!b)return;
- if(primedId===id&&audio.src.endsWith(b.file))return;
- primedId=id;stopPreloadExcept(b);ensureAudioGraph();
- if(!audio.src.endsWith(b.file)){audio.src=b.file;try{audio.load()}catch(e){}}
+ const src=blobCache.get(b.file)||b.file;
+ if(audio.src===src||audio.src.endsWith(b.file)){primedId=id;return}
+ primedId=id;stopPreloadExcept(b);
+ audio.src=src;try{audio.load()}catch(e){}
 }
 // Wechsel direkt und stabil, keine Verzögerung.
 let switchToken=0;
@@ -972,7 +976,7 @@ function render(){
  const list=visible();queue=list;
  $("hits").textContent=list.length+" Treffer";$("empty").hidden=list.length>0;
  $("list").innerHTML=list.map((b,bi)=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,loading=cur&&loadingId===b.id,fav=favs.includes(b.id),h=hue(b.title);
-  return `<li class="beat${cur?" cur":""}${[1,2,7].includes(b.id)?" favBeat":""}${b.note?" hasNote":""}" data-id="${b.id}"><button class="cover" aria-label="${esc(b.title)} anhören" aria-busy="${loading}" onclick="toggleBeat(${b.id})" onpointerdown="primeBeat(${b.id})" onmouseenter="primeBeat(${b.id})"
+  return `<li class="beat${cur?" cur":""}${[1,2,7].includes(b.id)?" favBeat":""}${b.note?" hasNote":""}" data-id="${b.id}"><button class="cover" aria-label="${esc(b.title)} anhören" aria-busy="${loading}" onclick="toggleBeat(${b.id})" onpointerdown="primeBeat(${b.id},true)" onmouseenter="primeBeat(${b.id})"
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))"><span class="coverImgs">${coverImgs(b,bi)}</span><span class="coverIcon" data-icon="${loading?"loading":playing?"pause":"play"}">${loading?SPIN:playing?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</span></button>
   <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${[47,1,2].includes(b.id)?'<span class="newBadge">NEU</span>':""}${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
@@ -1043,31 +1047,33 @@ $("npFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 $("npLicenses").onclick=e=>{const btn=e.target.closest("[data-npver]");if(!btn||!current||!current.id)return;setVersion(current.id,btn.dataset.npver,true)};
 $("npLyricsBtn").onclick=()=>openLyrics();
 audio.addEventListener("loadedmetadata",syncNowPanel);
-let lvBeatId=null,lvAnim=false,lvScrollY=0,lvUndoStack=[],lvUndoAt=0,lvA=null,lvB=null,lvLoopOn=false;
+let lvBeatId=null,lvAnim=false,lvScrollY=0,lvNoteTimer=null;
 function lvBeat(){return BEATS.find(b=>b.id===lvBeatId)||current}
-function lvBarsCount(t){return t.split(/\n/).filter(l=>{const x=l.trim();return x&&!/^\[(hook|part|bridge)[^\]]*\]$/i.test(x)}).length}
-function lvUpdateMeta(){const b=lvBeat();$("lvTitle").textContent=b?b.title:"Lyrics";$("lvMeta").textContent=b&&b.bpm?b.bpm+" BPM · "+b.key:"";const n=lvBarsCount($("lyricsText").value);$("lvBars").textContent=n+(n===1?" Bar":" Bars")}
-function lvSave(){if(!lvBeatId)return;const v=$("lyricsText").value;lyrics[lvBeatId]=v;try{localStorage.setItem("kayzo-lyrics",JSON.stringify(lyrics));const t=v.trim()?"Gespeichert":"";$("lvSaved").textContent=t;$("lyricsSaved").textContent=t}catch(e){$("lvSaved").textContent="Speichern ging nicht"}lvUpdateMeta();syncNowPanel()}
+function lvUpdateTitle(){const b=lvBeat();$("lvTitle").textContent=b?b.title:"Lyrics"}
+function lvNote(msg){$("lvSaved").textContent=msg;clearTimeout(lvNoteTimer);lvNoteTimer=setTimeout(()=>{$("lvSaved").textContent=$("lyricsText").value.trim()?"Gespeichert":""},2200)}
+function lvCloseMenu(){$("lvMenu").hidden=true;$("lvMenuBtn").setAttribute("aria-expanded","false")}
+function lvSave(){if(!lvBeatId)return;const v=$("lyricsText").value;lyrics[lvBeatId]=v;try{localStorage.setItem("kayzo-lyrics",JSON.stringify(lyrics));const t=v.trim()?"Gespeichert":"";$("lvSaved").textContent=t;$("lyricsSaved").textContent=t}catch(e){$("lvSaved").textContent="Speichern ging nicht"}lvUpdateTitle();syncNowPanel()}
 function syncLyrics(){
  if(current&&current.id&&(lvBeatId!==current.id)){
-  lvBeatId=current.id;lvUndoStack=[];lvA=lvB=null;lvLoopOn=false;lvLoopUI();
+  lvBeatId=current.id;
   $("lyricsText").value=lyrics[current.id]||"";
  }
  const has=!!(lvBeatId&&lyrics[lvBeatId]&&lyrics[lvBeatId].trim());
  $("lyricsBtn").textContent="Lyrics schreiben";
  $("lvSaved").textContent=has?"Gespeichert":"";$("lyricsSaved").textContent=has?"Gespeichert":"";
- lvUpdateMeta();syncNowPanel();
+ lvUpdateTitle();syncNowPanel();
 }
 function lvSize(){const v=$("lyricsView");if(lyricsOpen&&window.visualViewport){v.style.height=window.visualViewport.height+"px";v.style.top=window.visualViewport.offsetTop+"px"}}
 function openLyrics(){
  if(!current||!current.id||lyricsOpen||lvAnim)return;
  lvAnim=true;lyricsOpen=true;lvScrollY=window.scrollY||0;
- syncLyrics();$("lvList").hidden=true;$("lvConfirm").hidden=true;
+ syncLyrics();lvCloseMenu();$("lvConfirm").hidden=true;
  const v=$("lyricsView");v.hidden=false;v.classList.remove("lvOpen");
  document.body.classList.add("lyrics-open");lvSize();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.classList.add("lvOpen");setTimeout(()=>{lvAnim=false},320)}));
 }
 function closeLyrics(){
+ lvCloseMenu();
  const v=$("lyricsView");
  if(!lyricsOpen&&v.hidden)return;
  lyricsOpen=false;lvAnim=true;
@@ -1076,81 +1082,38 @@ function closeLyrics(){
  if(document.activeElement===ta){ta.blur();setTimeout(finish,260)}else finish();
 }
 $("lyricsBtn").onclick=openLyrics;$("lvDone").onclick=closeLyrics;
+$("lvMenuBtn").onclick=()=>{const m=$("lvMenu"),show=m.hidden;m.hidden=!show;$("lvMenuBtn").setAttribute("aria-expanded",show?"true":"false")};
+document.addEventListener("pointerdown",e=>{if(lyricsOpen&&!e.target.closest(".lvMenuWrap"))lvCloseMenu()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lyricsOpen)lvCloseMenu()});
 if(window.visualViewport){window.visualViewport.addEventListener("resize",lvSize);window.visualViewport.addEventListener("scroll",lvSize)}
 $("lvPlay").onclick=()=>$("bigPlay").click();
-$("lvPrev").onclick=()=>step(-1);$("lvNext").onclick=()=>step(1);
-$("lvBack").onclick=()=>{try{audio.currentTime=Math.max(0,audio.currentTime-5)}catch(e){}};
-$("lvFwd").onclick=()=>{try{audio.currentTime=Math.min(isFinite(audio.duration)?audio.duration:audio.currentTime+5,audio.currentTime+5)}catch(e){}};
-$("lvSeek").addEventListener("input",e=>{if(isFinite(audio.duration)&&audio.duration)audio.currentTime=audio.duration*e.target.value/100});
+$("lvBack").onclick=()=>requestSeekDelta(-5);
+$("lvFwd").onclick=()=>requestSeekDelta(5);
+$("lvSeek").addEventListener("input",e=>{if(isFinite(audio.duration)&&audio.duration)scheduleSeek(audio.duration*e.target.value/100)});
 audio.addEventListener("timeupdate",()=>{
- if(isFinite(audio.duration)&&audio.duration)$("lvSeek").value=audio.currentTime/audio.duration*100;
+ if(isFinite(audio.duration)&&audio.duration&&seekPending===null&&seekLock===null&&!seekDrag)$("lvSeek").value=audio.currentTime/audio.duration*100;
  $("lvPlay").textContent=audio.paused?"▶":"⏸";
- if(lvLoopOn&&lvA!=null&&lvB!=null&&lvB>lvA&&audio.currentTime>=lvB){try{audio.currentTime=lvA}catch(e){}}
 });
 audio.addEventListener("play",()=>$("lvPlay").textContent="⏸");
 audio.addEventListener("pause",()=>$("lvPlay").textContent="▶");
-function lvPushUndo(force){
- const v=$("lyricsText").value,now=Date.now();
- if(lvUndoStack[lvUndoStack.length-1]===v)return;
- if(!force&&now-lvUndoAt<900&&lvUndoStack.length)return;
- lvUndoStack.push(v);if(lvUndoStack.length>60)lvUndoStack.shift();lvUndoAt=now;
-}
-$("lyricsText").addEventListener("beforeinput",()=>lvPushUndo(false));
 $("lyricsText").addEventListener("input",()=>{if(!lvBeatId)return;lvSave()});
-$("lvUndo").onclick=()=>{
- if(!lvUndoStack.length){$("lyricsHint").textContent="Nichts zum Rückgängigmachen.";return}
- $("lyricsText").value=lvUndoStack.pop();lvSave();$("lyricsHint").textContent="Rückgängig gemacht.";
-};
-document.querySelectorAll("#lyricsView [data-sec]").forEach(btn=>btn.onclick=()=>{
- const ta=$("lyricsText");lvPushUndo(true);
- const pos=ta.selectionStart==null?ta.value.length:ta.selectionStart;
- const before=ta.value.slice(0,pos),after=ta.value.slice(pos);
- const pre=before&&!/\n\n$/.test(before)?(before.endsWith("\n")?"\n":"\n\n"):"";
- const ins=pre+btn.dataset.sec+"\n";
- ta.value=before+ins+after;lvSave();
- const np=(before+ins).length;try{ta.focus({preventScroll:true});ta.setSelectionRange(np,np)}catch(e){}
-});
-function fmtT(x){if(!isFinite(x)||x==null)return"–";const m=Math.floor(x/60),s2=Math.floor(x%60);return m+":"+(s2<10?"0":"")+s2}
-function lvLoopUI(){
- $("lvA").textContent=lvA==null?"A setzen":"A · "+fmtT(lvA);
- $("lvB").textContent=lvB==null?"B setzen":"B · "+fmtT(lvB);
- $("lvLoop").textContent=lvLoopOn?"Loop an":"Loop aus";
- $("lvLoop").setAttribute("aria-pressed",lvLoopOn?"true":"false");
- $("lvLoop").classList.toggle("on",lvLoopOn);
-}
-$("lvA").onclick=()=>{lvA=audio.currentTime;if(lvB!=null&&lvB<=lvA)lvB=null;lvLoopUI()};
-$("lvB").onclick=()=>{if(lvA!=null&&audio.currentTime>lvA){lvB=audio.currentTime;lvLoopOn=true}else{$("lyricsHint").textContent="Erst A setzen, dann später B."}lvLoopUI()};
-$("lvLoop").onclick=()=>{if(lvA!=null&&lvB!=null&&lvB>lvA){lvLoopOn=!lvLoopOn}else{lvA=lvB=null;lvLoopOn=false}lvLoopUI()};
 $("lyricsCopy").onclick=async()=>{
+ lvCloseMenu();
  const t=$("lyricsText").value.trim();
- if(!t){$("lyricsHint").textContent="Erst Text schreiben, dann kopieren.";return}
- try{await navigator.clipboard.writeText(t);$("lyricsHint").textContent="Kopiert."}
- catch(e){$("lyricsText").select();$("lyricsHint").textContent="Text ist markiert – jetzt kopieren."}
+ if(!t){lvNote("Kein Text da.");return}
+ try{await navigator.clipboard.writeText(t);lvNote("Kopiert.")}
+ catch(e){$("lyricsText").select();lvNote("Text markiert – kopieren.")}
 };
 $("lvShare").onclick=async()=>{
+ lvCloseMenu();
  const t=$("lyricsText").value.trim();const b=lvBeat();
- if(!t){$("lyricsHint").textContent="Erst Text schreiben, dann teilen.";return}
+ if(!t){lvNote("Kein Text da.");return}
  if(navigator.share){try{await navigator.share({title:(b?b.title+" – ":"")+"Lyrics",text:t})}catch(e){}}
  else $("lyricsCopy").click();
 };
-$("lvDelete").onclick=()=>{if(!$("lyricsText").value.trim()){$("lyricsHint").textContent="Kein Text da.";return}$("lvConfirm").hidden=false};
+$("lvDelete").onclick=()=>{lvCloseMenu();if(!$("lyricsText").value.trim()){lvNote("Kein Text da.");return}$("lvConfirm").hidden=false};
 $("lvDeleteNo").onclick=()=>{$("lvConfirm").hidden=true};
-$("lvDeleteYes").onclick=()=>{lvPushUndo(true);$("lyricsText").value="";$("lvConfirm").hidden=true;lvSave();$("lyricsHint").textContent="Gelöscht. Rückgängig geht noch."};
-function lvRenderList(){
- const box=$("lvList");box.innerHTML="";
- const items=BEATS.filter(b=>lyrics[b.id]&&lyrics[b.id].trim());
- if(!items.length){box.innerHTML='<p class="lvEmpty">Noch keine Texte gespeichert.</p>';return}
- items.forEach(b=>{
-  const btn=document.createElement("button");btn.type="button";btn.className="lvItem"+(b.id===lvBeatId?" cur":"");
-  const first=lyrics[b.id].split(/\n/).map(x=>x.trim()).filter(Boolean)[0]||"";
-  btn.innerHTML="<b></b><span></span>";
-  btn.querySelector("b").textContent=b.title+" · "+lvBarsCount(lyrics[b.id])+" Bars";
-  btn.querySelector("span").textContent=first;
-  btn.onclick=()=>{box.hidden=true;$("lvListBtn").setAttribute("aria-expanded","false");if(b.id!==lvBeatId)toggleBeat(b.id);syncLyrics()};
-  box.appendChild(btn);
- });
-}
-$("lvListBtn").onclick=()=>{const box=$("lvList");const show=box.hidden;if(show)lvRenderList();box.hidden=!show;$("lvListBtn").setAttribute("aria-expanded",show?"true":"false")};
+$("lvDeleteYes").onclick=()=>{$("lyricsText").value="";$("lvConfirm").hidden=true;lvSave();lvNote("Gelöscht.")};
 // Beats sofort beim Laden zeigen, auch falls spaeterer Code haengt
 try{render();renderRecent()}catch(e){}
 
@@ -1267,12 +1230,11 @@ function updatePlayingUI(){
  });
 }
 function microFade(action){
- // Sofort ausführen, keine Wartezeit vor Pause.
- action();
- if(gainNode&&actx){try{gainNode.gain.cancelScheduledValues(actx.currentTime);gainNode.gain.value=+$("volume").value/100}catch(e){}}
+ // Sofort ausführen, keine Wartezeit vor Pause; Gain sicher zuruecksetzen.
+ action();restoreGain(true);
 }
-function cancelPreload(){try{preloadEl.pause();preloadEl.removeAttribute("src");preloadEl.load()}catch(e){}delete preloadEl.dataset.file}
 function startBeat(b){
+ const prevId=current&&current.id;
  if(!current||current.id!==b.id)npDismissedId=null;
  const token=++switchToken;
  if(typeof resetSeek==="function")resetSeek();
@@ -1286,8 +1248,15 @@ function startBeat(b){
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();setLoading(b.id);
  seekUI(0);$("notice").textContent="";
- const src=blobCache.get(b.file)||b.file;if(audio.src!==src&&!audio.src.endsWith(b.file)){audio.src=src}else if(audio.src.endsWith(b.file)&&blobCache.has(b.file)){audio.src=src}else{try{audio.currentTime=0}catch(e){}}
- primedId=b.id;ensureAudioGraph();const p=audio.play();
+ // src nur bei echtem Beatwechsel setzen. Ist der Beat schon geprimed
+ // (Datei oder Blob), NICHT auf die andere Quelle wechseln: das waere
+ // ein Reload mit Stocken. Blob wird nur genutzt, wenn er schon da ist,
+ // bevor der Beat geladen wird.
+ const desired=blobCache.get(b.file)||b.file;
+ const sameSrc=audio.src===desired||audio.src.endsWith(b.file);
+ if(!sameSrc)audio.src=desired;
+ else if(prevId===b.id&&audio.currentTime>0.25){try{audio.currentTime=0}catch(e){}}
+ primedId=b.id;ensureAudioGraph();updateMediaSession(b);const p=audio.play();
  showNowPanel(b);syncPlayer();updatePlayingUI();
  if(p&&p.catch)p.catch(()=>{if(token===switchToken){intendedPlay=false;clearLoading();$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."}});
  preloadAround(b);
@@ -1298,7 +1267,7 @@ function toggleBeat(id){const b=BEATS.find(x=>x.id===id);if(!b)return;saveRecent
    const p=audio.play();syncPlayer();updatePlayingUI();
    if(p&&p.catch)p.catch(()=>{intendedPlay=false;clearLoading()});
    preloadAround(b)}
-  else{intendedPlay=false;clearLoading();microFade(()=>audio.pause())}
+  else{intendedPlay=false;clearLoading();restoreGain(true);audio.pause()}
   syncPlayer();updatePlayingUI();return}
  setLoading(id);startBeat(b)}
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
@@ -1312,18 +1281,18 @@ function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
  const i=current?list.findIndex(b=>b.id===current.id):-1;
  startBeat(list[i<0?(d===1?0:list.length-1):(i+d+list.length)%list.length])}
 $("bigPlay").onclick=()=>{if(current&&current.id)toggleBeat(current.id)};
-audio.onplay=audio.onpause=()=>{syncPlayer();updatePlayingUI()};
-// Seek neu: eigene Leiste, einfach und ohne Zwischenstellen.
-// - Anfassen pausiert den Ton sofort. Ziehen ändert nur die Anzeige,
-//   audio.currentTime wird dabei NICHT gesetzt.
-// - Loslassen/Tippen setzt currentTime exakt einmal auf das Ziel und
-//   spielt sofort weiter, falls vorher gespielt wurde. War vorher
-//   Pause, bleibt es Pause an der Zielstelle.
-// - timeupdate darf Anzeige während Ziehen/Seek nicht überschreiben.
-//   Die Sperre (seekLock) löst sich erst, wenn currentTime nahe am
-//   Ziel ist. Ein spätes seeked mit alter Position ändert nichts und
-//   löst keinen zweiten Seek aus.
-// - Keine Timer, keine Verzögerung, Originaldateien aus beats/.
+audio.onplay=audio.onpause=()=>{try{if("mediaSession" in navigator)navigator.mediaSession.playbackState=audio.paused?"paused":"playing"}catch(e){}syncPlayer();updatePlayingUI()};
+// Seek sauber (iPhone-Safari):
+// - Beim Spulen NIE pause()/play()/load() und NIE src wechseln.
+//   Nur currentTime setzen; der Browser laeuft an der Zielstelle weiter
+//   und resumed bei schwachem Netz selbst, sobald Daten da sind.
+// - Ziehen aendert nur die Anzeige (Ton per Gain kurz stumm, falls der
+//   Web-Audio-Graph laeuft), Loslassen setzt currentTime genau einmal.
+// - Schnelles Mehrfachtippen (+/-5s, Pfeile, Slider) wird 150 ms
+//   gesammelt und als EIN Sprung ausgefuehrt.
+// - Gain-Fade nur, wenn AudioContext wirklich "running" und die Seite
+//   sichtbar ist; sonst kein Fade (Sperrbildschirm/Hintergrund nicht
+//   gefaehrden). Nach "seeked" (oder Sicherheits-Timeout) Gain zurueck.
 const seekEl=$("seek");
 function seekUI(v){
  const dur=isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
@@ -1334,48 +1303,109 @@ function seekUI(v){
  seekEl.setAttribute("aria-valuemax",String(Math.round(dur)));
  seekEl.setAttribute("aria-valuenow",String(Math.round(v)));
  seekEl.setAttribute("aria-valuetext",fmt(v)+" von "+fmt(dur));
+ if(isFinite(audio.duration)&&audio.duration)$("lvSeek").value=v/audio.duration*100;
 }
 function seekArrived(){
  return seekLock!==null&&isFinite(audio.currentTime)&&Math.abs(audio.currentTime-seekLock)<=1.25;
 }
-function finishSeek(){
- const playAfter=seekPlayAfter;seekPlayAfter=false;
- seekLock=null;clearLoading();seekUI(audio.currentTime);
- if(playAfter&&audio.paused){const p=audio.play();if(p&&p.catch)p.catch(()=>{intendedPlay=false;syncPlayer();updatePlayingUI()})}
- if(current&&current.id&&!audio.paused)preloadAround(current);
+function fadeGainOut(){
+ if(!actx||!gainNode||actx.state!=="running"||document.hidden)return false;
+ try{
+  const t=actx.currentTime,g=gainNode.gain;
+  g.cancelScheduledValues(t);g.setValueAtTime(Math.max(g.value,0.0001),t);
+  g.linearRampToValueAtTime(0.0001,t+0.03);
+  seekFaded=true;return true;
+ }catch(e){return false}
 }
-function syncSeekUI(){
- if(seekDrag){seekUI(seekDrag.target);return}
- if(seekLock!==null){
-  if(seekArrived())finishSeek();else seekUI(seekLock);
-  return;
- }
- seekUI(audio.currentTime);
+function restoreGain(instant){
+ if(!seekFaded)return;seekFaded=false;
+ if(!actx||!gainNode)return;
+ try{
+  const t=actx.currentTime,g=gainNode.gain,target=+$("volume").value/100;
+  g.cancelScheduledValues(t);
+  if(instant||actx.state!=="running")g.value=target;
+  else{g.setValueAtTime(Math.max(g.value,0.0001),t);g.linearRampToValueAtTime(Math.max(target,0.0001),t+0.04);if(target===0)g.setValueAtTime(0,t+0.05)}
+ }catch(e){}
 }
 function seekBuffered(v){
  try{for(let i=0;i<audio.buffered.length;i++){if(v>=audio.buffered.start(i)&&v<=audio.buffered.end(i))return true}}catch(e){}
  return false;
 }
+function clampSeek(v){
+ const dur=isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+ return Math.min(Math.max(0,v),dur?Math.max(0,dur-.05):Math.max(0,v));
+}
+function resumeIfIntended(){
+ if(actx&&actx.state!=="running"&&!document.hidden){try{actx.resume()}catch(e){}}
+ if(intendedPlay&&current&&current.id&&audio.paused&&!seekDrag){
+  const p=audio.play();if(p&&p.catch)p.catch(()=>{});
+ }
+}
+function finishSeek(){
+ if(seekSafetyTimer){clearTimeout(seekSafetyTimer);seekSafetyTimer=null}
+ seekLock=null;restoreGain();seekUI(audio.currentTime);
+ if(audio.readyState>=3||!audio.paused)clearLoading();
+ resumeIfIntended();
+ if(current&&current.id&&!audio.paused)preloadAround(current);
+ syncPlayer();updatePlayingUI();
+}
+function syncSeekUI(){
+ if(seekDrag){seekUI(seekDrag.target);return}
+ if(seekPending!==null){seekUI(seekPending);return}
+ if(seekLock!==null){
+  if(seekArrived()&&audio.readyState>=3)finishSeek();else seekUI(seekLock);
+  return;
+ }
+ seekUI(audio.currentTime);
+}
 function resetSeek(){
  if(seekDrag){try{seekEl.releasePointerCapture(seekDrag.id)}catch(e){}}
- seekDrag=null;seekLock=null;seekPlayAfter=false;seekEl.classList.remove("dragging");
+ if(seekTimer){clearTimeout(seekTimer);seekTimer=null}
+ if(seekFadeTimer){clearTimeout(seekFadeTimer);seekFadeTimer=null}
+ if(seekSafetyTimer){clearTimeout(seekSafetyTimer);seekSafetyTimer=null}
+ seekDrag=null;seekLock=null;seekPending=null;seekEl.classList.remove("dragging");
+ restoreGain(true);
 }
-function commitSeek(target,wasPlaying){
- // Exakt ein currentTime-Setzen, sofort.
- seekLock=target;seekUI(target);
- clearPreloadWait();pendingPreload=null;cancelPreload();
- if(current&&blobCache.has(current.file)&&audio.src!==blobCache.get(current.file)){audio.src=blobCache.get(current.file)}
- try{audio.currentTime=target}catch(e){}
- if(wasPlaying){
-  intendedPlay=true;seekPlayAfter=true;
-  if(current&&current.id)setLoading(current.id);
-  if(typeof actx!=="undefined"&&actx&&actx.state==="suspended")actx.resume();
-  // Erst spielen, wenn die Zielstelle wirklich erreicht ist,
-  // sonst hoert man kurz die alte/falsche Stelle.
- }else{seekPlayAfter=false;
-  intendedPlay=false;clearLoading();
- }
+function commitSeek(target,alreadyFaded){
+ if(!current||!current.id)return;
+ target=clampSeek(target);
+ if(seekTimer){clearTimeout(seekTimer);seekTimer=null}
+ if(seekFadeTimer){clearTimeout(seekFadeTimer);seekFadeTimer=null}
+ if(seekSafetyTimer){clearTimeout(seekSafetyTimer);seekSafetyTimer=null}
+ seekPending=null;seekLock=target;seekUI(target);
+ // Hintergrund-Downloads stoppen: die Seek-Range bekommt die Leitung.
+ clearPreloadWait();pendingPreload=null;abortCache(null);
+ const wasPlaying=intendedPlay||!audio.paused;
+ if(wasPlaying&&current&&current.id&&!seekBuffered(target))setLoading(current.id);
+ const doSeek=()=>{
+  seekFadeTimer=null;
+  if(seekLock!==target)return;
+  try{audio.currentTime=target}catch(e){}
+  // Falls "seeked" ausbleibt (schwaches Netz): Gain/UI nicht haengen lassen.
+  seekSafetyTimer=setTimeout(()=>{
+   seekSafetyTimer=null;
+   if(seekLock!==target)return;
+   restoreGain();
+   if(seekArrived()||audio.readyState>=3)finishSeek();
+   else{seekLock=null;if(intendedPlay&&current&&current.id)setLoading(current.id);resumeIfIntended()}
+  },900);
+ };
+ // Kurz ausblenden, dann genau ein currentTime. War Pause, bleibt Pause.
+ if(wasPlaying&&!alreadyFaded&&fadeGainOut())seekFadeTimer=setTimeout(doSeek,30);
+ else doSeek();
  syncPlayer();updatePlayingUI();
+}
+function scheduleSeek(target){
+ if(!current||!current.id||!isFinite(audio.duration)||audio.duration<=0)return;
+ seekPending=clampSeek(target);seekUI(seekPending);
+ if(intendedPlay||!audio.paused)fadeGainOut();
+ if(seekTimer)clearTimeout(seekTimer);
+ seekTimer=setTimeout(()=>{const t=seekPending;if(t!==null)commitSeek(t,seekFaded)},150);
+}
+function requestSeekDelta(delta){
+ if(!current||!current.id||!isFinite(audio.duration)||audio.duration<=0)return;
+ const base=seekPending!==null?seekPending:(seekLock!==null?seekLock:audio.currentTime);
+ scheduleSeek(base+delta);
 }
 function seekPos(e){
  const r=seekEl.getBoundingClientRect();
@@ -1387,13 +1417,14 @@ seekEl.addEventListener("pointerdown",e=>{
  if(seekDrag||!current||!current.id||!isFinite(audio.duration)||audio.duration<=0)return;
  e.preventDefault();
  try{seekEl.focus({preventScroll:true})}catch(err){}
+ if(seekTimer){clearTimeout(seekTimer);seekTimer=null}
+ seekPending=null;seekLock=null;
  const wasPlaying=intendedPlay||!audio.paused;
- seekLock=null;
  seekDrag={id:e.pointerId,target:seekPos(e),wasPlaying};
  try{seekEl.setPointerCapture(e.pointerId)}catch(err){}
  seekEl.classList.add("dragging");
- clearPreloadWait();pendingPreload=null;cancelPreload();
- if(wasPlaying)audio.pause();
+ clearPreloadWait();pendingPreload=null;abortCache(null);
+ if(wasPlaying)fadeGainOut(); // kein pause(): Wiedergabe laeuft weiter
  seekUI(seekDrag.target);syncPlayer();updatePlayingUI();
 });
 seekEl.addEventListener("pointermove",e=>{
@@ -1404,57 +1435,75 @@ seekEl.addEventListener("pointermove",e=>{
 });
 function endSeekDrag(e){
  if(!seekDrag||e.pointerId!==seekDrag.id)return;
- const target=seekDrag.target,wasPlaying=seekDrag.wasPlaying;
+ const target=seekDrag.target;
  seekDrag=null;seekEl.classList.remove("dragging");
  try{seekEl.releasePointerCapture(e.pointerId)}catch(err){}
- commitSeek(target,wasPlaying);
+ commitSeek(target,seekFaded);
 }
 seekEl.addEventListener("pointerup",endSeekDrag);
 seekEl.addEventListener("pointercancel",endSeekDrag);
 seekEl.addEventListener("lostpointercapture",endSeekDrag);
 seekEl.addEventListener("keydown",e=>{
  if(!current||!current.id||!isFinite(audio.duration)||audio.duration<=0)return;
- const base=seekLock!==null?seekLock:audio.currentTime;
+ const base=seekPending!==null?seekPending:(seekLock!==null?seekLock:audio.currentTime);
  let target=null;
  if(e.key==="ArrowRight"||e.key==="ArrowUp")target=base+5;
  else if(e.key==="ArrowLeft"||e.key==="ArrowDown")target=base-5;
  else if(e.key==="Home")target=0;
  else if(e.key==="End")target=audio.duration-.05;
  if(target===null)return;
- e.preventDefault();
- target=Math.min(Math.max(0,target),Math.max(0,audio.duration-.05));
- const wasPlaying=intendedPlay||!audio.paused;
- if(wasPlaying)audio.pause();
- commitSeek(target,wasPlaying);
+ e.preventDefault();scheduleSeek(target);
 });
 audio.addEventListener("playing",()=>{
- if(current)cacheBeat(current);
- if(seekLock!==null){if(seekArrived())finishSeek();return}
- clearLoading();
+ if(seekLock!==null){finishSeek();return}
+ clearLoading();restoreGain();
  if(current&&current.id)preloadAround(current);
 });
 audio.addEventListener("canplay",()=>{
- if(seekLock!==null){if(seekArrived())finishSeek();return}
- if(intendedPlay)clearLoading();
+ if(seekLock!==null&&seekArrived()){finishSeek();return}
+ if(intendedPlay){clearLoading();restoreGain();resumeIfIntended()}
 });
 audio.addEventListener("seeked",()=>{
- if(seekDrag||seekLock===null)return;
- if(seekArrived())finishSeek();
- // Spätes seeked mit alter Position: nichts ändern, kein zweiter Seek.
+ if(seekDrag)return;
+ if(seekLock!==null)finishSeek();
+ else restoreGain();
 });
-audio.addEventListener("pause",()=>{if(!intendedPlay)clearLoading()});
+audio.addEventListener("pause",()=>{if(!intendedPlay){clearLoading();restoreGain(true)}});
 audio.addEventListener("error",()=>{
- intendedPlay=false;resetSeek();clearLoading();
+ // Schwaches Netz: nicht aufgeben, Ladeanzeige zeigen und bei
+ // "online"/"canplay" automatisch weiter. Kein load(), kein src-Wechsel.
+ if(intendedPlay&&current&&current.id){setLoading(current.id);restoreGain(true)}
+ else{resetSeek();clearLoading()}
 },true);
 ["waiting","stalled"].forEach(ev=>audio.addEventListener(ev,()=>{
- clearPreloadWait();pendingPreload=null;cancelPreload();
- if(seekLock!==null&&current&&current.id)setLoading(current.id);
+ clearPreloadWait();pendingPreload=null;abortCache(null);
+ if(intendedPlay&&current&&current.id)setLoading(current.id);
 }));
+window.addEventListener("online",resumeIfIntended);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeIfIntended()});
+window.addEventListener("pageshow",resumeIfIntended);
 audio.ontimeupdate=()=>{syncSeekUI()};
-audio.onloadedmetadata=()=>{if(seekLock!==null){try{audio.currentTime=seekLock}catch(e){}}syncSeekUI()};
+audio.onloadedmetadata=()=>{syncSeekUI()};
 audio.addEventListener("durationchange",()=>{syncSeekUI()});
-audio.onended=()=>{if(!seekDrag&&seekLock===null)step(1)};
-let actx=null,gainNode=null,analyserNode=null,lastVol=100;
+audio.onended=()=>{if(!seekDrag&&seekLock===null&&seekPending===null)step(1)};
+function updateMediaSession(b){
+ try{
+  if(!("mediaSession" in navigator)||!b)return;
+  const cover=BEAT_COVERS[b.title];
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title:b.title,artist:"prod. kayzo"+(b.co?" & "+b.co:""),album:"kayzo Beats",
+   artwork:cover?[{src:cover,sizes:"512x512",type:"image/jpeg"}]:[]
+  });
+  const set=(action,fn)=>{try{navigator.mediaSession.setActionHandler(action,fn)}catch(e){}};
+  set("play",()=>{if(current&&current.id&&audio.paused)toggleBeat(current.id)});
+  set("pause",()=>{intendedPlay=false;restoreGain(true);audio.pause()});
+  set("previoustrack",()=>step(-1));
+  set("nexttrack",()=>step(1));
+  set("seekbackward",d=>requestSeekDelta(-((d&&d.seekOffset)||10)));
+  set("seekforward",d=>requestSeekDelta((d&&d.seekOffset)||10));
+  set("seekto",d=>{if(d&&isFinite(d.seekTime))commitSeek(d.seekTime)});
+ }catch(e){}
+}
 audio.playbackRate=1;
 try{localStorage.removeItem("kayzo-tempo");localStorage.removeItem("kayzo-key")}catch(e){}
 // Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
@@ -1465,14 +1514,15 @@ function ensureAudioGraph(){
    actx=new AC();const src=actx.createMediaElementSource(audio);
    gainNode=actx.createGain();analyserNode=actx.createAnalyser();analyserNode.fftSize=2048;analyserNode.smoothingTimeConstant=.72;analyserNode.minDecibels=-88;analyserNode.maxDecibels=-24;
    src.connect(analyserNode);analyserNode.connect(gainNode);gainNode.connect(actx.destination)}
-  if(actx.state==="suspended")actx.resume();
+  if(actx.state!=="running"){try{actx.resume()}catch(e){}}
+  if(!actx._guard){actx._guard=true;actx.onstatechange=()=>{if(actx.state!=="running"&&intendedPlay&&!document.hidden){try{actx.resume()}catch(e){}}}}
   applyVolume(+$("volume").value);
  }catch(e){/* Fallback: audio.volume */}
 }
 const volIcon=v=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/>'+(v===0?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9.5 5 5m0-5-5 5"/>':v<50?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6"/>':'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/>')+'</svg>';
 function applyVolume(v){
  v=Math.min(100,Math.max(0,v));
- if(gainNode)gainNode.gain.value=v/100;
+ if(gainNode&&!seekFaded)gainNode.gain.value=v/100;
  try{audio.volume=v/100}catch(e){}
  audio.muted=v===0;
  $("volume").style.setProperty("--vol",v+"%");
@@ -1602,7 +1652,6 @@ document.addEventListener("dblclick",function(e){
  e.preventDefault();
 },{passive:false});
 
-document.addEventListener("pointerdown",e=>{const li=e.target.closest&&e.target.closest("[data-id]");if(li){const b=BEATS.find(x=>x.id===+li.dataset.id);if(b)cacheBeat(b)}},{passive:true});
 
 const THEMES=[["gruen","Grün"],["blau","Blau"],["rot","Rot"],["lila","Lila"]];
 function applyTheme(t,sweep){document.documentElement.dataset.theme=t;if(sweep){const sw=document.getElementById("themeSweep");if(sw){sw.classList.remove("run");void sw.offsetWidth;sw.classList.add("run")}}const n=(THEMES.find(x=>x[0]===t)||THEMES[0])[1];const el=document.getElementById("themeName");if(el)el.textContent=n;try{localStorage.setItem("kayzo-theme",t)}catch(e){}}
