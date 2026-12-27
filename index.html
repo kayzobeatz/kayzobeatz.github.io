@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0071-favorites-button">
+<meta name="kayzo-version" content="2026-12-27-0072-tabs-oben">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -443,6 +443,7 @@ li.beat.favBeat{--accent:#ff8a00;--accent2:#ffb02b;--on:#1a0d00}
 body.fav-on #player{--accent:#ff8a00;--accent2:#ffb02b;--on:#1a0d00}
 #tabFav.on{background:#ff8a00;color:#1a0d00}
 @media(max-width:480px){.tabs .tab{font-size:11px;padding:9px 2px}}
+.tabs{position:sticky!important;top:8px;z-index:30}
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
