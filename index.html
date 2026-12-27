@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0241-cover">
+<meta name="kayzo-version" content="2026-12-27-0246-audio">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -993,7 +993,7 @@ function render(){
 </div>
   <a class="dl" href="${b.file}" onclick="trackDownload(${b.id})" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${ICO.heart(fav)}</button></li>`}).join("");
- preloadVisible(list);renderMerk()}
+ renderMerk()}
 function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk").hidden=false;
  $("merkTitle").innerHTML=ICO.heart(true)+"Deine Merkliste ("+items.length+")";
  $("merkList").innerHTML=items.length?items.map((b,i)=>`<li class="merkItem"><span class="mNum" aria-label="Nummer ${i+1}">${i+1}.</span><span class="mTitle"><b>${esc(b.title)}</b>${b.artist?` <span style="color:var(--dim)">· ${esc(b.artist)}</span>`:""} <span style="color:var(--accent)">· ${b.bpm} BPM</span></span>
