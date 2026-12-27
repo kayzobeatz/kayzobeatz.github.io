@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-2040-favcount">
+<meta name="kayzo-version" content="2026-12-27-2041-lyrics-drag">
 <script>window.coverRetry=function(img){var t=+(img.dataset.try||0);if(t<3){img.dataset.try=t+1;var base=img.dataset.src||img.src.split('&r=')[0];img.dataset.src=base;setTimeout(function(){img.src=base+'&r='+(t+1)+'-'+Date.now()},400*(t+1))}else{img.onerror=null;img.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Crect width=%27120%27 height=%27120%27 fill=%27%23101510%27/%3E%3Ctext x=%2760%27 y=%2768%27 font-family=%27Arial%27 font-size=%2728%27 font-weight=%27900%27 fill=%27%2339ff6a%27 text-anchor=%27middle%27%3EK%3C/text%3E%3C/svg%3E'}};window.coverOk=function(img){img.classList.add('coverLoaded')};</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -1216,13 +1216,16 @@ let playerState=window.matchMedia("(min-width:900px)").matches?"mini":"expanded"
 function playerDragTarget(start,dy,vy){vy=vy||0;if(vy<=-0.45&&dy<=-12)return"expanded";if(vy>=0.45&&dy>=12)return"mini";if(dy<=-40)return"expanded";if(dy>=40)return"mini";return start}
 let playerAnimToken=0;
 function playerHeights(){
- const p=$("player"),wasMini=p.classList.contains("player-mini"),wasExp=p.classList.contains("player-expanded"),wasAnim=p.classList.contains("player-anim"),oldH=p.style.height;
- p.classList.remove("player-anim","playerSnap");
+ const p=$("player"),wasMini=p.classList.contains("player-mini"),wasExp=p.classList.contains("player-expanded"),wasAnim=p.classList.contains("player-anim"),wasDrag=p.classList.contains("playerDragging"),oldH=p.style.height,oldPP=p.style.getPropertyValue("--pp");
+ p.classList.remove("player-anim","playerSnap","playerDragging");
  p.style.height="auto";
+ p.style.setProperty("--pp","0");
  p.classList.add("player-mini");p.classList.remove("player-expanded");const miniH=p.offsetHeight;
+ p.style.setProperty("--pp","1");
  p.classList.add("player-expanded");p.classList.remove("player-mini");const expH=p.offsetHeight;
- p.classList.toggle("player-mini",wasMini);p.classList.toggle("player-expanded",wasExp);p.classList.toggle("player-anim",wasAnim);
+ p.classList.toggle("player-mini",wasMini);p.classList.toggle("player-expanded",wasExp);p.classList.toggle("player-anim",wasAnim);p.classList.toggle("playerDragging",wasDrag);
  p.style.height=oldH;
+ if(oldPP)p.style.setProperty("--pp",oldPP);else p.style.removeProperty("--pp");
  return{miniH,expH};
 }
 function playerProgress(h,hs){return hs.expH>hs.miniH?Math.max(0,Math.min(1,(h-hs.miniH)/(hs.expH-hs.miniH))):1}
@@ -1274,10 +1277,17 @@ function setPlayerState(state,fromH){
   if(fromHead&&(playerState!=="mini"||e.target.closest("button,a,input,select,textarea,.dd")))return;
   e.preventDefault();
   const now=performance.now();
-  drag={id:e.pointerId,el:e.currentTarget,y:e.clientY,dy:0,start:playerState,h:p.offsetHeight,curH:p.offsetHeight,moved:false,samples:[{y:e.clientY,t:now}]};
-  p.classList.remove("playerSnap");
-  p.classList.add("playerDragging");
-  p.style.height=drag.h+"px";
+  // Lyrics/Seek/Version schon VOR dem Ziehen ins erweiterte Layout
+  // holen (im Mini per Hoehe 0 + Opacity 0 unsichtbar, aber schon da).
+  // So sind sie beim Ziehen direkt sichtbar und spawnen nicht erst
+  // beim Loslassen.
+  const hs=playerHeights();
+  const startH=Math.max(hs.miniH,Math.min(hs.expH,p.offsetHeight));
+  drag={id:e.pointerId,el:e.currentTarget,y:e.clientY,dy:0,start:playerState,h:startH,curH:startH,hs:hs,moved:false,samples:[{y:e.clientY,t:now}]};
+  p.classList.remove("playerSnap","player-mini");
+  p.classList.add("playerDragging","player-anim","player-expanded");
+  p.style.height=startH+"px";
+  p.style.setProperty("--pp",String(playerProgress(startH,hs)));
   lock(true);
   try{e.currentTarget.setPointerCapture(e.pointerId)}catch(err){}
  }
@@ -1289,9 +1299,11 @@ function setPlayerState(state,fromH){
   const now=performance.now();
   drag.samples.push({y:e.clientY,t:now});
   while(drag.samples.length>2&&now-drag.samples[0].t>120)drag.samples.shift();
-  const minH=120,maxH=window.innerHeight;
-  drag.curH=Math.max(minH,Math.min(maxH,drag.h-drag.dy));
+  // Hoehe und --pp synchron zum Finger: Lyrics wachsen/faden direkt
+  // beim Ziehen mit, nicht erst in der Animation nach dem Loslassen.
+  drag.curH=Math.max(drag.hs.miniH,Math.min(drag.hs.expH,drag.h-drag.dy));
   p.style.height=drag.curH+"px";
+  p.style.setProperty("--pp",String(playerProgress(drag.curH,drag.hs)));
  }
  function end(cancelled){
   return e=>{
@@ -1859,5 +1871,21 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=2007"
 #player #pTitle{font-size:calc(16px + 3px*var(--pp))!important}
 #player .seek{margin-top:calc(4px + 12px*var(--pp))!important}
 #player .controls{align-items:center!important}
+}
+</style><style>/* 2041 lyrics-drag: Lyrics schon vor dem Hochziehen da, im Mini
+   unsichtbar (Hoehe 0), beim Ziehen direkt sichtbar mitwachsend */
+@media(max-width:1023px){
+#player.player-mini:not(.player-anim):not(.playerDragging) .lyricsBar:not([style*="none"]){display:flex!important;max-height:0!important;margin-top:0!important;opacity:0!important;visibility:hidden!important;overflow:hidden!important;pointer-events:none!important}
+#player.playerDragging{overflow:hidden!important;transition:none!important}
+#player.playerDragging .seekbar,#player.player-anim .seekbar{display:grid!important}
+#player.playerDragging #volRow:not([style*="none"]),#player.player-anim #volRow:not([style*="none"]){display:grid!important}
+#player.playerDragging #verRow:not([style*="none"]),#player.player-anim #verRow:not([style*="none"]){display:grid!important}
+#player.playerDragging .lyricsBar:not([style*="none"]),#player.player-anim .lyricsBar:not([style*="none"]){display:flex!important}
+#player.playerDragging .seekbar,#player.playerDragging #volRow,#player.playerDragging #verRow,#player.playerDragging .lyricsBar,
+#player.player-anim .seekbar,#player.player-anim #volRow,#player.player-anim #verRow,#player.player-anim .lyricsBar{overflow:hidden!important;visibility:visible!important;opacity:min(1,calc(var(--pp)*2.5))!important;pointer-events:none!important}
+#player.playerDragging .seekbar,#player.player-anim .seekbar{max-height:calc(var(--pp)*46px)!important;margin-top:calc(var(--pp)*10px)!important}
+#player.playerDragging #volRow,#player.player-anim #volRow{max-height:calc(var(--pp)*46px)!important;margin-top:calc(var(--pp)*14px)!important}
+#player.playerDragging #verRow,#player.player-anim #verRow{max-height:calc(var(--pp)*50px)!important;margin-top:calc(var(--pp)*14px)!important}
+#player.playerDragging .lyricsBar,#player.player-anim .lyricsBar{max-height:calc(var(--pp)*72px)!important;margin-top:calc(var(--pp)*10px)!important;opacity:min(1,calc(var(--pp)*3))!important}
 }
 </style></body></html>
