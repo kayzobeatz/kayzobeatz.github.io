@@ -2,8 +2,8 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0105-player-fixed">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="kayzo-version" content="2026-12-27-0106-overflow-zoom-cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -621,7 +621,7 @@ html{scroll-behavior:auto!important}
 .npCover img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;display:block!important}
 @media(max-width:480px){.pcover{flex-basis:46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}#player.player-expanded .pcover{flex-basis:68px!important;width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important}}
 </style>
-<style>#player{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding-bottom:env(safe-area-inset-bottom)!important}#player .in{box-sizing:border-box!important;max-width:100%}#playerDrag,#lyricsDrag,#seek,#player input[type=range]{touch-action:none!important}html,body{max-width:100%;overflow-x:clip}</style></head><body>
+<style>html,body{width:100%;max-width:100%;overflow-x:clip;touch-action:pan-x pan-y}body{position:relative}main,ul,li.beat,.tabs,.row,.filters,.merk,.prices,.songs{max-width:100%;min-width:0}li.beat{width:100%;box-sizing:border-box}.meta{min-width:0!important;flex:1 1 auto}.dl,.fav{flex:none}img,iframe,canvas,video{max-width:100%}.tab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}input,textarea,select{font-size:16px!important}body::before{width:min(560px,100%)!important;max-width:100%}#liveBg{overflow:hidden;max-width:100%}#player{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding-bottom:env(safe-area-inset-bottom)!important}#player .in{box-sizing:border-box!important;max-width:100%;min-width:0}#playerDrag,#lyricsDrag,#seek,#player input[type=range]{touch-action:none!important}</style></head><body>
 <div id="liveBg" aria-hidden="true"></div>
 <main id="main">
 <header>
@@ -2452,4 +2452,4 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
 </script>
 
 
-<script>["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));document.addEventListener("touchmove",ev=>{if(ev.touches.length>1)ev.preventDefault()},{passive:false});</script></body></html>
+</body></html>
