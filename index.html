@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0116-footer-socials">
+<meta name="kayzo-version" content="2026-12-27-0117-lyrics-vollbild">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -648,7 +648,7 @@ main>section[aria-label="Kontakt"]{padding-bottom:32px}
 .foot{line-height:1.6;margin:0}
 .foot a{vertical-align:middle}
 html{scroll-padding-bottom:560px}
-</style></head><body>
+</style><style>#lyricsDrag,#lyricsBox{display:none!important}#lyricsView{position:fixed;inset:0;height:100dvh;z-index:999;background:#070c08;color:var(--text);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box}#lyricsView[hidden]{display:none!important}.lvHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.lvHead p{font-weight:800;font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lvDone,#lyricsCopy{min-height:44px;border:0;border-radius:999px;background:var(--accent);color:var(--on);font:inherit;font-weight:800;padding:0 18px}#lyricsView #lyricsText{flex:1;min-height:0;height:auto;width:100%;box-sizing:border-box;resize:none;overflow-y:auto;font-size:16px!important;line-height:1.55;border-radius:14px;background:#0b120c;color:var(--text);padding:14px}.lvPlayer{display:flex;align-items:center;gap:8px}.lvPlayer button{min-width:44px;min-height:44px;border-radius:999px;border:0;background:var(--surface2);color:var(--text);font:inherit;font-weight:800}.lvPlayer #lvSeek{flex:1;min-width:0;touch-action:none}body.lyrics-open{overflow:hidden!important}#player{max-height:100dvh;overflow-y:auto}</style></head><body>
 <div id="liveBg" aria-hidden="true"></div>
 <main id="main">
 <header>
@@ -723,11 +723,10 @@ html{scroll-padding-bottom:560px}
 <input type="range" id="volume" aria-label="Lautstärke" min="0" max="100" step="1" value="100"></div>
 <div class="vol" id="verRow"><label>Version</label><div class="dd ddUp" id="pVersionWrap"><button type="button" class="ddBtn verSel" id="pVersionBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Version für diesen Beat wählen"><span class="ddLabel">MP3 Lease</span><svg class="ddChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddMenu" id="pVersionMenu" role="listbox" hidden></div><input type="hidden" id="pVersion" value="MP3 Lease"></div>
 <span class="volpct" id="pVerPrice"></span></div>
-<div id="lyricsDrag" role="button" tabindex="0" aria-label="Lyrics hochziehen für mehr Platz zum Schreiben"><span class="grip" aria-hidden="true"></span><span>Lyrics hochziehen</span></div>
-<div class="lyricsBar" id="lyricsBar"><button id="lyricsBtn" type="button" aria-expanded="false" aria-controls="lyricsBox">Lyrics schreiben</button><span id="lyricsSaved"></span></div>
-<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div id="rhymePanel" hidden style="display:none!important"><div class="lyricsTools"><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button"></button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
+<div class="lyricsBar" id="lyricsBar"><button id="lyricsBtn" type="button">Lyrics schreiben</button><span id="lyricsSaved"></span></div>
 <div id="embed"></div>
 </div></div>
+<div id="lyricsView" hidden role="dialog" aria-modal="true" aria-label="Lyrics schreiben"><div class="lvHead"><p id="lvTitle">Lyrics</p><button id="lvDone" type="button">Fertig</button></div><textarea id="lyricsText" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><div class="lvPlayer"><button type="button" aria-label="Vorheriger Beat" onclick="step(-1)">⏮</button><button type="button" id="lvPlay" aria-label="Abspielen oder Pause">▶</button><button type="button" aria-label="Nächster Beat" onclick="step(1)">⏭</button><input type="range" id="lvSeek" min="0" max="100" value="0" aria-label="Fortschritt"><button type="button" id="lyricsCopy">Kopieren</button></div></div>
 <audio id="audio" preload="auto" playsinline></audio>
 
 <script>
@@ -973,19 +972,18 @@ function hideNowPanel(){$("nowPanel").hidden=true;document.body.classList.remove
 function closeNowPanel(){if(current&&current.id)npDismissedId=current.id;hideNowPanel()}
 $("npFav").onclick=()=>{if(current&&current.id)toggleFav(current.id)};
 $("npLicenses").onclick=e=>{const btn=e.target.closest("[data-npver]");if(!btn||!current||!current.id)return;setVersion(current.id,btn.dataset.npver,true)};
-$("npLyricsBtn").onclick=()=>{if(!lyricsOpen)$("lyricsBtn").click();$("lyricsText").focus({preventScroll:true})};
+$("npLyricsBtn").onclick=()=>openLyrics();
 audio.addEventListener("loadedmetadata",syncNowPanel);
-function syncLyrics(){
- const has=!!(current&&current.id&&lyrics[current.id]&&lyrics[current.id].trim());
- if(current&&current.id)$("lyricsText").value=lyrics[current.id]||"";
- $("lyricsBtn").textContent=lyricsOpen?"Lyrics schließen":(has?"Lyrics öffnen":"Lyrics schreiben");
- $("lyricsBtn").setAttribute("aria-expanded",lyricsOpen?"true":"false");
- $("lyricsBox").hidden=!lyricsOpen;
- if(!lyricsOpen&&typeof setRhymeOpen==="function"&&rhymeOpen)setRhymeOpen(false);
- document.body.classList.toggle("lyrics-open",lyricsOpen);
- $("lyricsSaved").textContent=has?"Gespeichert":"";syncNowPanel();
-}
-$("lyricsBtn").onclick=()=>{lyricsOpen=!lyricsOpen;syncLyrics();if(lyricsOpen)$("lyricsText").focus({preventScroll:true})};
+function syncLyrics(){const has=!!(current&&current.id&&lyrics[current.id]&&lyrics[current.id].trim());if(current&&current.id&&document.activeElement!==$("lyricsText"))$("lyricsText").value=lyrics[current.id]||"";$("lyricsBtn").textContent="Lyrics schreiben";$("lvTitle").textContent=current?current.title:"Lyrics";$("lyricsSaved").textContent=has?"Gespeichert":"";syncNowPanel()}
+function lvSize(){const v=$("lyricsView");if(window.visualViewport){v.style.height=window.visualViewport.height+"px";v.style.top=window.visualViewport.offsetTop+"px"}}
+function openLyrics(){if(!current||!current.id)return;lyricsOpen=true;syncLyrics();$("lyricsView").hidden=false;document.body.classList.add("lyrics-open");lvSize();$("lyricsText").focus({preventScroll:true})}
+function closeLyrics(){lyricsOpen=false;$("lyricsView").hidden=true;document.body.classList.remove("lyrics-open");$("lyricsView").style.height="";$("lyricsView").style.top="";syncLyrics()}
+$("lyricsBtn").onclick=openLyrics;$("lvDone").onclick=closeLyrics;
+if(window.visualViewport){window.visualViewport.addEventListener("resize",lvSize);window.visualViewport.addEventListener("scroll",lvSize)}
+$("lvPlay").onclick=()=>$("bigPlay").click();
+$("lvSeek").addEventListener("input",e=>{if(isFinite(audio.duration)&&audio.duration)audio.currentTime=audio.duration*e.target.value/100});
+audio.addEventListener("timeupdate",()=>{if(isFinite(audio.duration)&&audio.duration)$("lvSeek").value=audio.currentTime/audio.duration*100;$("lvPlay").textContent=audio.paused?"▶":"⏸"});
+audio.addEventListener("play",()=>$("lvPlay").textContent="⏸");audio.addEventListener("pause",()=>$("lvPlay").textContent="▶");
 $("lyricsText").addEventListener("input",e=>{
  if(!current||!current.id)return;
  lyrics[current.id]=e.target.value;syncNowPanel();
@@ -994,7 +992,7 @@ $("lyricsText").addEventListener("input",e=>{
 $("lyricsCopy").onclick=async()=>{
  const t=$("lyricsText").value.trim();
  if(!t){$("lyricsHint").textContent="Erst Text schreiben, dann kopieren.";return}
- try{await navigator.clipboard.writeText(t);$("lyricsHint").textContent="Lyrics kopiert."}
+ try{await navigator.clipboard.writeText(t);$("lyricsHint").textContent="Kopiert."}
  catch(e){$("lyricsText").select();$("lyricsHint").textContent="Text ist markiert – jetzt kopieren."}
 };
 const RHYME_FAMILIES={
@@ -2039,17 +2037,8 @@ if(lyricsH)applyLyricsH(lyricsH,false);
 // oberen Player-Kante, nie an Buttons/Slidern/Select/Lyrics. Hochziehen =
 // erweitert, Runterziehen = Mini (Beat spielt weiter, Cover/Titel/Play/
 // Skip/MP3/Herz bleiben), Antippen schaltet normal -> erweitert -> Mini.
-let playerState="normal";
-function playerDragTarget(start,dy,vy){
- vy=vy||0;
- if(vy<=-0.45&&dy<=-12)return start==="mini"&&dy>-90?"normal":"expanded";
- if(vy>=0.45&&dy>=12)return start==="expanded"&&dy<90?"normal":"mini";
- if(dy<=-140)return "expanded";
- if(dy<=-40)return start==="mini"?"normal":"expanded";
- if(dy>=140)return "mini";
- if(dy>=40)return start==="expanded"?"normal":"mini";
- return start;
-}
+let playerState="expanded";
+function playerDragTarget(start,dy,vy){vy=vy||0;if(vy<=-0.45&&dy<=-12)return"expanded";if(vy>=0.45&&dy>=12)return"mini";if(dy<=-40)return"expanded";if(dy>=40)return"mini";return start}
 function setPlayerState(state,fromH){
  playerState=state;
  const p=$("player");
@@ -2061,7 +2050,7 @@ function setPlayerState(state,fromH){
  document.body.classList.toggle("player-expanded",state==="expanded");
  const h=$("playerDrag");
  h.setAttribute("aria-expanded",state==="expanded"?"true":"false");
- h.setAttribute("aria-label",state==="mini"?"Player hochziehen":state==="expanded"?"Player runterziehen":"Player hoch- oder runterziehen");
+ h.setAttribute("aria-label",state==="mini"?"Player hochziehen":"Player runterziehen");
  if(!startH||p.hidden||window.matchMedia("(min-width:1024px)").matches){p.style.height="";return}
  // Ruhig einrasten: von der gezogenen Hoehe zur Zielhoehe animieren,
  // statt abrupt zu springen. Keine Wartezeit vor der Aktion.
@@ -2078,7 +2067,7 @@ function setPlayerState(state,fromH){
 (function(){
  const handle=$("playerDrag"),p=$("player"),head=p.querySelector(".prow");
  let drag=null;
- const cycle=()=>playerState==="mini"?"normal":playerState==="normal"?"expanded":"mini";
+ const cycle=()=>playerState==="mini"?"expanded":"mini";
  const lock=on=>{document.documentElement.classList.toggle("playerDragLock",on);document.body.classList.toggle("playerDragLock",on)};
  function down(e,fromHead){
   if(window.matchMedia("(min-width:1024px)").matches||drag)return;
@@ -2128,13 +2117,13 @@ function setPlayerState(state,fromH){
  });
  handle.addEventListener("keydown",e=>{
   if(e.key==="Enter"||e.key===" "){e.preventDefault();setPlayerState(cycle(),p.offsetHeight)}
-  if(e.key==="ArrowUp"){e.preventDefault();setPlayerState(playerState==="mini"?"normal":"expanded",p.offsetHeight)}
-  if(e.key==="ArrowDown"){e.preventDefault();setPlayerState(playerState==="expanded"?"normal":"mini",p.offsetHeight)}
+  if(e.key==="ArrowUp"){e.preventDefault();setPlayerState("expanded",p.offsetHeight)}
+  if(e.key==="ArrowDown"){e.preventDefault();setPlayerState("mini",p.offsetHeight)}
  });
 })();
 
-function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
-function closePlayer(){switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();audio.pause();lyricsOpen=false;syncLyrics();current=null;document.body.classList.remove("fav-on");npDismissedId=null;hideNowPanel();setPlayerState("normal",0);$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
+function showPlayer(){$("player").hidden=false;setPlayerState(playerState,0);$("main").classList.add("playing")}
+function closePlayer(){switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();audio.pause();closeLyrics();current=null;document.body.classList.remove("fav-on");npDismissedId=null;hideNowPanel();setPlayerState("expanded",0);$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
 function syncPlayer(){if(!current)return;document.body.classList.toggle("fav-on",[1,2,7].includes(current.id));const fav=favs.includes(current.id);
  $("pFav").innerHTML=ICO.heart(fav);$("pFav").classList.toggle("on",fav);
  $("npFav").innerHTML=ICO.heart(fav);$("npFav").classList.toggle("on",fav);
@@ -2168,7 +2157,7 @@ function startBeat(b){
  if(typeof resetSeek==="function")resetSeek();
  clearPreloadWait();pendingPreload=null;
  stopPreloadExcept(b);intendedPlay=true;
- current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";$("lyricsDrag").style.display="flex";syncLyrics();
+ current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";syncLyrics();
  $("pCover").innerHTML=coverImgs(b);$("pCover").style.display=coverImgs(b)?"flex":"none";
  $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key].filter(Boolean).join(" · ");
  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
@@ -2195,7 +2184,7 @@ function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";
 function playSong(i){const s=SONGS[i];switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();audio.pause();current={title:s.title};hideNowPanel();
  $("pCover").innerHTML="";$("pCover").style.display="none";
  $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
- $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";$("lyricsDrag").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
+ $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
  render()}
 function step(d){const list=queue.length?queue:BEATS;if(!list.length)return;
