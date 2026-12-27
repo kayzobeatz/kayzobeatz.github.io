@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0075-rabatt-merkliste">
+<meta name="kayzo-version" content="2026-12-27-0076-neu-drop-free-road">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -847,7 +847,7 @@ function render(){
  $("list").innerHTML=list.map((b,bi)=>{const cur=current&&current.id===b.id,playing=cur&&!audio.paused,loading=cur&&loadingId===b.id,fav=favs.includes(b.id),h=hue(b.title);
   return `<li class="beat${cur?" cur":""}${[1,2,7].includes(b.id)?" favBeat":""}" data-id="${b.id}"><button class="cover" aria-label="${esc(b.title)} anhören" aria-busy="${loading}" onclick="toggleBeat(${b.id})" onpointerdown="primeBeat(${b.id})" onmouseenter="primeBeat(${b.id})"
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))"><span class="coverImgs">${coverImgs(b,bi)}</span><span class="coverIcon" data-icon="${loading?"loading":playing?"pause":"play"}">${loading?SPIN:playing?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</span></button>
-  <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${BEATS.indexOf(b)<3?'<span class="newBadge">NEU</span>':""}${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
+  <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${[47,1,2].includes(b.id)?'<span class="newBadge">NEU</span>':""}${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
   <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span></p>
 </div>
