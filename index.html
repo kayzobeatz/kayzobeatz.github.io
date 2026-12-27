@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0055-zufall-loop">
+<meta name="kayzo-version" content="2026-12-27-0056-zuletzt-2">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -20,8 +20,8 @@ document.addEventListener("keydown",e=>{
 
 // Zuletzt gehört
 function recentIds(){try{return JSON.parse(localStorage.getItem("kayzo-recent")||"[]")}catch(e){return[]}}
-function renderRecent(){const ids=recentIds().filter(id=>BEATS.some(b=>b.id===id)).slice(0,6);const box=document.getElementById("recent");if(!box)return;box.hidden=!ids.length;document.getElementById("recentList").innerHTML=ids.map(id=>{const b=BEATS.find(x=>x.id===id);return `<button class="chip" style="flex:none" onclick="toggleBeat(${b.id})">${esc(b.title)}</button>`}).join("")}
-function saveRecent(id){try{const ids=[id,...recentIds().filter(x=>x!==id)].slice(0,6);localStorage.setItem("kayzo-recent",JSON.stringify(ids))}catch(e){}renderRecent()}
+function renderRecent(){const ids=recentIds().filter(id=>BEATS.some(b=>b.id===id)).slice(0,2);const box=document.getElementById("recent");if(!box)return;box.hidden=!ids.length;document.getElementById("recentList").innerHTML=ids.map(id=>{const b=BEATS.find(x=>x.id===id);return `<button class="chip" style="flex:none" onclick="toggleBeat(${b.id})">${esc(b.title)}</button>`}).join("")}
+function saveRecent(id){try{const ids=[id,...recentIds().filter(x=>x!==id)].slice(0,2);localStorage.setItem("kayzo-recent",JSON.stringify(ids))}catch(e){}renderRecent()}
 renderRecent();
 
 // Zufall / Loop wie Spotify
@@ -1748,7 +1748,7 @@ function rhymeLexPool(word,allow0815){
  // Komposita aus exakten Nomen-Treffern: mehrsilbig, gleicher Reim-Schwanz
  const compounds=[];
  const NAME_OK=new Set(["rudolf","adolf","rolf","golf","paris","membrane","provinz","silbermöwe","sturmmöwe","lachmöwe","seemöwe","möwe"]);
- const nouns=exact.length<4?exact.filter(x=>/^[A-ZÄÖÜ]/.test(x)&&rhymeNorm(x).length>=4&&rhymeNorm(x).length<=9&&!NAME_OK.has(rhymeNorm(x))).slice(0,6):[];
+ const nouns=exact.length<4?exact.filter(x=>/^[A-ZÄÖÜ]/.test(x)&&rhymeNorm(x).length>=4&&rhymeNorm(x).length<=9&&!NAME_OK.has(rhymeNorm(x))).slice(0,2):[];
  for(const noun of nouns){
   for(const pre of RHYME_PREFIXES.slice(0,48)){
    if(rhymeNorm(noun).startsWith(rhymeNorm(pre)))continue;
