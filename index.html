@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0062-merkliste-link-raus">
+<meta name="kayzo-version" content="2026-12-27-0063-beat-preis-raus">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -838,7 +838,7 @@ function render(){
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))"><span class="coverImgs">${coverImgs(b,bi)}</span><span class="coverIcon" data-icon="${loading?"loading":playing?"pause":"play"}">${loading?SPIN:playing?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</span></button>
   <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${BEATS.indexOf(b)<3?'<span class="newBadge">NEU</span>':""}${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
-  <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${fav?`<span class="mp3">${esc(versionOf(b.id))} · ${versionPrice(versionOf(b.id))} €</span>`:""}</p>
+  <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span></p>
 </div>
   <a class="dl" href="${b.file}" onclick="trackDownload(${b.id})" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${ICO.heart(fav)}</button></li>`}).join("");
