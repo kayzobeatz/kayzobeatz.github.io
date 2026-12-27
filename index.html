@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-2137-rabatt-zeile">
+<meta name="kayzo-version" content="2026-12-27-2146-lyrics-teilen">
 <script>window.coverRetry=function(img){var t=+(img.dataset.try||0);if(t<3){img.dataset.try=t+1;var base=img.dataset.src||img.src.split('&r=')[0];img.dataset.src=base;setTimeout(function(){img.src=base+'&r='+(t+1)+'-'+Date.now()},400*(t+1))}else{img.onerror=null;img.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Crect width=%27120%27 height=%27120%27 fill=%27%23101510%27/%3E%3Ctext x=%2760%27 y=%2768%27 font-family=%27Arial%27 font-size=%2728%27 font-weight=%27900%27 fill=%27%2339ff6a%27 text-anchor=%27middle%27%3EK%3C/text%3E%3C/svg%3E'}};window.coverOk=function(img){img.classList.add('coverLoaded')};</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -857,7 +857,7 @@ if(gateForm)gateForm.onsubmit=function(e){e.preventDefault();if(document.getElem
 <div id="embed"></div>
 </div></div>
 <div id="lyricsView" hidden role="dialog" aria-modal="true" aria-label="Lyrics schreiben">
-<div class="lvHead"><p id="lvTitle">Lyrics</p><span id="lvSaved" aria-live="polite"></span><div class="lvMenuWrap"><button type="button" id="lvMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Mehr">…</button><div id="lvMenu" hidden role="menu"><button type="button" id="lyricsCopy" role="menuitem">Kopieren</button><button type="button" id="lvShare" role="menuitem">Teilen</button><button type="button" id="lvDelete" class="lvDanger" role="menuitem">Löschen</button></div></div><button id="lvDone" type="button">Fertig</button></div>
+<div class="lvHead"><p id="lvTitle">Lyrics</p><span id="lvSaved" aria-live="polite"></span><div class="lvMenuWrap"><button type="button" id="lvMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Mehr">…</button><div id="lvMenu" hidden role="menu"><button type="button" id="lyricsCopy" role="menuitem">Kopieren</button><button type="button" id="lvDelete" class="lvDanger" role="menuitem">Löschen</button></div></div><button id="lvShare" type="button" style="min-height:44px;border:0;border-radius:999px;background:var(--accent);color:var(--on);font:inherit;font-weight:800;padding:0 18px;flex:none">Teilen</button><button id="lvDone" type="button">Fertig</button></div>
 <div id="lvConfirm" hidden><span>Text wirklich löschen?</span><button type="button" id="lvDeleteNo">Abbrechen</button><button type="button" id="lvDeleteYes" class="lvDanger">Ja, löschen</button></div>
 <textarea id="lyricsText" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea>
 <div id="lvRec"><div class="lvRecRow"><button type="button" class="lvRecBtn" id="lvRecBtn">Aufnehmen</button><button type="button" class="lvRecBtn" id="lvRecDel" hidden>Aufnahme löschen</button><span id="lvRecInfo">Idee über den Beat einsingen, nur auf diesem Gerät.</span></div><audio id="lvRecAudio" controls hidden></audio></div>
@@ -1196,11 +1196,12 @@ $("lyricsCopy").onclick=async()=>{
  catch(e){$("lyricsText").select();lvNote("Text markiert – kopieren.")}
 };
 $("lvShare").onclick=async()=>{
- lvCloseMenu();
  const t=$("lyricsText").value.trim();const b=lvBeat();
  if(!t){lvNote("Kein Text da.");return}
- if(navigator.share){try{await navigator.share({title:(b?b.title+" – ":"")+"Lyrics",text:t})}catch(e){}}
- else $("lyricsCopy").click();
+ const head=b?[b.title,(b.bpm?b.bpm+" BPM":""),(b.key||""),"prod. by kayzo"].filter(Boolean).join(" · "):"prod. by kayzo";
+ const text=head+"\n\n"+t;
+ if(navigator.share){try{await navigator.share({title:b?b.title:"Lyrics",text})}catch(e){}}
+ else{try{await navigator.clipboard.writeText(text);const btn=$("lvShare");btn.textContent="Kopiert";setTimeout(()=>btn.textContent="Teilen",1500)}catch(e){lvNote("Kopieren nicht möglich.")}}
 };
 $("lvDelete").onclick=()=>{lvCloseMenu();if(!$("lyricsText").value.trim()){lvNote("Kein Text da.");return}$("lvConfirm").hidden=false};
 $("lvDeleteNo").onclick=()=>{$("lvConfirm").hidden=true};
