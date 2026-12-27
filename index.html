@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0117-lyrics-vollbild">
+<meta name="kayzo-version" content="2026-12-27-0118-player-infos">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -648,7 +648,7 @@ main>section[aria-label="Kontakt"]{padding-bottom:32px}
 .foot{line-height:1.6;margin:0}
 .foot a{vertical-align:middle}
 html{scroll-padding-bottom:560px}
-</style><style>#lyricsDrag,#lyricsBox{display:none!important}#lyricsView{position:fixed;inset:0;height:100dvh;z-index:999;background:#070c08;color:var(--text);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box}#lyricsView[hidden]{display:none!important}.lvHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.lvHead p{font-weight:800;font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lvDone,#lyricsCopy{min-height:44px;border:0;border-radius:999px;background:var(--accent);color:var(--on);font:inherit;font-weight:800;padding:0 18px}#lyricsView #lyricsText{flex:1;min-height:0;height:auto;width:100%;box-sizing:border-box;resize:none;overflow-y:auto;font-size:16px!important;line-height:1.55;border-radius:14px;background:#0b120c;color:var(--text);padding:14px}.lvPlayer{display:flex;align-items:center;gap:8px}.lvPlayer button{min-width:44px;min-height:44px;border-radius:999px;border:0;background:var(--surface2);color:var(--text);font:inherit;font-weight:800}.lvPlayer #lvSeek{flex:1;min-width:0;touch-action:none}body.lyrics-open{overflow:hidden!important}#player{max-height:100dvh;overflow-y:auto}</style></head><body>
+</style><style>#lyricsDrag,#lyricsBox{display:none!important}#lyricsView{position:fixed;inset:0;height:100dvh;z-index:999;background:#070c08;color:var(--text);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box}#lyricsView[hidden]{display:none!important}.lvHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.lvHead p{font-weight:800;font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lvDone,#lyricsCopy{min-height:44px;border:0;border-radius:999px;background:var(--accent);color:var(--on);font:inherit;font-weight:800;padding:0 18px}#lyricsView #lyricsText{flex:1;min-height:0;height:auto;width:100%;box-sizing:border-box;resize:none;overflow-y:auto;font-size:16px!important;line-height:1.55;border-radius:14px;background:#0b120c;color:var(--text);padding:14px}.lvPlayer{display:flex;align-items:center;gap:8px}.lvPlayer button{min-width:44px;min-height:44px;border-radius:999px;border:0;background:var(--surface2);color:var(--text);font:inherit;font-weight:800}.lvPlayer #lvSeek{flex:1;min-width:0;touch-action:none}body.lyrics-open{overflow:hidden!important}#player{max-height:100dvh;overflow-y:auto}</style><style>#pInfo{margin:2px 0 0;font-size:12px;line-height:1.35;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pInfo b{color:var(--accent);font-weight:800}</style></head><body>
 <div id="liveBg" aria-hidden="true"></div>
 <main id="main">
 <header>
@@ -713,7 +713,7 @@ html{scroll-padding-bottom:560px}
 <div id="playerDrag" role="button" tabindex="0" aria-label="Player hoch- oder runterziehen" aria-expanded="false"><span class="grip" aria-hidden="true"></span></div>
 <div class="prow">
 <div class="pcover" id="pCover" aria-hidden="true"></div>
-<div class="pmeta"><p id="pTitle" style="font-weight:700"></p><p id="pSub" style="color:var(--dim);font-size:12px"></p><p id="pUsed" class="used" hidden></p></div>
+<div class="pmeta"><p id="pTitle" style="font-weight:700"></p><p id="pSub" style="color:var(--dim);font-size:12px"></p><p id="pInfo"></p><p id="pUsed" class="used" hidden></p></div>
 <a class="dl" id="pDl" href="#" download aria-label="Beat MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
 <button class="fav" id="pFav" aria-label="Merken"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
 <button class="icon" aria-label="Player schließen" onclick="closePlayer()"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -2159,7 +2159,7 @@ function startBeat(b){
  stopPreloadExcept(b);intendedPlay=true;
  current=b;$("embed").innerHTML="";$("seekRow").style.display="block";$("volRow").style.display="grid";$("verRow").style.display="grid";$("lyricsBar").style.display="flex";syncLyrics();
  $("pCover").innerHTML=coverImgs(b);$("pCover").style.display=coverImgs(b)?"flex":"none";
- $("pTitle").textContent=b.title;$("pSub").textContent=[b.artist,b.bpm+" BPM",b.key].filter(Boolean).join(" · ");
+ $("pTitle").textContent=b.title;$("pSub").textContent=b.artist||"";$("pInfo").innerHTML="<b>"+b.bpm+" BPM</b> &nbsp;"+b.key+" &nbsp;·&nbsp; prod. kayzo"+(b.co?" & "+b.co:"");
  if(b.usedIn){$("pUsed").innerHTML=`<a href="${b.usedUrl}" target="_blank" rel="noreferrer">${ICO.spotify}Benutzt in: ${esc(b.usedIn)}</a>`;$("pUsed").hidden=false}
  else{$("pUsed").innerHTML="";$("pUsed").hidden=true}
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
@@ -2183,7 +2183,7 @@ function toggleBeat(id){const b=BEATS.find(x=>x.id===id);if(!b)return;saveRecent
 function playBeatByTitle(t){const b=BEATS.find(x=>x.title===t);if(b){cat="beat";startBeat(b)}}
 function playSong(i){const s=SONGS[i];switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();audio.pause();current={title:s.title};hideNowPanel();
  $("pCover").innerHTML="";$("pCover").style.display="none";
- $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pUsed").innerHTML="";$("pUsed").hidden=true;
+ $("pTitle").textContent=s.title;$("pSub").textContent=s.artist+" · Beat: "+s.beat;$("pInfo").innerHTML="";$("pUsed").innerHTML="";$("pUsed").hidden=true;
  $("seekRow").style.display="none";$("volRow").style.display="none";$("verRow").style.display="none";$("lyricsBar").style.display="none";lyricsOpen=false;syncLyrics();$("pDl").hidden=true;showPlayer();
  $("embed").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.spotify}" title="${esc(s.title)} auf Spotify anhören" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>`;
  render()}
