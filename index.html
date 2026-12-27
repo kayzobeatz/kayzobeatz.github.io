@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0074-beatnamen-neon">
+<meta name="kayzo-version" content="2026-12-27-0075-rabatt-merkliste">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -860,7 +860,7 @@ function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk")
  <button aria-label="${esc(b.title)} entfernen" onclick="toggleFav(${b.id})" style="color:var(--dim);padding:0 8px">${ICO.close}</button>
  <select class="verSel" aria-label="Version für ${esc(b.title)} wählen" onchange="setVersion(${b.id},this.value)">${versionOptions(b.id)}</select></li>`).join(""):`<li style="color:var(--dim)">Noch leer – tippe unten bei einem Beat auf das Herz, dann erscheint er hier.</li>`;
  const total=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);
- $("merkTotal").innerHTML=items.length?`Gesamt: <b>${total} €</b>`:""}
+ $("merkTotal").innerHTML=items.length?(()=>{const r=items.length>=5?.15:items.length>=3?.10:0;const end=Math.round(total*(1-r));return r?`Gesamt: <s>${total} €</s> <b>${end} €</b> <span style="color:var(--accent)">(${r*100}% Rabatt ab ${items.length>=5?5:3} Beats)</span>`:`Gesamt: <b>${total} €</b>`})():""}
 function saveFavs(){try{localStorage.setItem("kayzo-favs",JSON.stringify(favs))}catch(e){}}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
  saveFavs();render();syncPlayer()}
@@ -871,7 +871,7 @@ function setVersion(id,version,fromPlayer){if(!VERSIONS.some(v=>v[0]===version))
  render();syncPlayer()}
 async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
  if(!items.length){$("notice").textContent="Noch nichts zu kopieren: erst Herz bei einem Beat tippen, dann Version wählen.";return}
- const total=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);
+ const raw=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);const r=items.length>=5?.15:items.length>=3?.10:0;const total=Math.round(raw*(1-r));
  const text="Yo kayzo, ich feier diese Beats:\n"+items.map((b,i)=>`${i+1}. ${b.title}${b.artist?" ("+b.artist+")":""} – ${b.bpm} BPM, ${b.key} – Version: ${versionOf(b.id)} (${versionPrice(versionOf(b.id))} €)${b.usedIn?" (benutzt in "+b.usedIn+")":""}`).join("\n")+`\nGesamt: ${total} €\nGeht das so klar?`;
  try{await navigator.clipboard.writeText(text);$("notice").textContent="Nachricht kopiert. Jetzt DM an @kayz01x öffnen, Nachricht einfügen und senden."}
  catch(e){$("notice").textContent="Kopieren ging nicht – bitte nochmal auf „Nachricht kopieren“ tippen."}}
