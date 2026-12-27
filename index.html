@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0070-thema-bleibt">
+<meta name="kayzo-version" content="2026-12-27-0071-favorites-button">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -441,6 +441,8 @@ html,body{touch-action:pan-y}
 li.beat.favBeat .bpm{color:#ff8a00}
 li.beat.favBeat{--accent:#ff8a00;--accent2:#ffb02b;--on:#1a0d00}
 body.fav-on #player{--accent:#ff8a00;--accent2:#ffb02b;--on:#1a0d00}
+#tabFav.on{background:#ff8a00;color:#1a0d00}
+@media(max-width:480px){.tabs .tab{font-size:11px;padding:9px 2px}}
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
@@ -609,7 +611,7 @@ html{scroll-behavior:auto!important}
 
 <section id="spotify" aria-label="Songs auf Spotify"><h2><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>Songs auf Spotify</h2><p class="sub">Releases mit kayzo Beats – direkt anhören.</p><div class="songs" id="songs"></div></section>
 
-<nav class="tabs" aria-label="Kategorien"><button class="tab on" id="tabBeat"></button><button class="tab" id="tabSong"><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>Songs auf Spotify (3)</button></nav>
+<nav class="tabs" aria-label="Kategorien"><button class="tab on" id="tabBeat"></button><button class="tab" id="tabSong"><svg class="ico" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.34-1.46c4.57-1.04 8.48-.6 11.67 1.34.34.21.45.68.25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.67 13.49 1.6.44.27.58.85.31 1.29zm.11-3.4C15.27 8.4 8.94 8.13 5.3 9.24a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.06-.95 15.45 1.65a1.13 1.13 0 0 1-1 2.02z"/></svg>Songs auf Spotify (3)</button><button class="tab" id="tabFav">Kayzos Favorites</button></nav>
 <div class="row"><input type="search" id="search" aria-label="Suchen" placeholder="Beat, Type, BPM (z. B. 130), Tonart suchen …">
 <select id="sort" aria-label="Sortieren">
 <option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option>
@@ -808,14 +810,14 @@ $("keySel").onchange=e=>{keyF=e.target.value;render()};$("coSel").onchange=e=>{c
 $("search").oninput=render;$("sort").onchange=render;
 $("filterBtn").onclick=()=>{const f=$("filters");f.hidden=!f.hidden;$("filterBtn").setAttribute("aria-expanded",!f.hidden);const chev=$("filterBtn").querySelector(".chev");if(chev)chev.classList.toggle("up",!f.hidden)};
 $("favBtn").onclick=()=>{onlyFavs=!onlyFavs;render()};
-$("tabBeat").onclick=()=>{cat="beat";render()};$("tabSong").onclick=()=>{cat="song";render()};
+$("tabBeat").onclick=()=>{cat="beat";render()};$("tabSong").onclick=()=>{cat="song";render()};$("tabFav").onclick=()=>{cat="fav";render()};
 $("reset").onclick=resetFilters;
 function resetFilters(){typeF="";bpmF="all";keyF="";coF="";onlyFavs=false;$("search").value="";$("keySel").value="";$("coSel").value="";render()}
 
 function matches(b,q){const hay=[b.title,b.artist,b.co,b.key,b.key.replace(/\s*minor/i,"m"),b.usedIn,b.bpm+" "+b.bpm+"bpm bpm"].join(" ").toLowerCase();
  return q.toLowerCase().split(/\s+/).filter(Boolean).every(t=>{const m=t.match(/^(\d{2,3})(?:bpm)?$/);return m&&t.length<=6?b.bpm===+m[1]||hay.includes(t):hay.includes(t)})}
 function visible(){const q=$("search").value.trim(),range=RANGES.find(r=>r[0]===bpmF);
- let list=BEATS.filter(b=>(!q||matches(b,q))&&(!typeF||types(b.artist).some(t=>t.toLowerCase()===typeF.toLowerCase()))
+ let list=BEATS.filter(b=>(cat!=="fav"||[1,2,7].includes(b.id))&&(!q||matches(b,q))&&(!typeF||types(b.artist).some(t=>t.toLowerCase()===typeF.toLowerCase()))
   &&range[2](b.bpm)&&(!keyF||b.key===keyF)&&(!coF||b.co.toLowerCase().includes(coF.toLowerCase()))&&(!onlyFavs||favs.includes(b.id)));
  const s=$("sort").value;
  list.sort((a,b)=>s==="oldest"?b.order-a.order:s==="nameAsc"?a.title.localeCompare(b.title,"de"):s==="nameDesc"?b.title.localeCompare(a.title,"de")
@@ -823,7 +825,7 @@ function visible(){const q=$("search").value.trim(),range=RANGES.find(r=>r[0]===
   :s==="key"?a.key.localeCompare(b.key,"de")||a.title.localeCompare(b.title,"de"):a.order-b.order);
  return list}
 function render(){
- $("tabBeat").classList.toggle("on",cat==="beat");$("tabSong").classList.toggle("on",cat==="song");
+ $("tabBeat").classList.toggle("on",cat==="beat");$("tabSong").classList.toggle("on",cat==="song");$("tabFav").classList.toggle("on",cat==="fav");
  document.querySelectorAll("#typeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.t===typeF));
  document.querySelectorAll("#bpmChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.b===bpmF));
  const active=[typeF,keyF,coF,bpmF!=="all"?bpmF:"",onlyFavs?"f":""].filter(Boolean).length;
