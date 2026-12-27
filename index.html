@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0096-discord">
+<meta name="kayzo-version" content="2026-12-27-0097-reimhelfer-raus">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -685,7 +685,7 @@ html{scroll-behavior:auto!important}
 <span class="volpct" id="pVerPrice"></span></div>
 <div id="lyricsDrag" role="button" tabindex="0" aria-label="Lyrics hochziehen für mehr Platz zum Schreiben"><span class="grip" aria-hidden="true"></span><span>Lyrics hochziehen</span></div>
 <div class="lyricsBar" id="lyricsBar"><button id="lyricsBtn" type="button" aria-expanded="false" aria-controls="lyricsBox">Lyrics schreiben</button><span id="lyricsSaved"></span></div>
-<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><button id="rhymeToggle" type="button" aria-expanded="false" aria-controls="rhymePanel">Reim-Helfer öffnen</button><div id="rhymePanel" hidden><div class="lyricsTools"><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button">Reime finden</button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
+<div id="lyricsBox" hidden><textarea id="lyricsText" rows="5" placeholder="Hier direkt deinen Text auf den Beat schreiben …" aria-label="Lyrics zu diesem Beat schreiben"></textarea><div class="lyricsActions"><span id="lyricsHint">Wird automatisch auf diesem Handy gespeichert.</span><button id="lyricsCopy" type="button">Lyrics kopieren</button></div><div id="rhymePanel" hidden><div class="lyricsTools"><input id="rhymeWord" type="text" placeholder="z. B. Nacht, Herz, Straße" aria-label="Wort für Reime" autocomplete="off"><button id="rhymeBtn" type="button"></button></div><div id="rhymeOut" aria-live="polite"></div></div></div>
 <div id="embed"></div>
 </div></div>
 <audio id="audio" preload="auto" playsinline></audio>
@@ -1363,7 +1363,7 @@ function rhymeClean(list,word,allow0815){const w=rhymeNorm(word);const tail=rhym
 function rhymeNorm(w){return w.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/ß/g,"ss")}
 // Nur die besten 4 Reime zeigen, davon mindestens 2 mehrsilbig.
 // Reihenfolge der Listen = kuratierte Qualitaet (beste zuerst).
-// Nochmal "Reime finden" druecken = neue Vorschlaege: Es kommen die
+// Nochmal "" druecken = neue Vorschlaege: Es kommen die
 // naechsten 4 aus der Liste, ohne Wiederholung, bis sie durch ist –
 // danach startet eine neue Runde (nicht direkt dieselben wie zuletzt).
 function rhymeSyllables(x){const m=rhymeNorm(x).replace(/y/g,"i").match(/[aeiouäöü]+/g);return m?m.length:0}
@@ -1382,7 +1382,7 @@ function rhymeBatchAt(pool,offset){
  return idx.sort((a,b)=>a-b).map(i=>pool[i]);
 }
 
-// Universelle Reim-Engine: fuer JEDES Wort Reime finden, nicht nur fuer
+// Universelle Reim-Engine: fuer JEDES Wort , nicht nur fuer
 // die kuratierten Familien. Stufen: 1) kuratierte Familien (beste Qualitaet),
 // 2) grosses deutsches + englisches Rap-Lexikon mit exaktem Reim-Schwanz,
 // 3) Komposita aus exakten Treffern (mehrsilbig), 4) Assonanz/Slant-Reime
@@ -1892,7 +1892,7 @@ function showRhymes(advance){
   out.appendChild(b);
  });
 }
-// "Reime finden" druecken = neue Vorschlaege (naechste 4, keine Wiederholung)
+// "" druecken = neue Vorschlaege (naechste 4, keine Wiederholung)
 $("rhymeBtn").onclick=()=>{showRhymes(true);$("rhymeWord").blur()};
 $("rhymeWord").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showRhymes(true);$("rhymeWord").blur()}});
 // Reim-Helfer ist eingeklappt und oeffnet nur per Anklicken – nicht automatisch.
@@ -1900,7 +1900,7 @@ $("rhymeWord").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefau
 function setRhymeOpen(open){
  rhymeOpen=open;
  $("rhymePanel").hidden=!open;
- $("rhymeToggle").textContent=open?"Reim-Helfer schließen":"Reim-Helfer öffnen";
+ $("rhymeToggle").textContent=open?"Reim-Helfer schließen":"";
  $("rhymeToggle").setAttribute("aria-expanded",open?"true":"false");
  if(open)showRhymes(false);
 }
