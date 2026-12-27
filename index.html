@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0039-theme-gegenfarben">
+<meta name="kayzo-version" content="2026-12-27-0040-theme-ohne-weiss-langsam">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -381,9 +381,9 @@ body.lyrics-open #player{max-height:100dvh;overflow-y:auto;overscroll-behavior:c
 
 /* Theme-Wechsel live */
 #themeSweep{position:fixed;inset:0;z-index:999;pointer-events:none;background:linear-gradient(100deg,transparent 0%,var(--accent) 45%,var(--accent2,var(--accent)) 55%,transparent 100%);opacity:0;transform:translateX(-110%)}
-#themeSweep.run{animation:themeSweep .7s ease-out}
+#themeSweep.run{animation:themeSweep 3s ease-out}
 @keyframes themeSweep{0%{opacity:0;transform:translateX(-110%)}25%{opacity:.45}100%{opacity:0;transform:translateX(110%)}}
-body,.card,#player,.tabs,button{transition:background-color .6s ease,color .6s ease,border-color .6s ease!important}
+body,.card,#player,.tabs,button{transition:background-color 3s ease,color 3s ease,border-color 3s ease!important}
 #themeBtn{float:right;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
 #themeBtn .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);flex:none}
 html[data-theme="blau"]{--terms:#ff8a00;--terms2:#ffb02b;--terms-text:#ffe3c2;--ice:#2bffb0;--ice2:#00e5a0;--ice-on:#022b1c;--bg:#04070f;--surface:rgba(10,16,30,.92);--surface2:rgba(16,26,48,.94);--dim:#a9bde0;--border:#1d2f52;--accent:#2b8cff;--on:#02142b;--accent2:#5aa8ff}
@@ -2373,9 +2373,9 @@ document.addEventListener("dblclick",function(e){
 
 document.addEventListener("pointerdown",e=>{const li=e.target.closest&&e.target.closest("[data-id]");if(li){const b=BEATS.find(x=>x.id===+li.dataset.id);if(b)cacheBeat(b)}},{passive:true});
 
-const THEMES=[["gruen","Grün"],["blau","Blau"],["rot","Rot"],["lila","Lila"],["hell","Hell"]];
+const THEMES=[["gruen","Grün"],["blau","Blau"],["rot","Rot"],["lila","Lila"]];
 function applyTheme(t,sweep){document.documentElement.dataset.theme=t;if(sweep){const sw=document.getElementById("themeSweep");if(sw){sw.classList.remove("run");void sw.offsetWidth;sw.classList.add("run")}}const n=(THEMES.find(x=>x[0]===t)||THEMES[0])[1];const el=document.getElementById("themeName");if(el)el.textContent=n;try{localStorage.setItem("kayzo-theme",t)}catch(e){}}
-applyTheme(document.documentElement.dataset.theme||"gruen");
+applyTheme(THEMES.some(x=>x[0]===document.documentElement.dataset.theme)?document.documentElement.dataset.theme:"gruen");
 setInterval(()=>{if(document.hidden)return;const cur=document.documentElement.dataset.theme||"gruen";const i=THEMES.findIndex(x=>x[0]===cur);applyTheme(THEMES[(i+1)%THEMES.length][0],true)},16000);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
