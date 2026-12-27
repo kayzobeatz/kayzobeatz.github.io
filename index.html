@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-1600-monde">
+<meta name="kayzo-version" content="2026-12-27-1633-artist-az">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -977,14 +977,14 @@ $("prices").innerHTML=PRICES.map(p=>`<li class="price"><span>${p[0]}</span><b>${
 buildDD("pVersionMenu","pVersionBtn",VERSIONS.map(v=>[v[0],v[0]]),v=>{$("pVersion").value=v;if(current&&current.id)setVersion(current.id,v,true)});
 
 const typeMap=new Map();BEATS.forEach(b=>types(b.artist).forEach(t=>typeMap.set(t,(typeMap.get(t)||0)+1)));
-$("typeChips").innerHTML=`<button class="chip on" data-t="">Alle</button>`+[...typeMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"de"))
+$("typeChips").innerHTML=`<button class="chip on" data-t="">Alle</button>`+[...typeMap.entries()].sort((a,b)=>a[0].localeCompare(b[0],"de"))
  .map(([n,c])=>`<button class="chip" data-t="${esc(n)}">${esc(n)} (${c})</button>`).join("");
 $("typeChips").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;typeF=typeF===b.dataset.t?"":b.dataset.t;render()};
 $("bpmChips").innerHTML=RANGES.map(r=>`<button class="chip${r[0]==="all"?" on":""}" data-b="${r[0]}">${r[1]}</button>`).join("");
 $("bpmChips").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;bpmF=b.dataset.b;render()};
 buildDD("keyMenu","keyBtn",[["","Alle Tonarten"],...[...new Set(BEATS.map(b=>b.key))].sort().map(k=>[k,k])],v=>{keyF=v;$("keySel").value=v;render()});
 buildDD("coMenu","coBtn",[["","Alle Co-Producer"],...[...new Set(BEATS.flatMap(b=>b.co.split(/\s*&\s*/).filter(Boolean)))].sort().map(k=>[k,k])],v=>{coF=v;$("coSel").value=v;render()});
-$("search").oninput=render;const SORTS=[["newest","Neueste zuerst"],["oldest","Älteste zuerst"],["bpmAsc","BPM: langsam bis schnell"],["bpmDesc","BPM: schnell bis langsam"],["key","Tonart A–Z"],["nameAsc","Name A–Z"],["nameDesc","Name Z–A"]];$("sortMenu").innerHTML=SORTS.map(x=>`<button type="button" data-v="${x[0]}">${x[1]}</button>`).join("");$("sortBtn").onclick=()=>{$("sortMenu").hidden=!$("sortMenu").hidden};$("sortMenu").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("sort").value=b.dataset.v;$("sortBtn").textContent=b.textContent;$("sortMenu").hidden=true;render()});
+$("search").oninput=render;const SORTS=[["newest","Neueste zuerst"],["oldest","Älteste zuerst"],["bpmAsc","BPM: langsam bis schnell"],["bpmDesc","BPM: schnell bis langsam"],["key","Tonart A–Z"],["artistAsc","Type / Artist A–Z"],["nameAsc","Name A–Z"],["nameDesc","Name Z–A"]];$("sortMenu").innerHTML=SORTS.map(x=>`<button type="button" data-v="${x[0]}">${x[1]}</button>`).join("");$("sortBtn").onclick=()=>{$("sortMenu").hidden=!$("sortMenu").hidden};$("sortMenu").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("sort").value=b.dataset.v;$("sortBtn").textContent=b.textContent;$("sortMenu").hidden=true;render()});
 $("filterBtn").onclick=()=>{const f=$("filters");f.hidden=!f.hidden;$("filterBtn").setAttribute("aria-expanded",!f.hidden);const chev=$("filterBtn").querySelector(".chev");if(chev)chev.classList.toggle("up",!f.hidden)};
 $("favBtn").onclick=()=>{onlyFavs=!onlyFavs;render()};
 $("tabBeat").onclick=()=>{cat="beat";render()};$("tabSong").onclick=()=>{cat="song";render()};$("tabFav").onclick=()=>{cat="fav";render()};
@@ -999,7 +999,7 @@ function visible(){const q=$("search").value.trim(),range=RANGES.find(r=>r[0]===
  const s=$("sort").value;
  list.sort((a,b)=>s==="oldest"?b.order-a.order:s==="nameAsc"?a.title.localeCompare(b.title,"de"):s==="nameDesc"?b.title.localeCompare(a.title,"de")
   :s==="bpmAsc"?a.bpm-b.bpm||a.title.localeCompare(b.title,"de"):s==="bpmDesc"?b.bpm-a.bpm||a.title.localeCompare(b.title,"de")
-  :s==="key"?a.key.localeCompare(b.key,"de")||a.title.localeCompare(b.title,"de"):a.order-b.order);
+  :s==="artistAsc"?(a.artist||"ZZZ").localeCompare(b.artist||"ZZZ","de")||a.title.localeCompare(b.title,"de"):s==="key"?a.key.localeCompare(b.key,"de")||a.title.localeCompare(b.title,"de"):a.order-b.order);
  return list}
 function render(){
  $("tabBeat").classList.toggle("on",cat==="beat");$("tabSong").classList.toggle("on",cat==="song");$("tabFav").classList.toggle("on",cat==="fav");
