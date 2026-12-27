@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-2149-struktur">
+<meta name="kayzo-version" content="2026-12-27-2152-struktur2">
 <script>window.coverRetry=function(img){var t=+(img.dataset.try||0);if(t<3){img.dataset.try=t+1;var base=img.dataset.src||img.src.split('&r=')[0];img.dataset.src=base;setTimeout(function(){img.src=base+'&r='+(t+1)+'-'+Date.now()},400*(t+1))}else{img.onerror=null;img.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Crect width=%27120%27 height=%27120%27 fill=%27%23101510%27/%3E%3Ctext x=%2760%27 y=%2768%27 font-family=%27Arial%27 font-size=%2728%27 font-weight=%27900%27 fill=%27%2339ff6a%27 text-anchor=%27middle%27%3EK%3C/text%3E%3C/svg%3E'}};window.coverOk=function(img){img.classList.add('coverLoaded')};</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -1212,7 +1212,7 @@ let secToken=0;
 async function analyzeSections(b){
  const token=++secToken,box=$("sections");box.style.display="none";box.innerHTML="";
  if(!b||!b.bpm||!b.file)return;
- const key="kayzo-sections-"+b.id;
+ const key="kayzo-sections2-"+b.id;
  try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&saved.length){showSections(b,saved);return}}catch(e){}
  const run=async()=>{
   try{
@@ -1226,13 +1226,13 @@ async function analyzeSections(b){
    const norm=feats.map(f=>[(f[0]-mean[0])/sd[0],(f[1]-mean[1])/sd[1]]),scores=[];
    for(let t=bar*4;t<dur-bar*2;t+=bar*4){const idx=Math.floor(t/.5);const avg=a=>a.reduce((s,f)=>[s[0]+f[0],s[1]+f[1]],[0,0]).map(v=>v/a.length);const A=avg(norm.slice(Math.max(0,idx-8),idx)),B=avg(norm.slice(idx,idx+8));scores.push([Math.hypot(B[0]-A[0],B[1]-A[1]),t])}
    scores.sort((a,b)=>b[0]-a[0]);const picked=[];
-   for(const [sc,t] of scores){if(sc<.55)continue;if(picked.every(p=>Math.abs(t-p)>=bar*8))picked.push(t);if(picked.length>=5)break}
+   for(const [sc,t] of scores){if(sc<.35)continue;if(picked.every(p=>Math.abs(t-p)>=bar*8))picked.push(t);if(picked.length>=5)break}
    picked.sort((a,b)=>a-b);
    const starts=[0,...picked],sections=starts.map((t,i)=>{
      let name="Teil "+(i+1);
      if(i===0&&picked.length)name="Intro";
      else if(i===starts.length-1&&dur-t<=bar*8&&picked.length>1)name="Outro";
-     else if(picked.length>=2)name=i%2?"Hook":"Part";
+     else if(picked.length>=2)name=["Intro","Hook","Part","Bridge","Hook","Part","Outro"][i]||("Teil "+(i+1));
      return {t:Math.round(t*10)/10,name};
    });
    if(token!==secToken||!sections.length)return;
