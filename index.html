@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0048-zoom-raus">
+<meta name="kayzo-version" content="2026-12-27-0049-bugfix-cache-kette">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -671,7 +671,7 @@ const preloadEl=new Audio();preloadEl.preload="auto";
 let pendingPreload=null,initialPreloadDone=false,preloadWait=null;
 const SPIN='<span class="spin" aria-hidden="true"></span>';
 let loadingId=null,intendedPlay=false;const blobCache=new Map(),blobLoading=new Set();
-function cacheBeat(b){if(!b||!b.file||blobCache.has(b.file)||blobLoading.has(b.file))return;blobLoading.add(b.file);fetch(b.file).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{blobCache.set(b.file,URL.createObjectURL(bl));const i=BEATS.indexOf(b);if(BEATS[i+1])cacheBeat(BEATS[i+1])}).catch(()=>{}).finally(()=>blobLoading.delete(b.file))}
+function cacheBeat(b){if(!b||!b.file||blobCache.has(b.file)||blobLoading.has(b.file))return;blobLoading.add(b.file);fetch(b.file).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{blobCache.set(b.file,URL.createObjectURL(bl))}).catch(()=>{}).finally(()=>blobLoading.delete(b.file))}
 let seekDrag=null,seekLock=null,seekPlayAfter=false;
 function setLoading(id){
  if(loadingId===id&&id)return;
