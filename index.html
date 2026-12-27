@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0065-favorites-drop-free-death">
+<meta name="kayzo-version" content="2026-12-27-0066-favorite-orange">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -438,6 +438,7 @@ html,body{touch-action:pan-y}
 .newBadge{flex:none;background:var(--accent);color:#04150a;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;line-height:1.4}
 #waveL{grid-column:1}#waveR{grid-column:5}
 .favBadge{background:#ff8a00;color:#1a0d00;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+body.fav-on{--accent:#ff8a00;--accent2:#ffb02b;--on:#1a0d00;--border:#4a2c10}
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
@@ -2038,8 +2039,8 @@ function setPlayerState(state,fromH){
 })();
 
 function showPlayer(){$("player").hidden=false;$("main").classList.add("playing")}
-function closePlayer(){switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();audio.pause();lyricsOpen=false;syncLyrics();current=null;npDismissedId=null;hideNowPanel();setPlayerState("normal",0);$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
-function syncPlayer(){if(!current)return;const fav=favs.includes(current.id);
+function closePlayer(){switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();audio.pause();lyricsOpen=false;syncLyrics();current=null;document.body.classList.remove("fav-on");npDismissedId=null;hideNowPanel();setPlayerState("normal",0);$("player").hidden=true;$("main").classList.remove("playing");$("embed").innerHTML="";render()}
+function syncPlayer(){if(!current)return;document.body.classList.toggle("fav-on",[1,2,7].includes(current.id));const fav=favs.includes(current.id);
  $("pFav").innerHTML=ICO.heart(fav);$("pFav").classList.toggle("on",fav);
  $("npFav").innerHTML=ICO.heart(fav);$("npFav").classList.toggle("on",fav);
  if(current.id){$("pVersion").value=versionOf(current.id);
@@ -2295,14 +2296,14 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;
   const dpr=Math.min(window.devicePixelRatio||1,3);
   const W=Math.round(w*dpr),H=Math.round(h*dpr);
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv._grad=null}
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv._grad=null}if(cv._fav!==document.body.classList.contains("fav-on")){cv._fav=document.body.classList.contains("fav-on");cv._grad=null}
   const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
   if(!cv._grad||cv._gradW!==w){
    // Verlauf: aussen Mint/abgedunkelt -> am Play-Button sattes Neon-Grün/Lime
    const g=c.createLinearGradient(flip?w:0,0,flip?0:w,0);
-   g.addColorStop(0,"rgba(0,229,160,.55)");
-   g.addColorStop(.55,"rgba(43,255,98,.92)");
-   g.addColorStop(1,"#8dff57");
+   const favOn=document.body.classList.contains("fav-on");g.addColorStop(0,favOn?"rgba(255,138,0,.55)":"rgba(0,229,160,.55)");
+   g.addColorStop(.55,favOn?"rgba(255,138,0,.92)":"rgba(43,255,98,.92)");
+   g.addColorStop(1,favOn?"#ffb02b":"#8dff57");
    cv._grad=g;cv._gradW=w;
   }
   return{c,w,h};
@@ -2329,7 +2330,7 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
    const x=x0+i*step;
    const bh=Math.max(3,Math.pow(v,.92)*maxH);
    // Glow-Schicht (breiter, transparent) statt teurem shadowBlur
-   if(v>.04){c.globalAlpha=.16+.22*v;c.fillStyle="#2bff62";
+   if(v>.04){c.globalAlpha=.16+.22*v;c.fillStyle=document.body.classList.contains("fav-on")?"#ff8a00":"#2bff62";
     bar(c,x-1.5,mid-bh/2-1.5,bw+3,bh+3,(bw+3)/2)}
    // Hauptbalken mit Verlauf
    c.globalAlpha=v>.02?1:.30;c.fillStyle=cv._grad;
