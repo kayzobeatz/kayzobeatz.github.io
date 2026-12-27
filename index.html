@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0099-beats-sofort">
+<meta name="kayzo-version" content="2026-12-27-0100-cover-bleiben-lizenz">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -608,6 +608,19 @@ body.lyrics-open main.playing{padding-bottom:min(86dvh,860px)}
 *,*::before,*::after{transition:none!important}
 html{scroll-behavior:auto!important}
 </style>
+<style>
+/* Cover bleiben fest an ihrem Platz, auch beim Lizenzwechsel */
+.cover{flex:0 0 64px!important;width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;aspect-ratio:1/1!important;overflow:hidden!important;contain:layout paint!important}
+.coverImgs{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.coverImgs img,.cover img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;display:block!important}
+.pcover{flex:0 0 54px!important;width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;aspect-ratio:1/1!important;overflow:hidden!important;position:relative!important;contain:layout paint!important}
+.pcover img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;display:block!important}
+#player.player-mini .pcover{flex-basis:46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
+#player.player-expanded .pcover{flex-basis:68px!important;width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important}
+.npCover{aspect-ratio:1/1!important;overflow:hidden!important;position:relative!important;contain:layout paint!important}
+.npCover img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;display:block!important}
+@media(max-width:480px){.pcover{flex-basis:46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}#player.player-expanded .pcover{flex-basis:68px!important;width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important}}
+</style>
 </head><body>
 <div id="liveBg" aria-hidden="true"></div>
 <main id="main">
@@ -882,12 +895,18 @@ function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id));$("merk")
  $("merkTotal").innerHTML=items.length?(()=>{const r=items.length>=5?.15:items.length>=3?.10:0;const end=Math.round(total*(1-r));return r?`Gesamt: <s>${total} €</s> <b>${end} €</b> <span style="color:var(--accent)">(${r*100}% Rabatt ab ${items.length>=5?5:3} Beats)</span>`:`Gesamt: <b>${total} €</b>`})():""}
 function saveFavs(){try{localStorage.setItem("kayzo-favs",JSON.stringify(favs))}catch(e){}}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
- saveFavs();render();syncPlayer()}
+ saveFavs();
+ if(onlyFavs){render();syncPlayer();return}
+ const on=favs.includes(id),btn=document.querySelector('#list .beat[data-id="'+id+'"] .fav');
+ if(btn){btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);btn.innerHTML=ICO.heart(on)}
+ $("favBtn").innerHTML=ICO.heart(true)+"Merkliste ("+favs.length+")";
+ renderMerk();syncPlayer()}
 function setVersion(id,version,fromPlayer){if(!VERSIONS.some(v=>v[0]===version))return;
  versions[id]=version;try{localStorage.setItem("kayzo-versions",JSON.stringify(versions))}catch(e){}
  if(fromPlayer&&!favs.includes(id)){favs=[...favs,id];saveFavs();
-  const b=BEATS.find(x=>x.id===id);$("notice").textContent=(b?b.title:"Beat")+" als "+version+" gemerkt."}
- render();syncPlayer()}
+  const b=BEATS.find(x=>x.id===id);$("notice").textContent=(b?b.title:"Beat")+" als "+version+" gemerkt.";
+  const li=document.querySelector('#list .beat[data-id="'+id+'"] .fav');if(li){li.classList.add("on");li.setAttribute("aria-pressed","true");li.innerHTML=ICO.heart(true)}}
+ renderMerk();syncPlayer()}
 async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id));
  if(!items.length){$("notice").textContent="Noch nichts zu kopieren: erst Herz bei einem Beat tippen, dann Version wählen.";return}
  const raw=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);const r=items.length>=5?.15:items.length>=3?.10:0;const total=Math.round(raw*(1-r));
