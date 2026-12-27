@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0029-seek-ziel-erst-spielen">
+<meta name="kayzo-version" content="2026-12-27-0030-seek-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -627,7 +627,8 @@ const preloadEl=new Audio();preloadEl.preload="auto";
 // genau wie der Download.
 let pendingPreload=null,initialPreloadDone=false,preloadWait=null;
 const SPIN='<span class="spin" aria-hidden="true"></span>';
-let loadingId=null,intendedPlay=false;
+let loadingId=null,intendedPlay=false;const blobCache=new Map(),blobLoading=new Set();
+function cacheBeat(b){if(!b||!b.file||blobCache.has(b.file)||blobLoading.has(b.file))return;blobLoading.add(b.file);fetch(b.file).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{blobCache.set(b.file,URL.createObjectURL(bl))}).catch(()=>{}).finally(()=>blobLoading.delete(b.file))}
 let seekDrag=null,seekLock=null,seekPlayAfter=false;
 function setLoading(id){
  if(loadingId===id&&id)return;
@@ -2014,8 +2015,7 @@ function startBeat(b){
  const dl=$("pDl");dl.href=b.file;dl.download=dlName(b);dl.hidden=false;dl.setAttribute("aria-label",b.title+" MP3 herunterladen");
  showPlayer();setLoading(b.id);
  seekUI(0);$("notice").textContent="";
- if(!audio.src.endsWith(b.file)){audio.src=b.file}
- else{try{audio.currentTime=0}catch(e){}}
+ const src=blobCache.get(b.file)||b.file;if(audio.src!==src&&!audio.src.endsWith(b.file)){audio.src=src}else if(audio.src.endsWith(b.file)&&blobCache.has(b.file)){audio.src=src}else{try{audio.currentTime=0}catch(e){}}
  primedId=b.id;ensureAudioGraph();const p=audio.play();
  showNowPanel(b);syncPlayer();updatePlayingUI();
  if(p&&p.catch)p.catch(()=>{if(token===switchToken){intendedPlay=false;clearLoading();$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."}});
@@ -2093,6 +2093,7 @@ function commitSeek(target,wasPlaying){
  // Exakt ein currentTime-Setzen, sofort.
  seekLock=target;seekUI(target);
  clearPreloadWait();pendingPreload=null;cancelPreload();
+ if(current&&blobCache.has(current.file)&&audio.src!==blobCache.get(current.file)){audio.src=blobCache.get(current.file)}
  try{audio.currentTime=target}catch(e){}
  if(wasPlaying){
   intendedPlay=true;seekPlayAfter=true;
@@ -2156,6 +2157,7 @@ seekEl.addEventListener("keydown",e=>{
  commitSeek(target,wasPlaying);
 });
 audio.addEventListener("playing",()=>{
+ if(current)cacheBeat(current);
  if(seekLock!==null){if(seekArrived())finishSeek();return}
  clearLoading();
  if(current&&current.id)preloadAround(current);
@@ -2178,7 +2180,7 @@ audio.addEventListener("error",()=>{
  if(seekLock!==null&&current&&current.id)setLoading(current.id);
 }));
 audio.ontimeupdate=()=>{syncSeekUI()};
-audio.onloadedmetadata=()=>{syncSeekUI()};
+audio.onloadedmetadata=()=>{if(seekLock!==null){try{audio.currentTime=seekLock}catch(e){}}syncSeekUI()};
 audio.addEventListener("durationchange",()=>{syncSeekUI()});
 audio.onended=()=>{if(!seekDrag&&seekLock===null)step(1)};
 let actx=null,gainNode=null,analyserNode=null,lastVol=100;
