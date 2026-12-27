@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0107-kein-seitlich">
+<meta name="kayzo-version" content="2026-12-27-0108-unt-clean">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -465,7 +465,7 @@ select{-webkit-appearance:none!important;appearance:none!important}.tabs{backgro
 .merkItem .dd{grid-column:1/-1;width:100%}
 #pVersionWrap{min-width:0}#pVersionBtn{justify-content:center;text-align:center;position:relative;padding-left:38px;padding-right:38px}#pVersionBtn .ddChev{position:absolute;right:14px}
 .cover{flex:0 0 64px!important;width:64px!important;height:64px!important}.cover img{width:64px!important;height:64px!important;object-fit:cover!important}
-</style>
+.beatNote{display:block;margin:2px 0 0;color:#ff2a2a;text-shadow:0 0 8px rgba(255,42,42,.85),0 0 2px #ff2a2a;font-weight:800;font-size:12px;line-height:1.25;white-space:normal;overflow:hidden;text-overflow:ellipsis}</style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
    Pinch-Zoom bleibt erlaubt, Doppeltipp-Zoom ist aus: manipulation =
@@ -881,7 +881,7 @@ function render(){
    style="background:linear-gradient(135deg,hsl(${h} 85% 32%),hsl(${(h+60)%360} 85% 18%))"><span class="coverImgs">${coverImgs(b,bi)}</span><span class="coverIcon" data-icon="${loading?"loading":playing?"pause":"play"}">${loading?SPIN:playing?'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>'}</span></button>
   <div class="meta"><p class="title"><span class="tname">${esc(b.title)}</span>${[47,1,2].includes(b.id)?'<span class="newBadge">NEU</span>':""}${b.usedIn?`<a class="usedLink" href="${b.usedUrl}" target="_blank" rel="noreferrer" aria-label="Benutzt in ${esc(b.usedIn)} auf Spotify" title="Benutzt in: ${esc(b.usedIn)}">${ICO.spotify}</a>`:""}</p>
   <p class="artist">${esc([b.artist,b.co?"prod. kayzo & "+b.co:""].filter(Boolean).join(" · ")||"prod. kayzo")}</p>
-  <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span>${b.note?`<span style="color:#ff2a2a;text-shadow:0 0 8px #ff2a2a,0 0 2px #ff2a2a;font-weight:800">${esc(b.note)}</span>`:""}</p>
+  <p class="tags"><span class="bpm">${b.bpm} BPM</span><span>${esc(b.key)}</span></p>${b.note?`<p class="beatNote">${esc(b.note)}</p>`:""}
 </div>
   <a class="dl" href="${b.file}" onclick="trackDownload(${b.id})" download="${esc(dlName(b))}" aria-label="${esc(b.title)} MP3 herunterladen" title="MP3 herunterladen"><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>MP3</span></a>
   <button class="fav${fav?" on":""}" aria-label="${esc(b.title)} merken" aria-pressed="${fav}" onclick="toggleFav(${b.id})">${ICO.heart(fav)}</button></li>`}).join("");
