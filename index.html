@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-1922-lyrics-buttons">
+<meta name="kayzo-version" content="2026-12-27-1923-friend-msg-full">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -1081,8 +1081,8 @@ function setVersion(id,version,fromPlayer){if(FRIEND_BEATS.some(b=>b.id===id))re
   const b=BEATS.find(x=>x.id===id);$("notice").textContent=(b?b.title:"Beat")+" als "+version+" gemerkt.";
   const li=document.querySelector('#list .beat[data-id="'+id+'"] .fav');if(li){li.classList.add("on");li.setAttribute("aria-pressed","true");li.innerHTML=ICO.heart(true)}}
  renderMerk();syncPlayer()}
-function copyFriendMsg(el){const title=(el&&el.dataset&&el.dataset.title)||"There no";const text="Hey, ich habe deinen Beat \u201e"+title+"\u201c auf kayzos Seite gehört und interessiere mich dafür. Ist der noch verfügbar?";const done=()=>{const n=$("notice");if(n)n.textContent="Nachricht kopiert. Jetzt in Discord einfügen und senden."};try{const r=navigator.clipboard&&navigator.clipboard.writeText(text);if(r&&r.then){r.then(done).catch(()=>{fallbackCopy(text);done()})}else{fallbackCopy(text);done()}}catch(e){fallbackCopy(text);done()}}
-function fallbackCopy(text){try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}catch(e){}}
+function copyFriendMsg(el){const title=(el&&el.dataset&&el.dataset.title)||"There no";const text="Hey, ich habe deinen Beat \u201e"+title+"\u201c auf kayzos Seite gehört und interessiere mich dafür. Ist der noch verfügbar?";fallbackCopy(text);try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).catch(()=>{})}catch(e){}const n=$("notice");if(n)n.textContent="Nachricht kopiert. Jetzt in Discord einfügen und senden."}
+function fallbackCopy(text){try{const ta=document.createElement("textarea");ta.value=text;ta.readOnly=true;ta.contentEditable="true";ta.style.cssText="position:fixed;top:0;left:0;width:2px;height:2px;opacity:.01;font-size:16px";document.body.appendChild(ta);ta.focus({preventScroll:true});ta.select();ta.setSelectionRange(0,text.length);document.execCommand("copy");ta.remove();return true}catch(e){return false}}
 async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id)&&!beatHidden(b));
  if(!items.length){$("notice").textContent="Noch nichts zu kopieren: erst Herz bei einem Beat tippen, dann Version wählen.";return}
  const raw=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);const r=items.length>=5?.15:items.length>=3?.10:0;const total=Math.round(raw*(1-r));
