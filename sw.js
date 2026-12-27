@@ -1,10 +1,25 @@
-const CACHE='kayzo-beats-v3';
+const CACHE='kayzo-beats-v4-1952';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||url.origin!==location.origin)return;
- if(url.pathname.includes('/beats/')||url.pathname.includes('/covers/')){
+ if(url.pathname.includes('/covers/')){
+  // Covers: network-first, damit neue Cover (mit Beatnamen) sofort ankommen statt alter Cache-Version
+  e.respondWith(caches.open(CACHE).then(async c=>{
+   try{
+    const res=await fetch(e.request);
+    if(res.ok&&res.status===200)c.put(e.request,res.clone());
+    return res;
+   }catch(err){
+    const hit=await c.match(e.request,{ignoreSearch:true});
+    if(hit)return hit;
+    throw err;
+   }
+  }));
+  return;
+ }
+ if(url.pathname.includes('/beats/')){
   e.respondWith(caches.open(CACHE).then(async c=>{
    const hit=await c.match(e.request,{ignoreSearch:true});
    if(hit){
