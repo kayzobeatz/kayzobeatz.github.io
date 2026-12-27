@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-28-0047-simple-raus">
+<meta name="kayzo-version" content="2026-12-28-0051-gruen-leichter">
 <script>window.coverRetry=function(img){var t=+(img.dataset.try||0);if(t<3){img.dataset.try=t+1;var base=img.dataset.src||img.src.split('&r=')[0];img.dataset.src=base;setTimeout(function(){img.src=base+'&r='+(t+1)+'-'+Date.now()},400*(t+1))}else{img.onerror=null;img.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Crect width=%27120%27 height=%27120%27 fill=%27%23101510%27/%3E%3Ctext x=%2760%27 y=%2768%27 font-family=%27Arial%27 font-size=%2728%27 font-weight=%27900%27 fill=%27%2339ff6a%27 text-anchor=%27middle%27%3EK%3C/text%3E%3C/svg%3E'}};window.coverOk=function(img){img.classList.add('coverLoaded')};</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -841,6 +841,9 @@ body{transition:--accent 1.2s ease,--accent2 1.2s ease,--on 1.2s ease,background
 #favBg{transition:opacity 1.2s ease!important}
 #flameWave{position:fixed;inset:0;width:100%;height:100dvh;pointer-events:none;z-index:99997;opacity:0}
 @media(prefers-reduced-motion:reduce){#flameWave{display:none!important}}
+</style><style>/* Gruenwechsel viel leichter */
+@keyframes waveDiagGreen{0%{opacity:.18;background-position:0% 0%}65%{opacity:.14}100%{opacity:0;background-position:100% 100%}}
+#favWave.waveGreen{background-image:linear-gradient(135deg,transparent 18%,rgba(43,255,98,.05) 42%,rgba(43,255,98,.13) 62%,rgba(141,255,87,.20) 100%)!important;animation-duration:1.8s!important}
 </style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><script>
 (function(){
 const el=document.getElementById("neonEdge"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
