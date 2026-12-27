@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-27-0058-loop-zufall-raus">
+<meta name="kayzo-version" content="2026-12-27-0060-waveform-links-rechts">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -435,6 +435,7 @@ html[data-theme="hell"] #liveBg{opacity:.55}
 .tname,#pTitle{color:var(--ice);text-shadow:0 0 6px color-mix(in srgb,var(--ice) 45%,transparent);letter-spacing:.01em}
 html,body{touch-action:pan-y}
 .newBadge{flex:none;background:var(--accent);color:#04150a;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;line-height:1.4}
+#waveL{grid-column:1}#waveR{grid-column:5}
 </style>
 <style>
 /* Clean Handy + PC: gleiche Farben/Schrift/Texte/Funktionen, ruhigere Flaechen.
@@ -2380,7 +2381,7 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   sample(dt);drawOne(L,false);drawOne(R,true);
  }
  function start(){if(!running&&!reduced){running=true;lastT=performance.now();requestAnimationFrame(tick)}}
- audio.addEventListener("play",start);
+ audio.addEventListener("play",start);audio.addEventListener("playing",()=>{ensureAudioGraph();start()});audio.addEventListener("canplay",start);
  addEventListener("resize",function(){L._grad=null;R._grad=null;if(!running){drawOne(L,false);drawOne(R,true)}},{passive:true});
  drawOne(L,false);drawOne(R,true);                    // ruhige Idle-Linie von Anfang an
 })();
