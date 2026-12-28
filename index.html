@@ -1063,22 +1063,15 @@ if(!gateAudio){gateAudio=document.createElement("audio");gateAudio.setAttribute(
 try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}
 gateAudio.muted=false;gateAudio.volume=1;
 if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:btn.getAttribute("aria-label"),artist:"kayzo"})}catch(e){}
-window._gateDecoded=null;setTimeout(()=>{if(token===window._gateToken)decode(src).then(d=>{if(token===window._gateToken)window._gateDecoded=d}).catch(()=>{})},700);window._gatePlaying=cv;window._gateStarting=true;window._gateLive=false;li.classList.add("playing");icon.innerHTML=GATE_PAUSE;gateIcon=icon;clearTimeout(window._gateTimer);window._gateTimer=setTimeout(()=>{if(token===window._gateToken)gateStop()},17000);gateStartAnim(token,cv);
-gateAudio.src=src+"#t=15";try{gateAudio.load()}catch(e){}
+window._gateDecoded=null;setTimeout(()=>{if(token===window._gateToken)decode(src).then(d=>{if(token===window._gateToken)window._gateDecoded=d}).catch(()=>{})},1500);window._gatePlaying=cv;window._gateStarting=true;window._gateLive=false;li.classList.add("playing");icon.innerHTML=GATE_PAUSE;gateIcon=icon;clearTimeout(window._gateTimer);window._gateTimer=setTimeout(()=>{if(token===window._gateToken)gateStop()},17000);gateStartAnim(token,cv);
+gateAudio.src=src;try{gateAudio.load()}catch(e){}
 const pr=gateAudio.play();if(pr&&pr.catch)pr.catch(()=>{});
-let started=false;
-const begin=()=>{if(started||token!==window._gateToken||window._gatePlaying!==cv)return;started=true;gateAudio.muted=false;
-const ensurePlay=()=>{if(token===window._gateToken&&window._gatePlaying===cv&&gateAudio.paused){const p=gateAudio.play();if(p&&p.catch)p.catch(()=>{})}};
-ensurePlay();setTimeout(ensurePlay,350);
-clearTimeout(window._gateStartTimer);window._gateStartTimer=setTimeout(()=>{if(token!==window._gateToken||window._gatePlaying!==cv)return;if(!gateAudio.paused){window._gateLive=true;window._gateStarting=false}},3000);
+let seeked=false;
+const seek15=()=>{if(seeked||token!==window._gateToken||window._gatePlaying!==cv)return;seeked=true;try{if(gateAudio.currentTime<14)gateAudio.currentTime=15}catch(e){}};
+gateAudio.addEventListener("playing",seek15,{once:true});
+setTimeout(seek15,1200);
 try{window.kayzoEdge&&kayzoEdge.start(gateAudio,src,bpm,fav?"255,138,0":"43,255,98",fav,false,"preview")}catch(e){}
-clearTimeout(window._gateTimer);window._gateTimer=setTimeout(()=>{if(token===window._gateToken&&window._gatePlaying===cv)gateStop()},15000)};
-const seekAndBegin=()=>{if(token!==window._gateToken)return;let done=false;const finish=()=>{if(!done){done=true;begin()}};
-if(gateAudio.currentTime>=14){finish();return}gateAudio.addEventListener("seeked",finish,{once:true});try{gateAudio.currentTime=15}catch(e){}
-if(gateAudio.currentTime>=14)finish();else setTimeout(finish,900)};
-if(gateAudio.readyState>=1)seekAndBegin();else gateAudio.addEventListener("loadedmetadata",seekAndBegin,{once:true});
 }
-try{window.kayzoEdge&&kayzoEdge.preload("beats/%5BDonDeno%20x%20BSD%20x%20Matteozz%20Type%5D%20Drop%20103%20%23Cm%20%40kayzo%20%40Aight08.mp3");setTimeout(()=>{try{window.kayzoEdge&&kayzoEdge.preload("beats/%5BMatteozz%20x%20BSD%20Type%5D%20Free%20112%20%23Am%20%40kayzo%20%40Banksy.mp3")}catch(e){}},250)}catch(e){}
 </script>
 <div id="gateCount">Dein nächster Sound wartet hier.</div><input id="gatePass" type="password" placeholder="Passwort" autocomplete="current-password" style="font-size:16px;padding:12px;border-radius:12px;border:1px solid #2a3a2a;background:#0d120d;color:#fff;text-align:center"><div id="gateMsg" role="alert"></div><button style="margin-top:6px;padding:12px 28px;border-radius:12px;border:0;background:#b6ff5e;color:#050805;font-weight:700">Öffnen</button><div style="margin-top:16px"><a href="https://ig.me/m/kayz01x" onclick="navigator.clipboard&&navigator.clipboard.writeText('Hey, ich feiere deinen Sound! Wie bekomme ich Zugang zu deiner Beat-Page? 🔑')" style="color:#b6ff5e;font:14px system-ui">Passwort per Instagram anfragen</a></div></form></div><script>document.body.classList.add("locked");
 function gateUnlock(instant){try{gateStop()}catch(e){}var g=document.getElementById("gate"),m=document.getElementById("main");if(m){m.style.display="";if(!instant){m.style.opacity="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.opacity="1"}))}}document.body.classList.remove("locked");if(g){if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){g.remove()}else{g.classList.add("curtain");setTimeout(()=>g.remove(),820)}}}
@@ -2099,7 +2092,7 @@ const THEMES=[["gruen","Grün"],["blau","Blau"],["rot","Rot"],["lila","Lila"]];
 function applyTheme(t,sweep){document.documentElement.dataset.theme=t;if(sweep){const sw=document.getElementById("themeSweep");if(sw){sw.classList.remove("run");void sw.offsetWidth;sw.classList.add("run")}}const n=(THEMES.find(x=>x[0]===t)||THEMES[0])[1];const el=document.getElementById("themeName");if(el)el.textContent=n;try{localStorage.setItem("kayzo-theme",t)}catch(e){}}
 applyTheme("gruen");
 
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=2007").catch(()=>{})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=2008").catch(()=>{})}
 </script>
 
 
