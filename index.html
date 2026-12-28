@@ -1076,7 +1076,7 @@ if(gateAudio.readyState>=1)seekAndBegin();else gateAudio.addEventListener("loade
 }
 try{window.kayzoEdge&&kayzoEdge.preload("beats/%5BDonDeno%20x%20BSD%20x%20Matteozz%20Type%5D%20Drop%20103%20%23Cm%20%40kayzo%20%40Aight08.mp3");setTimeout(()=>{try{window.kayzoEdge&&kayzoEdge.preload("beats/%5BMatteozz%20x%20BSD%20Type%5D%20Free%20112%20%23Am%20%40kayzo%20%40Banksy.mp3")}catch(e){}},250)}catch(e){}
 </script>
-<div id="gateCount"Dein nächster Sound wartet hier.</div><input id="gatePass" type="password" placeholder="Passwort" autocomplete="current-password" style="font-size:16px;padding:12px;border-radius:12px;border:1px solid #2a3a2a;background:#0d120d;color:#fff;text-align:center"><div id="gateMsg" role="alert"></div><button style="margin-top:6px;padding:12px 28px;border-radius:12px;border:0;background:#b6ff5e;color:#050805;font-weight:700">Öffnen</button><div style="margin-top:16px"><a href="https://ig.me/m/kayz01x" onclick="navigator.clipboard&&navigator.clipboard.writeText('Hey, ich feiere deinen Sound! Wie bekomme ich Zugang zu deiner Beat-Page? 🔑')" style="color:#b6ff5e;font:14px system-ui">Passwort per Instagram anfragen</a></div></form></div><script>document.body.classList.add("locked");
+<div id="gateCount">Dein nächster Sound wartet hier.</div><input id="gatePass" type="password" placeholder="Passwort" autocomplete="current-password" style="font-size:16px;padding:12px;border-radius:12px;border:1px solid #2a3a2a;background:#0d120d;color:#fff;text-align:center"><div id="gateMsg" role="alert"></div><button style="margin-top:6px;padding:12px 28px;border-radius:12px;border:0;background:#b6ff5e;color:#050805;font-weight:700">Öffnen</button><div style="margin-top:16px"><a href="https://ig.me/m/kayz01x" onclick="navigator.clipboard&&navigator.clipboard.writeText('Hey, ich feiere deinen Sound! Wie bekomme ich Zugang zu deiner Beat-Page? 🔑')" style="color:#b6ff5e;font:14px system-ui">Passwort per Instagram anfragen</a></div></form></div><script>document.body.classList.add("locked");
 function gateUnlock(instant){try{gateStop()}catch(e){}var g=document.getElementById("gate"),m=document.getElementById("main");if(m){m.style.display="";if(!instant){m.style.opacity="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.opacity="1"}))}}document.body.classList.remove("locked");if(g){if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){g.remove()}else{g.classList.add("curtain");setTimeout(()=>g.remove(),820)}}}
 try{if(sessionStorage.getItem("kayzo-gate")==="1"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>gateUnlock(true));else gateUnlock(true)}}catch(e){}
 var gateForm=document.getElementById("gateForm");
@@ -1188,7 +1188,7 @@ function beatHidden(b){return beatAgeHit(b,4)}
 function beatSoon(b){return beatAgeHit(b,3)&&!beatHidden(b)}
 function baldWegLabel(b){return beatSoon(b)?'<span class="baldWeg">Bald weg</span>':""}
 function activeBeats(){return BEATS.filter(b=>!beatHidden(b))}
-try{const gc=document.getElementById("gateCount");if(gc)gc.textContent=activeBeats().length+"Dein nächster Sound wartet hier."}catch(e){}
+try{const gc=document.getElementById("gateCount");if(gc)gc.textContent="Dein nächster Sound wartet hier."}catch(e){}
 function activeFavCount(){return BEATS.filter(b=>favs.includes(b.id)&&!beatHidden(b)).length}
 const PRICES=VERSIONS.map(v=>[v[0],v[1]+" €"]);
 const RANGES=[["all","Alle BPM",()=>true],["u110","unter 110",b=>b<110],["110-120","110–120",b=>b>=110&&b<=120],["121-130","121–130",b=>b>=121&&b<=130],["o130","über 130",b=>b>130]];
@@ -2209,4 +2209,23 @@ document.addEventListener("play",e=>{if(e.target.id==="audio"&&true)setTheme(doc
 document.addEventListener("pause",e=>{if(e.target.id==="audio")setTheme("gruen")},true);
 document.addEventListener("ended",e=>{if(e.target.id==="audio")setTheme("gruen")},true);
 </script><script>if(new Date()>new Date("2027-01-03T23:59:59+01:00")){document.querySelectorAll("p").forEach(e=>{if(e.textContent.includes("20% Rabatt"))e.remove()})}
-</script><script>document.addEventListener("DOMContentLoaded",()=>{let e=document.createElement("p");e.textContent="Alle Preise und Rabatte beziehen sich ausschließlich auf Beats von kayzo. Für Beats im Freunde-Bereich wenden Sie sich bitte direkt an den jeweiligen Producer.";e.style.cssText="text-align:center;font-size:12px;opacity:.7;padding:16px";document.body.appendChild(e)})</script></body></html>
+</script><script>document.addEventListener("DOMContentLoaded",()=>{let e=document.createElement("p");e.textContent="Alle Preise und Rabatte beziehen sich ausschließlich auf Beats von kayzo. Für Beats im Freunde-Bereich wenden Sie sich bitte direkt an den jeweiligen Producer.";e.style.cssText="text-align:center;font-size:12px;opacity:.7;padding:16px";document.body.appendChild(e)})</script><style>/* gate-fix: nur Passwortseite */
+#gate{overflow:hidden!important}
+#gate #gateBg{display:none!important}
+#gate #gateForm{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;width:100%;max-width:430px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom))!important}
+#gate #gateForm>div:first-child{font-size:42px!important;margin:0 0 4px!important}
+#gate .gateKicker{margin:0 0 6px!important}
+#gate #gateForm>p{margin:0 0 14px!important;font-size:15px!important}
+#gate #gateForm ul{display:flex!important;flex-direction:column;gap:10px;width:100%;max-width:360px;margin:0 0 14px!important}
+#gate #gateForm li.beat{flex-direction:row!important;align-items:center!important;min-height:64px!important;padding:8px 12px!important;gap:12px!important}
+#gate #gateForm li.beat .cover{width:48px!important;height:48px!important;aspect-ratio:auto;flex:0 0 48px!important;border-radius:50%!important}
+#gate #gateForm li.beat .cover img{display:none!important}
+#gate #gateForm li.beat .meta{flex:1;min-width:0}
+#gate #gateForm .title,#gate #gateForm .artist,#gate #gateForm .tags{display:none!important}
+#gate #gateForm .gateWave{display:block!important;width:100%!important;max-width:320px;height:40px!important;margin:0!important}
+#gate #gateCount{margin:0 0 12px!important}
+#gate #gatePass{width:100%;max-width:360px;font-size:16px;box-sizing:border-box}
+#gate #gateMsg{min-height:18px;margin:4px 0}
+#gate #gateForm>button{min-height:48px}
+#gate #gateForm>div:last-child{margin-top:10px!important}
+</style></body></html>
