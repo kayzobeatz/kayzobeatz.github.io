@@ -981,7 +981,7 @@ function clearSparks(){sparks=[];const cv=document.getElementById("emberSparks")
 function spawnSparks(strength){if(reduced.matches)return;const cv=document.getElementById("emberSparks");if(!cv||!cv.clientWidth)return;const dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}sparkCtx=cv.getContext("2d");sparkCtx.setTransform(dpr,0,0,dpr,0,0);const n=2+Math.round(strength*2);for(let i=0;i<n&&sparks.length<70;i++)sparks.push({x:Math.random()*w,y:h-2-Math.random()*8,vx:(Math.random()-.5)*22,vy:-(28+Math.random()*55)*(0.7+strength*.5),life:1,decay:.55+Math.random()*.7,r:.8+Math.random()*1.7})}
 function drawSparks(dt){const cv=document.getElementById("emberSparks");if(!cv||!sparkCtx)return;const w=cv.clientWidth,h=cv.clientHeight;sparkCtx.clearRect(0,0,w,h);sparks=sparks.filter(p=>p.life>0);for(const p of sparks){p.life-=dt*p.decay;p.x+=p.vx*dt+Math.sin((1-p.life)*9+p.y)*8*dt;p.y+=p.vy*dt;p.vy-=12*dt;sparkCtx.globalAlpha=Math.max(0,p.life)*.55;sparkCtx.fillStyle=p.life>.55?"#FFB02B":"#ff8a00";sparkCtx.shadowColor="rgba(255,138,0,.9)";sparkCtx.shadowBlur=6;sparkCtx.beginPath();sparkCtx.arc(p.x,p.y,p.r,0,7);sparkCtx.fill()}sparkCtx.globalAlpha=1;sparkCtx.shadowBlur=0}
 function stop(audio){if(audio&&active&&active.audio!==audio)return;token++;active=null;delete document.body.dataset.playbackKind;delete document.body.dataset.playbackFav;cancelAnimationFrame(raf);raf=0;el.classList.remove("on");const g=document.getElementById("pulseGlow");if(g){g.style.transition="opacity .45s ease";g.style.opacity="0"}clearSparks()}
-function analyze(src){
+function decode(src){
  if(cache.has(src))return cache.get(src);
  const job=(async()=>{
   const res=await fetch(src,{cache:"force-cache"});if(!res.ok)throw new Error("mp3");
@@ -1001,13 +1001,15 @@ function analyze(src){
   });
   const sorted=Array.from(level).sort((a,b)=>a-b),ref=Math.max(.0001,sorted[Math.floor(sorted.length*.95)]||sorted[sorted.length-1]||1),lowSorted=Array.from(low).sort((a,b)=>a-b),lowRef=Math.max(.0001,lowSorted[Math.floor(lowSorted.length*.95)]||1),kick=new Float32Array(frames);
   let avg=low[0]||0;
-  for(let i=0;i<frames;i++){level[i]=Math.min(1,Math.sqrt(level[i]/ref));const onset=Math.max(0,low[i]-avg*1.18);kick[i]=Math.min(1,onset/(lowRef*.55));avg=avg*.92+low[i]*.08}
-  return{level,kick,hopTime:hop/sr};
+  for(let i=0;i<frames;i++){level[i]=Math.min(1,Math.sqrt(level[i]/ref));const onset=Math.max(0,low[i]-avg*1.18);kick[i]=Math.min(1,onset/(lowRef*.55));avg=avg*.92+low[i]*.08;low[i]=Math.min(1,Math.sqrt(low[i]/lowRef))}
+  return{level,low,kick,hopTime:hop/sr,duration:audioBuf.duration};
  })();
  cache.set(src,job);if(cache.size>6)cache.delete(cache.keys().next().value);
  job.catch(()=>{if(cache.get(src)===job)cache.delete(src)});
  return job;
 }
+window.decode=decode;
+function analyze(src){return decode(src)}
 let flameRaf=0;
 function flames(){if(reduced.matches)return;const cv=document.getElementById("flameWave");if(!cv)return;cancelAnimationFrame(flameRaf);const dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);const parts=[];for(let i=0;i<26;i++)parts.push({x:Math.random()*w,y:h+40+Math.random()*h*.25,r:45+Math.random()*85,vy:h*(.45+Math.random()*.35),sway:12+Math.random()*26,ph:Math.random()*7,a:.05+Math.random()*.07});const t0=performance.now();cv.style.opacity="1";const frame=now=>{const t=(now-t0)/1500;if(t>=1){c.clearRect(0,0,w,h);cv.style.opacity="0";return}c.clearRect(0,0,w,h);c.globalCompositeOperation="screen";for(const q of parts){const y=q.y-q.vy*t*1.5,x=q.x+Math.sin(q.ph+t*5)*q.sway*t,r=q.r*(1+t*.7),fade=Math.sin(Math.min(1,t)*Math.PI),g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba(255,190,70,"+(q.a*fade)+")");g.addColorStop(.45,"rgba(255,120,0,"+(q.a*.65*fade)+")");g.addColorStop(1,"rgba(255,90,0,0)");c.fillStyle=g;c.beginPath();c.ellipse(x,y,r*.72,r*1.25,0,0,7);c.fill()}flameRaf=requestAnimationFrame(frame)};flameRaf=requestAnimationFrame(frame)}
 function colorWave(toFav){if(!toFav){cancelAnimationFrame(flameRaf);const cv=document.getElementById("flameWave");if(cv){cv.style.opacity="0";setTimeout(()=>{const c=cv.getContext("2d");c&&c.clearRect(0,0,cv.width,cv.height)},300)}}if(toFav){const w=document.getElementById("favWave");if(w)w.classList.remove("waveOrange","waveGreen");flames();return}if(reduced.matches)return;const w=document.getElementById("favWave");if(!w)return;const now=performance.now();let delay=0;if(waveDir!==null&&waveDir!==toFav&&now-waveStart<1600){delay=-((1600-(now-waveStart))/1000)}waveDir=toFav;waveStart=now+delay*1000;clearTimeout(waveTimer);w.classList.remove("run","waveOrange","waveGreen");void w.offsetWidth;w.style.animationDelay=delay+"s";w.classList.add(toFav?"waveOrange":"waveGreen");waveTimer=setTimeout(()=>{w.classList.remove("waveOrange","waveGreen");w.style.animationDelay="";waveDir=null},1650+delay*1000)}
@@ -1039,30 +1041,29 @@ function start(audio,src,bpm,rgb,fav,intro,kind){document.body.dataset.playbackK
 reduced.addEventListener&&reduced.addEventListener("change",()=>{if(active){if(reduced.matches){cancelAnimationFrame(raf);setVars(.62,0)}else start(active.audio,active.src,active.bpm,el.style.getPropertyValue("--edge-rgb"),active.fav)}});
 window.kayzoEdge={start,stop,wave,preload:src=>{try{analyze(src).catch(()=>{})}catch(e){}}};
 })();
-</script><div id="gate" style="position:fixed;top:0;left:0;right:0;bottom:0;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#050805;z-index:9999;display:flex;align-items:flex-start;justify-content:center"><div id="gateBg" aria-hidden="true"><div class="gateRow"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"></div><div class="gateRow rev"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"></div></div><form id="gateForm" style="text-align:center;margin:auto;padding:24px 0 calc(24px + env(safe-area-inset-bottom))"><div style="color:#b6ff5e;font:700 28px inherit;letter-spacing:.02em;margin-bottom:16px">KAYZO<span>.</span></div><div class="gateKicker">made another one</div><p>Nur für ausgewählte Artists. Hör kurz rein.</p><ul style="list-style:none;padding:0;margin:18px auto;width:min(92vw,520px);text-align:left"><li class="beat" data-beat-id="1" data-bpm="103" style="height:auto;min-height:116px"><button type="button" class="cover" aria-label="Drop anhören" onclick="gatePlay(this,'beats/%5BDonDeno%20x%20BSD%20x%20Matteozz%20Type%5D%20Drop%20103%20%23Cm%20%40kayzo%20%40Aight08.mp3')"><span class="coverImgs"><img src="covers/beats/drop.jpg?v=2007" data-src="covers/beats/drop.jpg?v=2007" alt="" width="60" height="60" loading="eager" fetchpriority="high" decoding="async" onload="coverOk(this)" onerror="coverRetry(this)"></span><span class="coverIcon"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></span></button><div class="meta" style="grid-template-rows:24px 20px 18px 28px"><p class="title"><span class="tname preview-name">Drop</span><span class="newBadge">NEU</span></p><p class="artist">DonDeno x BSD x Matteozz Type</p><p class="tags"><span class="bpm">103 BPM</span><span>C Minor</span></p><canvas class="gateWave" width="300" height="36" style="width:100%;height:22px;display:block;margin-top:6px"></canvas></div></li><li class="beat" data-beat-id="2" data-bpm="112" style="height:auto;min-height:116px"><button type="button" class="cover" aria-label="Free anhören" onclick="gatePlay(this,'beats/%5BMatteozz%20x%20BSD%20Type%5D%20Free%20112%20%23Am%20%40kayzo%20%40Banksy.mp3')"><span class="coverImgs"><img src="covers/beats/free.jpg?v=2007" data-src="covers/beats/free.jpg?v=2007" alt="" width="60" height="60" loading="eager" fetchpriority="high" decoding="async" onload="coverOk(this)" onerror="coverRetry(this)"></span><span class="coverIcon"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></span></button><div class="meta" style="grid-template-rows:24px 20px 18px 28px"><p class="title"><span class="tname preview-name">Free</span></p><p class="artist">Matteozz x BSD Type</p><p class="tags"><span class="bpm">112 BPM</span><span>A Minor</span></p><canvas class="gateWave" width="300" height="36" style="width:100%;height:22px;display:block;margin-top:6px"></canvas></div></li></ul><script>let gateAudio=null,gateIcon=null,gateCtx=null,gateAn=null,gateSrc=null,gateGain=null;const GATE_FAV_IDS=[51,47,1,2,7];document.querySelectorAll("#gate li[data-beat-id]").forEach(li=>li.classList.toggle("favBeat",GATE_FAV_IDS.includes(+li.dataset.beatId)));const GATE_PLAY='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>',GATE_PAUSE='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+</script><div id="gate" style="position:fixed;top:0;left:0;right:0;bottom:0;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#050805;z-index:9999;display:flex;align-items:flex-start;justify-content:center"><div id="gateBg" aria-hidden="true"><div class="gateRow"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"></div><div class="gateRow rev"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/monde.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/road.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/aura.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/sprite.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/frost.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/death.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/block.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/black.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/eclipse.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vvs.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/invest.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/smoke.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/ey.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/vision.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/trap.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/club.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/damn.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/motion.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/build.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/corazon.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/woo.jpg?v=2007" alt="" loading="lazy" decoding="async"><img src="covers/beats/bang.jpg?v=2007" alt="" loading="lazy" decoding="async"></div></div><form id="gateForm" style="text-align:center;margin:auto;padding:24px 0 calc(24px + env(safe-area-inset-bottom))"><div style="color:#b6ff5e;font:700 28px inherit;letter-spacing:.02em;margin-bottom:16px">KAYZO<span>.</span></div><div class="gateKicker">made another one</div><p>Nur für ausgewählte Artists. Hör kurz rein.</p><ul style="list-style:none;padding:0;margin:18px auto;width:min(92vw,520px);text-align:left"><li class="beat" data-beat-id="1" data-bpm="103" style="height:auto;min-height:116px"><button type="button" class="cover" aria-label="Drop anhören" onclick="gatePlay(this,'beats/%5BDonDeno%20x%20BSD%20x%20Matteozz%20Type%5D%20Drop%20103%20%23Cm%20%40kayzo%20%40Aight08.mp3')"><span class="coverImgs"><img src="covers/beats/drop.jpg?v=2007" data-src="covers/beats/drop.jpg?v=2007" alt="" width="60" height="60" loading="eager" fetchpriority="high" decoding="async" onload="coverOk(this)" onerror="coverRetry(this)"></span><span class="coverIcon"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></span></button><div class="meta" style="grid-template-rows:24px 20px 18px 28px"><p class="title"><span class="tname preview-name">Drop</span><span class="newBadge">NEU</span></p><p class="artist">DonDeno x BSD x Matteozz Type</p><p class="tags"><span class="bpm">103 BPM</span><span>C Minor</span></p><canvas class="gateWave" width="300" height="36" style="width:100%;height:22px;display:block;margin-top:6px"></canvas></div></li><li class="beat" data-beat-id="2" data-bpm="112" style="height:auto;min-height:116px"><button type="button" class="cover" aria-label="Free anhören" onclick="gatePlay(this,'beats/%5BMatteozz%20x%20BSD%20Type%5D%20Free%20112%20%23Am%20%40kayzo%20%40Banksy.mp3')"><span class="coverImgs"><img src="covers/beats/free.jpg?v=2007" data-src="covers/beats/free.jpg?v=2007" alt="" width="60" height="60" loading="eager" fetchpriority="high" decoding="async" onload="coverOk(this)" onerror="coverRetry(this)"></span><span class="coverIcon"><svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg></span></button><div class="meta" style="grid-template-rows:24px 20px 18px 28px"><p class="title"><span class="tname preview-name">Free</span></p><p class="artist">Matteozz x BSD Type</p><p class="tags"><span class="bpm">112 BPM</span><span>A Minor</span></p><canvas class="gateWave" width="300" height="36" style="width:100%;height:22px;display:block;margin-top:6px"></canvas></div></li></ul><script>let gateAudio=null,gateIcon=null;const GATE_FAV_IDS=[51,47,1,2,7];document.querySelectorAll("#gate li[data-beat-id]").forEach(li=>li.classList.toggle("favBeat",GATE_FAV_IDS.includes(+li.dataset.beatId)));const GATE_PLAY='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13c0 .8.9 1.3 1.5.9l9.7-6.5c.6-.4.6-1.4 0-1.8L9.5 4.6C8.9 4.2 8 4.7 8 5.5z"/></svg>',GATE_PAUSE='<svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 function gateDraw(cv,data){let dpr=Math.min(devicePixelRatio||1,3),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}let c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,w,0);let fav=!!(cv.closest("li")&&cv.closest("li").classList.contains("favBeat"));if(fav){g.addColorStop(0,"rgba(255,138,0,.55)");g.addColorStop(.55,"rgba(255,138,0,.92)");g.addColorStop(1,"#FFB02B")}else{g.addColorStop(0,"rgba(57,255,20,.55)");g.addColorStop(.55,"rgba(57,255,20,.92)");g.addColorStop(1,"#39FF14")}c.fillStyle=g;c.shadowColor=fav?"rgba(255,176,43,.8)":"rgba(141,255,87,.8)";c.shadowBlur=6;let n=Math.floor(w/5);for(let i=0;i<n;i++){let v=.28+.38*Math.abs(Math.sin(i*.65)+.5*Math.sin(i*1.7));if(window._gatePlaying===cv&&window._gateData)v=window._gateData[Math.min(255,Math.floor(i/n*256))]/255;let bh=Math.max(3,v*(h-4));c.beginPath();if(c.roundRect)c.roundRect(i*5,(h-bh)/2,3,bh,1.5);else c.rect(i*5,(h-bh)/2,3,bh);c.fill()}}
 function gateDrawAll(){document.querySelectorAll(".gateWave").forEach(c=>gateDraw(c,null))}gateDrawAll();requestAnimationFrame(gateDrawAll);addEventListener("load",gateDrawAll);addEventListener("resize",gateDrawAll);
-function gateEnsureGraph(){try{if(!gateCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;gateCtx=new AC();gateSrc=gateCtx.createMediaElementSource(gateAudio);gateAn=gateCtx.createAnalyser();gateAn.fftSize=1024;gateAn.smoothingTimeConstant=.15;gateAn.minDecibels=-88;gateAn.maxDecibels=-24;gateGain=gateCtx.createGain();gateSrc.connect(gateAn);gateAn.connect(gateGain);gateGain.connect(gateCtx.destination)}if(gateCtx.state!=="running")gateCtx.resume()}catch(e){}}
-function gateStop(noWave){document.querySelectorAll("#gate li.playing").forEach(x=>x.classList.remove("playing"));if(!noWave&&document.body.classList.contains("fav-on")){try{window.kayzoEdge&&kayzoEdge.wave(false)}catch(e){}}document.body.classList.remove("fav-on");window._gateToken=(window._gateToken||0)+1;try{window.kayzoEdge&&kayzoEdge.stop(gateAudio)}catch(e){}clearTimeout(window._gateTimer);if(gateAudio)gateAudio.pause();window._gatePlaying=null;window._gateData=null;if(gateIcon)gateIcon.innerHTML=GATE_PLAY;gateIcon=null;gateDrawAll()}
+function gateStop(noWave){document.querySelectorAll("#gate li.playing").forEach(x=>x.classList.remove("playing"));if(!noWave&&document.body.classList.contains("fav-on")){try{window.kayzoEdge&&kayzoEdge.wave(false)}catch(e){}}document.body.classList.remove("fav-on");window._gateToken=(window._gateToken||0)+1;try{window.kayzoEdge&&kayzoEdge.stop(gateAudio)}catch(e){}clearTimeout(window._gateTimer);window._gatePlaying=null;window._gateData=null;window._gateDecoded=null;if(gateAudio){gateAudio.pause();gateAudio.muted=false;try{navigator.audioSession&&(navigator.audioSession.type="auto")}catch(e){}if("mediaSession" in navigator)try{navigator.mediaSession.playbackState="paused"}catch(e){}}if(gateIcon)gateIcon.innerHTML=GATE_PLAY;gateIcon=null;gateDrawAll()}
 function gatePlay(btn,src){let li=btn.closest("li"),icon=btn.querySelector(".coverIcon"),cv=li.querySelector(".gateWave"),fav=GATE_FAV_IDS.includes(+li.dataset.beatId),bpm=+li.dataset.bpm||120;li.classList.toggle("favBeat",fav);
 if(window._gatePlaying&&gateIcon===icon){gateStop();return}
 gateStop(true);document.body.classList.toggle("fav-on",fav);try{window.kayzoEdge&&kayzoEdge.wave(fav)}catch(e){}const token=window._gateToken;
-if(!gateAudio){gateAudio=document.createElement("audio");gateAudio.setAttribute("playsinline","");gateAudio.preload="auto";document.body.appendChild(gateAudio)}
+if(!gateAudio){gateAudio=document.createElement("audio");gateAudio.setAttribute("playsinline","");gateAudio.preload="auto";document.body.appendChild(gateAudio);gateAudio.addEventListener("pause",()=>{if(window._gatePlaying)gateStop()});gateAudio.addEventListener("play",()=>{try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}if("mediaSession" in navigator)try{navigator.mediaSession.playbackState="playing"}catch(e){}})}
 try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}
-gateEnsureGraph();if(gateGain)gateGain.gain.value=0;
+gateAudio.muted=true;
 if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:btn.getAttribute("aria-label"),artist:"kayzo"})}catch(e){}
-window._gatePlaying=cv;li.classList.add("playing");icon.innerHTML=GATE_PAUSE;gateIcon=icon;
+window._gateDecoded=null;decode(src).then(d=>{if(token===window._gateToken)window._gateDecoded=d}).catch(()=>{});window._gatePlaying=cv;li.classList.add("playing");icon.innerHTML=GATE_PAUSE;gateIcon=icon;
 gateAudio.src=src;try{gateAudio.load()}catch(e){}
 const pr=gateAudio.play();if(pr&&pr.catch)pr.catch(()=>{});
 let started=false;
-const begin=()=>{if(started||token!==window._gateToken||window._gatePlaying!==cv)return;started=true;if(gateGain)gateGain.gain.value=1;
+const begin=()=>{if(started||token!==window._gateToken||window._gatePlaying!==cv)return;started=true;gateAudio.muted=false;
 try{window.kayzoEdge&&kayzoEdge.start(gateAudio,src,bpm,fav?"255,138,0":"43,255,98",fav,false,"preview")}catch(e){}
 let myAudio=gateAudio,lastT=performance.now(),freq=null,level=new Float32Array(64),silentSince=Date.now();
 (function anim(now){if(token!==window._gateToken||window._gatePlaying!==cv||gateAudio!==myAudio||myAudio.paused)return;requestAnimationFrame(anim);
 let dt=Math.min(.05,Math.max(.001,((now||performance.now())-lastT)/1000));lastT=now||performance.now();
 let live=false;
-if(gateAn&&gateCtx&&gateCtx.state==="running"){if(!freq||freq.length!==gateAn.frequencyBinCount)freq=new Float32Array(gateAn.frequencyBinCount);gateAn.getFloatFrequencyData(freq);const binHz=gateCtx.sampleRate/gateAn.fftSize,fMin=28,fMax=15000,ratio=Math.pow(fMax/fMin,1/63),minDb=gateAn.minDecibels,range=gateAn.maxDecibels-minDb;
-for(let i=0;i<64;i++){const f0=fMin*Math.pow(ratio,i),f1=f0*ratio;let b0=Math.max(1,Math.floor(f0/binHz)),b1=Math.min(freq.length-1,Math.max(b0,Math.ceil(f1/binHz))),mx=-Infinity,sum=0,cnt=0;for(let b=b0;b<=b1;b++){const d=freq[b];if(d>mx)mx=d;sum+=d;cnt++}let v=((mx*.72+(sum/cnt)*.28)-minDb)/range;v=v<0?0:v>1?1:v;v=Math.pow(v,1.25);if(v>.03)live=true;const k=1-Math.exp(-dt/(v>level[i]?.008:.055));level[i]+=(v-level[i])*k}}
+if(window._gateDecoded){const d=window._gateDecoded,idx=Math.min(d.level.length-1,Math.max(0,Math.floor(myAudio.currentTime/d.hopTime)));
+for(let i=0;i<64;i++){const j=Math.min(d.level.length-1,idx+Math.floor(i/4));let v=(i<10?d.low[j]:d.level[j])*(i<8?1.12:i>54?.88:1);if(v>1)v=1;if(v>.03)live=true;const k=1-Math.exp(-dt/(v>level[i]?.008:.055));level[i]+=(v-level[i])*k}}
 if(live)silentSince=Date.now();
 window._gateData=new Uint8Array(256);
 if(live||Date.now()-silentSince<1200){for(let i=0;i<256;i++)window._gateData[i]=Math.round(level[Math.floor(i/256*63)]*255)}
@@ -1238,7 +1239,7 @@ function cacheBeat(b){
   .finally(()=>{blobLoading.delete(b.file);if(cacheFile===b.file){cacheAbort=null;cacheFile=null}});
 }
 let seekDrag=null,seekLock=null,seekPending=null,seekTimer=null,seekFadeTimer=null,seekSafetyTimer=null,seekFaded=false;
-let actx=null,gainNode=null,analyserNode=null,lastVol=100;
+let lastVol=100;
 function setLoading(id){
  if(loadingId===id&&id)return;
  loadingId=id;
@@ -1291,8 +1292,7 @@ function preloadVisible(list){
 }
 // iPhone-Schnellstart: schon beim Fingerdruck (pointerdown, vor dem Klick)
 // die MP3 in DASSELBE Audio-Element laden, das gleich abspielt.
-// Kein AudioContext hier: der entsteht erst bei echter Wiedergabe-Geste,
-// sonst startet er suspended und haengt die Wiedergabe an Web Audio.
+// Kein Live-AudioContext: Analyse nur offline per decode().
 let primedId=null;
 function primeBeat(id,force){
  // Hover darf einen pausierten Beat nicht aus dem Element werfen;
@@ -1647,7 +1647,15 @@ function setPlayerState(state,fromH){
 })();
 
 function showPlayer(){const p=$("player");clearTimeout(p._closeTimer);p.classList.remove("playerClosing");p.hidden=false;setPlayerState(playerState,0);$("main").classList.add("playing")}
-function closePlayer(){switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();audio.pause();closeLyrics();current=null;if(document.body.classList.contains("fav-on")){try{window.kayzoEdge&&kayzoEdge.wave(false)}catch(e){}}document.body.classList.remove("fav-on","friend-on");npDismissedId=null;hideNowPanel();setPlayerState("expanded",0);const _p=$("player");_p.classList.add("playerClosing");clearTimeout(_p._closeTimer);_p._closeTimer=setTimeout(()=>{_p.hidden=true;_p.classList.remove("playerClosing")},matchMedia("(prefers-reduced-motion: reduce)").matches?120:300);$("main").classList.remove("playing");$("embed").innerHTML="";render()}
+function releaseAudio(){
+ intendedPlay=false;clearLoading();
+ try{audio.pause()}catch(e){}
+ audio.removeAttribute("src");
+ try{audio.load()}catch(e){}
+ try{navigator.audioSession&&(navigator.audioSession.type="auto")}catch(e){}
+ if("mediaSession" in navigator)try{navigator.mediaSession.playbackState="none"}catch(e){}
+}
+function closePlayer(){switchToken++;intendedPlay=false;if(typeof resetSeek==="function")resetSeek();clearLoading();clearPreloadWait();pendingPreload=null;cancelPreload();releaseAudio();closeLyrics();current=null;if(document.body.classList.contains("fav-on")){try{window.kayzoEdge&&kayzoEdge.wave(false)}catch(e){}}document.body.classList.remove("fav-on","friend-on");npDismissedId=null;hideNowPanel();setPlayerState("expanded",0);const _p=$("player");_p.classList.add("playerClosing");clearTimeout(_p._closeTimer);_p._closeTimer=setTimeout(()=>{_p.hidden=true;_p.classList.remove("playerClosing")},matchMedia("(prefers-reduced-motion: reduce)").matches?120:300);$("main").classList.remove("playing");$("embed").innerHTML="";render()}
 function syncPlayer(){if(!current)return;const _favTheme=[51,47,1,2,7].includes(current.id);document.body.classList.toggle("fav-on",_favTheme);try{window.kayzoEdge&&kayzoEdge.wave(_favTheme)}catch(e){}document.body.classList.toggle("friend-on",!!current.friend);document.body.dataset.playerColor=current.friend?"friend":(_favTheme?"fav":"own");const fav=favs.includes(current.id);
  $("pFav").style.display=current.friend?"none":"";$("pFav").innerHTML=ICO.heart(fav);$("pFav").removeAttribute("href");$("pFav").removeAttribute("target");$("pFav").classList.toggle("on",fav);$("pFav").setAttribute("aria-label","Merken");
  $("npFav").style.display=current.friend?"none":"";$("npFav").innerHTML=ICO.heart(fav);$("npFav").removeAttribute("href");$("npFav").removeAttribute("target");$("npFav").classList.toggle("on",fav);$("npFav").setAttribute("aria-label","Merken");
@@ -1696,13 +1704,13 @@ function startBeat(b){
  const sameSrc=audio.src===desired||audio.src.endsWith(b.file);
  if(!sameSrc)audio.src=desired;
  else if(prevId===b.id&&audio.currentTime>0.25){try{audio.currentTime=0}catch(e){}}
- primedId=b.id;ensureAudioGraph();updateMediaSession(b);const p=audio.play();
+ primedId=b.id;updateMediaSession(b);const p=audio.play();
  showNowPanel(b);syncPlayer();updatePlayingUI();
  if(p&&p.catch)p.catch(()=>{if(token===switchToken){intendedPlay=false;clearLoading();$("notice").textContent="MP3 lädt nicht. Nochmal versuchen oder skippen."}});
  preloadAround(b);
 }
 function toggleBeat(id){const b=ALL_BEATS.find(x=>x.id===id);if(!b||beatHidden(b))return;saveRecent(id);
- if(current&&current.id===id){switchToken++;ensureAudioGraph();
+ if(current&&current.id===id){switchToken++;
   if(audio.paused){intendedPlay=true;setLoading(id);
    const p=audio.play();syncPlayer();updatePlayingUI();
    if(p&&p.catch)p.catch(()=>{intendedPlay=false;clearLoading()});
@@ -1721,7 +1729,18 @@ function step(d){const list=queue.length?queue:activeBeats();if(!list.length)ret
  const i=current?list.findIndex(b=>b.id===current.id):-1;
  startBeat(list[i<0?(d===1?0:list.length-1):(i+d+list.length)%list.length])}
 $("bigPlay").onclick=()=>{if(current&&current.id)toggleBeat(current.id)};
-audio.onplay=audio.onpause=()=>{try{if("mediaSession" in navigator)navigator.mediaSession.playbackState=audio.paused?"paused":"playing"}catch(e){}syncPlayer();updatePlayingUI()};
+audio.addEventListener('pause', () => {
+  intendedPlay=false;clearLoading();restoreGain(true);
+  try{navigator.audioSession&&(navigator.audioSession.type="auto")}catch(e){}
+  if ('mediaSession' in navigator)try{navigator.mediaSession.playbackState="paused"}catch(e){}
+  syncPlayer();updatePlayingUI();
+});
+audio.addEventListener('play', () => {
+  if(current&&current.id)intendedPlay=true;
+  try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}
+  if ('mediaSession' in navigator)try{navigator.mediaSession.playbackState="playing"}catch(e){}
+  syncPlayer();updatePlayingUI();
+});
 audio.addEventListener("play",()=>{try{if(current&&current.id&&current.file)window.kayzoEdge&&kayzoEdge.start(audio,current.file,current.bpm,current.friend?"168,85,247":[51,47,1,2,7].includes(current.id)?"255,138,0":"43,255,98",[51,47,1,2,7].includes(current.id),true,"full");else window.kayzoEdge&&kayzoEdge.stop(audio)}catch(e){}});
 audio.addEventListener("pause",()=>{try{window.kayzoEdge&&kayzoEdge.stop(audio)}catch(e){}});
 audio.addEventListener("ended",()=>{try{window.kayzoEdge&&kayzoEdge.stop(audio)}catch(e){}});
@@ -1729,13 +1748,11 @@ audio.addEventListener("ended",()=>{try{window.kayzoEdge&&kayzoEdge.stop(audio)}
 // - Beim Spulen NIE pause()/play()/load() und NIE src wechseln.
 //   Nur currentTime setzen; der Browser laeuft an der Zielstelle weiter
 //   und resumed bei schwachem Netz selbst, sobald Daten da sind.
-// - Ziehen aendert nur die Anzeige (Ton per Gain kurz stumm, falls der
-//   Web-Audio-Graph laeuft), Loslassen setzt currentTime genau einmal.
+// - Ziehen aendert nur die Anzeige (Ton kurz stumm), Loslassen setzt
+//   currentTime genau einmal.
 // - Schnelles Mehrfachtippen (+/-5s, Pfeile, Slider) wird 150 ms
 //   gesammelt und als EIN Sprung ausgefuehrt.
-// - Gain-Fade nur, wenn AudioContext wirklich "running" und die Seite
-//   sichtbar ist; sonst kein Fade (Sperrbildschirm/Hintergrund nicht
-//   gefaehrden). Nach "seeked" (oder Sicherheits-Timeout) Gain zurueck.
+// - Stumm nur sichtbar; nach "seeked" Ton zurueck.
 const seekEl=$("seek");
 function seekUI(v){
  const dur=isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
@@ -1752,23 +1769,12 @@ function seekArrived(){
  return seekLock!==null&&isFinite(audio.currentTime)&&Math.abs(audio.currentTime-seekLock)<=1.25;
 }
 function fadeGainOut(){
- if(!actx||!gainNode||actx.state!=="running"||document.hidden)return false;
- try{
-  const t=actx.currentTime,g=gainNode.gain;
-  g.cancelScheduledValues(t);g.setValueAtTime(Math.max(g.value,0.0001),t);
-  g.linearRampToValueAtTime(0.0001,t+0.03);
-  seekFaded=true;return true;
- }catch(e){return false}
+ if(document.hidden||audio.paused)return false;
+ audio.muted=true;seekFaded=true;return true;
 }
 function restoreGain(instant){
  if(!seekFaded)return;seekFaded=false;
- if(!actx||!gainNode)return;
- try{
-  const t=actx.currentTime,g=gainNode.gain,target=+$("volume").value/100;
-  g.cancelScheduledValues(t);
-  if(instant||actx.state!=="running")g.value=target;
-  else{g.setValueAtTime(Math.max(g.value,0.0001),t);g.linearRampToValueAtTime(Math.max(target,0.0001),t+0.04);if(target===0)g.setValueAtTime(0,t+0.05)}
- }catch(e){}
+ audio.muted=+$("volume").value===0;
 }
 function seekBuffered(v){
  try{for(let i=0;i<audio.buffered.length;i++){if(v>=audio.buffered.start(i)&&v<=audio.buffered.end(i))return true}}catch(e){}
@@ -1779,10 +1785,8 @@ function clampSeek(v){
  return Math.min(Math.max(0,v),dur?Math.max(0,dur-.05):Math.max(0,v));
 }
 function resumeIfIntended(){
- if(actx&&actx.state!=="running"&&!document.hidden){try{actx.resume()}catch(e){}}
- if(intendedPlay&&current&&current.id&&audio.paused&&!seekDrag){
-  const p=audio.play();if(p&&p.catch)p.catch(()=>{});
- }
+ // Nie von selbst starten: play() nur per Antippen, Weiter/Zurück,
+ // Beat-Ende oder Sperrbildschirm-Tasten.
 }
 function finishSeek(){
  if(seekSafetyTimer){clearTimeout(seekSafetyTimer);seekSafetyTimer=null}
@@ -1922,9 +1926,6 @@ audio.addEventListener("error",()=>{
  clearPreloadWait();pendingPreload=null;abortCache(null);
  if(intendedPlay&&current&&current.id)setLoading(current.id);
 }));
-window.addEventListener("online",resumeIfIntended);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeIfIntended()});
-window.addEventListener("pageshow",resumeIfIntended);
 audio.ontimeupdate=()=>{syncSeekUI();try{if("mediaSession" in navigator&&navigator.mediaSession.setPositionState&&isFinite(audio.duration)&&audio.duration>0)navigator.mediaSession.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate||1,position:Math.min(audio.currentTime,audio.duration)})}catch(e){}};
 audio.onloadedmetadata=()=>{syncSeekUI()};
 audio.addEventListener("durationchange",()=>{syncSeekUI()});
@@ -1949,23 +1950,11 @@ function updateMediaSession(b){
 }
 audio.playbackRate=1;
 try{localStorage.removeItem("kayzo-tempo");localStorage.removeItem("kayzo-key")}catch(e){}
-// Lautstärke: GainNode, damit der Regler auch auf dem iPhone wirkt (audio.volume geht dort nicht)
+// Lautstärke über audio.volume (kein Live-AudioContext; iPhone ignoriert audio.volume)
 try{const v=parseInt(localStorage.getItem("kayzo-volume"),10);if(isFinite(v))lastVol=Math.min(100,Math.max(0,v))}catch(e){}
-function ensureAudioGraph(){
- try{
-  if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   actx=new AC();const src=actx.createMediaElementSource(audio);
-   gainNode=actx.createGain();analyserNode=actx.createAnalyser();analyserNode.fftSize=2048;analyserNode.smoothingTimeConstant=.72;analyserNode.minDecibels=-88;analyserNode.maxDecibels=-24;
-   src.connect(analyserNode);analyserNode.connect(gainNode);gainNode.connect(actx.destination)}
-  if(actx.state!=="running"){try{actx.resume()}catch(e){}}
-  if(!actx._guard){actx._guard=true;actx.onstatechange=()=>{if(actx.state!=="running"&&intendedPlay&&!document.hidden){try{actx.resume()}catch(e){}}}}
-  applyVolume(+$("volume").value);
- }catch(e){/* Fallback: audio.volume */}
-}
 const volIcon=v=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/>'+(v===0?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9.5 5 5m0-5-5 5"/>':v<50?'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6"/>':'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/>')+'</svg>';
 function applyVolume(v){
  v=Math.min(100,Math.max(0,v));
- if(gainNode&&!seekFaded)gainNode.gain.value=v/100;
  try{audio.volume=v/100}catch(e){}
  audio.muted=v===0;
  $("volume").style.setProperty("--vol",v+"%");
@@ -1975,8 +1964,8 @@ function applyVolume(v){
  try{localStorage.setItem("kayzo-volume",String(v))}catch(e){}
 }
 $("volume").value=lastVol;applyVolume(lastVol);
-$("volume").oninput=e=>{ensureAudioGraph();applyVolume(+e.target.value)};
-$("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
+$("volume").oninput=e=>{applyVolume(+e.target.value)};
+$("volBtn").onclick=()=>{const v=+$("volume").value;
  const nv=v===0?(lastVol||100):0;$("volume").value=nv;applyVolume(nv)};
 
 // Live-Waveform links und rechts neben dem Play-Button — End-Level-Qualität:
@@ -2045,29 +2034,20 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   }
   c.globalAlpha=1;
  }
+ let decoded=null,decodedSrc=null;
  function sample(dt){
-  const playing=analyserNode&&!audio.paused&&!audio.ended;
-  if(playing){
-   if(!freq||freq.length!==analyserNode.frequencyBinCount)
-    freq=new Float32Array(analyserNode.frequencyBinCount);
-   analyserNode.getFloatFrequencyData(freq);
-   const sr=actx?actx.sampleRate:48000,binHz=sr/analyserNode.fftSize;
-   const fMin=28,fMax=15000,ratio=Math.pow(fMax/fMin,1/(NB-1));
-   const minDb=analyserNode.minDecibels,range=analyserNode.maxDecibels-minDb;
+  const playing=!audio.paused&&!audio.ended&&typeof current!=="undefined"&&current&&current.file;
+  if(playing&&decodedSrc!==current.file){decodedSrc=current.file;decoded=null;decode(current.file).then(d=>{if(decodedSrc===current.file)decoded=d}).catch(()=>{})}
+  if(playing&&decoded){
+   const idx=Math.min(decoded.level.length-1,Math.max(0,Math.floor(audio.currentTime/decoded.hopTime)));
    for(let i=0;i<NB;i++){
-    const f0=fMin*Math.pow(ratio,i),f1=f0*ratio;
-    let b0=Math.max(1,Math.floor(f0/binHz)),b1=Math.min(freq.length-1,Math.max(b0,Math.ceil(f1/binHz)));
-    let mx=-Infinity,sum=0,cnt=0;
-    for(let b=b0;b<=b1;b++){const d=freq[b];if(d>mx)mx=d;sum+=d;cnt++}
-    const db=mx*.72+(sum/cnt)*.28;                  // Peak + Mittel = Druck + Detail
-    let v=(db-minDb)/range;v=v<0?0:v>1?1:v;
-    v=Math.pow(v,1.25);
-    // Bass leicht betonen, Höhen nicht schrill
+    const j=Math.min(decoded.level.length-1,idx+Math.floor(i/4));
+    let v=(i<10?decoded.low[j]:decoded.level[j]);
     v*=i<8?1.12:i>NB-10?.88:1;if(v>1)v=1;
-    const k=v>level[i]?1-Math.pow(.0015,dt):1-Math.pow(.02,dt); // schneller Attack, weicher Release
+    const k=v>level[i]?1-Math.pow(.0015,dt):1-Math.pow(.02,dt);
     level[i]+=(v-level[i])*k;
     if(level[i]>=peak[i])peak[i]=level[i];
-    else peak[i]=Math.max(level[i],peak[i]-dt*.55);  // Kappen-Schwerkraft
+    else peak[i]=Math.max(level[i],peak[i]-dt*.55);
    }
   }else{
    const k=Math.pow(.001,dt);
@@ -2083,7 +2063,7 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   sample(dt);drawOne(L,false);drawOne(R,true);
  }
  function start(){if(!running&&!reduced){running=true;lastT=performance.now();requestAnimationFrame(tick)}}
- audio.addEventListener("play",start);audio.addEventListener("playing",()=>{ensureAudioGraph();start()});audio.addEventListener("canplay",start);
+ audio.addEventListener("play",start);audio.addEventListener("playing",start);audio.addEventListener("canplay",start);
  addEventListener("resize",function(){L._grad=null;R._grad=null;if(!running){drawOne(L,false);drawOne(R,true)}},{passive:true});
  drawOne(L,false);drawOne(R,true);                    // ruhige Idle-Linie von Anfang an
 })();
