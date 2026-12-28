@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-28-0058-schrift">
+<meta name="kayzo-version" content="2026-12-28-0101-hintergrund-puls">
 <script>window.coverRetry=function(img){var t=+(img.dataset.try||0);if(t<3){img.dataset.try=t+1;var base=img.dataset.src||img.src.split('&r=')[0];img.dataset.src=base;setTimeout(function(){img.src=base+'&r='+(t+1)+'-'+Date.now()},400*(t+1))}else{img.onerror=null;img.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Crect width=%27120%27 height=%27120%27 fill=%27%23101510%27/%3E%3Ctext x=%2760%27 y=%2768%27 font-family=%27Arial%27 font-size=%2728%27 font-weight=%27900%27 fill=%27%2339ff6a%27 text-anchor=%27middle%27%3EK%3C/text%3E%3C/svg%3E'}};window.coverOk=function(img){img.classList.add('coverLoaded')};</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.jpg"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -875,7 +875,10 @@ body{transition:--accent 1.2s ease,--accent2 1.2s ease,--on 1.2s ease,background
 </style><style>/* Neon Impulse ohne CSS-Verzoegerung */
 #neonEdge{transition:opacity .45s ease!important}
 #edgeDebug{position:fixed;left:10px;bottom:10px;z-index:100001;background:rgba(0,0,0,.82);color:#b6ff5e;font:12px ui-monospace,monospace;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Syne:wght@800&display=swap" rel="stylesheet"><style>body,button,input,textarea,select{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif!important}h1,h2,h3,#gateForm>div:first-child{font-family:Syne,Manrope,system-ui,sans-serif!important;font-weight:800!important}@media(max-width:380px){.tabs .tab{font-size:11px!important}.price{padding:12px 8px!important}}</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Syne:wght@800&display=swap" rel="stylesheet"><style>body,button,input,textarea,select{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif!important}h1,h2,h3,#gateForm>div:first-child{font-family:Syne,Manrope,system-ui,sans-serif!important;font-weight:800!important}@media(max-width:380px){.tabs .tab{font-size:11px!important}.price{padding:12px 8px!important}}</style><style>/* Hintergrund pulsiert, Rand ruhig */
+#pulseGlow{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(720px 520px at 50% 108%,rgba(var(--glow-rgb,43,255,98),.34),transparent 68%),radial-gradient(560px 420px at 8% 6%,rgba(var(--glow-rgb,43,255,98),.20),transparent 64%)}
+@media(prefers-reduced-motion:reduce){#pulseGlow{display:none!important}}
+</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
 (function(){
 const el=document.getElementById("neonEdge"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let active=null,raf=0,token=0,cache=new Map(),sparks=[],sparkCtx=null,themeFav=false,waveTimer=0,waveStart=0,waveDir=null,lastTap=null;document.addEventListener("pointerdown",e=>{lastTap={x:e.clientX,y:e.clientY,t:performance.now()}},{passive:true,capture:true});
@@ -883,7 +886,7 @@ function setVars(a,p){el.style.setProperty("--edge-a",a.toFixed(3));el.style.set
 function clearSparks(){sparks=[];const cv=document.getElementById("emberSparks");if(cv){const c=cv.getContext("2d");c&&c.clearRect(0,0,cv.width,cv.height)}}
 function spawnSparks(strength){if(reduced.matches)return;const cv=document.getElementById("emberSparks");if(!cv||!cv.clientWidth)return;const dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}sparkCtx=cv.getContext("2d");sparkCtx.setTransform(dpr,0,0,dpr,0,0);const n=2+Math.round(strength*2);for(let i=0;i<n&&sparks.length<70;i++)sparks.push({x:Math.random()*w,y:h-2-Math.random()*8,vx:(Math.random()-.5)*22,vy:-(28+Math.random()*55)*(0.7+strength*.5),life:1,decay:.55+Math.random()*.7,r:.8+Math.random()*1.7})}
 function drawSparks(dt){const cv=document.getElementById("emberSparks");if(!cv||!sparkCtx)return;const w=cv.clientWidth,h=cv.clientHeight;sparkCtx.clearRect(0,0,w,h);sparks=sparks.filter(p=>p.life>0);for(const p of sparks){p.life-=dt*p.decay;p.x+=p.vx*dt+Math.sin((1-p.life)*9+p.y)*8*dt;p.y+=p.vy*dt;p.vy-=12*dt;sparkCtx.globalAlpha=Math.max(0,p.life)*.55;sparkCtx.fillStyle=p.life>.55?"#ffd02b":"#ff8a00";sparkCtx.shadowColor="rgba(255,138,0,.9)";sparkCtx.shadowBlur=6;sparkCtx.beginPath();sparkCtx.arc(p.x,p.y,p.r,0,7);sparkCtx.fill()}sparkCtx.globalAlpha=1;sparkCtx.shadowBlur=0}
-function stop(audio){if(audio&&active&&active.audio!==audio)return;token++;active=null;delete document.body.dataset.playbackKind;delete document.body.dataset.playbackFav;cancelAnimationFrame(raf);raf=0;el.classList.remove("on");clearSparks()}
+function stop(audio){if(audio&&active&&active.audio!==audio)return;token++;active=null;delete document.body.dataset.playbackKind;delete document.body.dataset.playbackFav;cancelAnimationFrame(raf);raf=0;el.classList.remove("on");const g=document.getElementById("pulseGlow");if(g){g.style.transition="opacity .45s ease";g.style.opacity="0"}clearSparks()}
 function analyze(src){
  if(cache.has(src))return cache.get(src);
  const job=(async()=>{
@@ -918,7 +921,7 @@ function wave(toFav){toFav=!!toFav;if(toFav===themeFav)return;themeFav=toFav;col
 function start(audio,src,bpm,rgb,fav,intro,kind){document.body.dataset.playbackKind=kind||"full";document.body.dataset.playbackFav=fav?"1":"0";wave(fav);
  if(!audio||!src)return;
  const my=++token;active={audio,src,bpm:bpm||120,fav:!!fav,data:null,level:.45,impulse:0,lastImpulse:0,prevKick:0,lastNow:performance.now(),flicker:1};if(!fav)clearSparks();
- el.style.setProperty("--edge-rgb",rgb||"43,255,98");setVars(.55,0);el.classList.add("on");
+ el.style.setProperty("--edge-rgb",rgb||"43,255,98");const g=document.getElementById("pulseGlow");if(g){g.style.transition="none";g.style.setProperty("--glow-rgb",rgb||"43,255,98")}setVars(.72,0);el.classList.add("on");
  setTimeout(()=>{if(my===token&&active&&!audio.paused)analyze(src).then(d=>{if(my===token&&active)active.data=d}).catch(()=>{})},0);
  cancelAnimationFrame(raf);
  if(reduced.matches)return;
@@ -934,7 +937,7 @@ function start(audio,src,bpm,rgb,fav,intro,kind){document.body.dataset.playbackK
   if(kickVal>.52&&kickVal>=active.prevKick&&now-active.lastImpulse>=334){active.impulse=Math.max(active.impulse,Math.min(1,kickVal));active.lastImpulse=now;if(active.fav)spawnSparks(active.impulse)}
   active.prevKick=kickVal;active.impulse*=Math.exp(-dt*7.5);
   let flick=1;if(active.fav){const target=.95+.05*(.5+.5*Math.sin(now*.011)+.35*Math.sin(now*.023+1.7))/1.35;active.flicker+=(target-active.flicker)*Math.min(1,dt*7);flick=active.flicker;drawSparks(dt)}
-  setVars(Math.min(.96,(.34+.34*active.level+.30*active.impulse)*flick),active.impulse);
+  setVars(.72*flick,0);const g=document.getElementById("pulseGlow");if(g)g.style.opacity=(.18+.55*active.impulse+.25*active.level).toFixed(3);
   if(location.search.includes("debug")){const d=document.getElementById("edgeDebug");if(d){d.hidden=false;d.textContent="currentTime "+audio.currentTime.toFixed(2)+"\nPreview-Start "+(document.body.dataset.playbackKind==="preview"?"15.00":"-")+"\nQuelle "+(active.data?"Analyse":"BPM-Ersatz")+"\nKick "+kickVal.toFixed(2)+" Impuls "+active.impulse.toFixed(2)}}
  };
  raf=requestAnimationFrame(frame);
@@ -984,7 +987,7 @@ function gateUnlock(instant){try{gateStop()}catch(e){}var g=document.getElementB
 try{if(sessionStorage.getItem("kayzo-gate")==="1"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>gateUnlock(true));else gateUnlock(true)}}catch(e){}
 var gateForm=document.getElementById("gateForm");
 if(gateForm)gateForm.onsubmit=function(e){e.preventDefault();if(document.getElementById("gatePass").value==="kayzo"){try{sessionStorage.setItem("kayzo-gate","1")}catch(err){}gateUnlock()}else{var inp=document.getElementById("gatePass"),msg=document.getElementById("gateMsg");if(msg)msg.textContent="Falsches Passwort. Versuch es noch einmal.";if(inp){inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");inp.select()}}};</script>
-<div id="liveBg" aria-hidden="true"></div><div id="favBg" aria-hidden="true"></div>
+<div id="liveBg" aria-hidden="true"></div><div id="favBg" aria-hidden="true"></div><div id="pulseGlow" aria-hidden="true"></div>
 <main id="main" style="display:none">
 <header>
 <div id="themeSweep" aria-hidden="true"></div>
