@@ -941,7 +941,7 @@ body{transition:--accent 1s ease,background-color 1s ease}
 body.friend-on #lyricsBtn,body.friend-on .npLyricsBtn{background:#A855F7!important;color:#fff!important}</style><style>.merk{border-color:#9BE8FF!important}.merk h2,.step b,.mNum,.merkTotal b{color:#9BE8FF!important}
 .merk .btn,.merk .btn.line{background:#9BE8FF!important;color:#02202B!important;border-color:#9BE8FF!important}
 .fav.on,#favBtn.on{color:#9BE8FF!important;background:transparent!important}
-#player .fav.on{color:#9BE8FF!important}</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
+#player .fav.on{color:#9BE8FF!important}</style><style>#recent p{color:#9BE8FF!important}</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
 (function(){
 const el=document.getElementById("neonEdge"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let active=null,raf=0,token=0,cache=new Map(),sparks=[],sparkCtx=null,themeFav=false,waveTimer=0,waveStart=0,waveDir=null,lastTap=null;document.addEventListener("pointerdown",e=>{lastTap={x:e.clientX,y:e.clientY,t:performance.now()}},{passive:true,capture:true});
