@@ -1106,7 +1106,7 @@ if(gateForm)gateForm.onsubmit=function(e){e.preventDefault();if(document.getElem
 <span id="hits" style="margin-left:auto;color:var(--dim);font-size:14px"></span></div>
 
 <section class="filters" id="filters" hidden aria-label="Filter">
-<div><h3>Type / Artist</h3><div class="chips" id="typeChips"></div></div>
+<details open><summary style="cursor:pointer;font-weight:700">Artists <span id="artistCount"></span></summary><div class="chips" id="typeChips"></div></details>
 <div><h3>BPM</h3><div class="chips" id="bpmChips"></div></div>
 <div style="display:grid;gap:12px"><div class="ddField"><span>Tonart</span><div class="dd"><button type="button" class="ddBtn" id="keyBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Tonart wählen"><span class="ddLabel">Alle Tonarten</span><svg class="ddChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddMenu" id="keyMenu" role="listbox" hidden></div><input type="hidden" id="keySel" value=""></div></div>
 <div class="ddField"><span>Co-Producer</span><div class="dd"><button type="button" class="ddBtn" id="coBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Co-Producer wählen"><span class="ddLabel">Alle Co-Producer</span><svg class="ddChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddMenu" id="coMenu" role="listbox" hidden></div><input type="hidden" id="coSel" value=""></div></div></div>
