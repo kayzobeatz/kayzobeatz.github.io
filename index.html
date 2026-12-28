@@ -1373,7 +1373,7 @@ function renderMerk(){const items=BEATS.filter(b=>favs.includes(b.id)&&!beatHidd
  <button aria-label="${esc(b.title)} entfernen" onclick="toggleFav(${b.id})" style="color:var(--dim);padding:0 8px">${ICO.close}</button>
  <div class="dd"><button type="button" class="ddBtn verSel" aria-haspopup="listbox" aria-expanded="false" aria-label="Version für ${esc(b.title)} wählen" onclick="toggleDD(this)"><span class="ddLabel">${versionOf(b.id)} · ${versionPrice(versionOf(b.id))} €</span>${DD_CHEV}</button><div class="ddMenu" role="listbox" hidden>${versionMenu(b.id)}</div></div></li>`).join(""):`<li style="color:var(--dim)">Noch leer – tippe unten bei einem Beat auf das Herz, dann erscheint er hier.</li>`;
  const total=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);
- $("merkTotal").innerHTML=items.length?(()=>{const r=items.length>=5?.15:items.length>=3?.10:0;const end=Math.round(total*(1-r));return r?`Gesamt: <s>${total} €</s> <b>${end} €</b> <span style="color:var(--accent)">(${r*100}% Rabatt ab ${items.length>=5?5:3} Beats)</span>`:`Gesamt: <b>${total} €</b>`})():""}
+ $("merkTotal").innerHTML=items.length?(()=>{const r=new Date()<=new Date("2027-01-03T23:59:59")?.20:0;const end=Math.round(total*(1-r));return r?`Gesamt: <s>${total} €</s> <b>${end} €</b> <span style="color:var(--accent)">(${r*100}% Rabatt bis 03.01.)</span>`:`Gesamt: <b>${total} €</b>`})():""}
 function saveFavs(){try{localStorage.setItem("kayzo-favs",JSON.stringify(favs))}catch(e){}}
 function copyFriendDM(id){/* Discord-Link ist ein echtes <a>, kein JS-Redirect */}
 function toggleFav(id){if(FRIEND_BEATS.some(b=>b.id===id)){copyFriendDM(id);return}favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
@@ -1393,7 +1393,7 @@ function copyFriendMsg(el){const title=(el&&el.dataset&&el.dataset.title)||"Ther
 function fallbackCopy(text){try{const ta=document.createElement("textarea");ta.value=text;ta.readOnly=true;ta.contentEditable="true";ta.style.cssText="position:fixed;top:0;left:0;width:2px;height:2px;opacity:.01;font-size:16px";document.body.appendChild(ta);ta.focus({preventScroll:true});ta.select();ta.setSelectionRange(0,text.length);document.execCommand("copy");ta.remove();return true}catch(e){return false}}
 async function copyFavs(){const items=BEATS.filter(b=>favs.includes(b.id)&&!beatHidden(b));
  if(!items.length){$("notice").textContent="Noch nichts zu kopieren: erst Herz bei einem Beat tippen, dann Version wählen.";return}
- const raw=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);const r=items.length>=5?.15:items.length>=3?.10:0;const total=Math.round(raw*(1-r));
+ const raw=items.reduce((sum,b)=>sum+versionPrice(versionOf(b.id)),0);const r=new Date()<=new Date("2027-01-03T23:59:59")?.20:0;const total=Math.round(raw*(1-r));
  const text="Yo kayzo, ich feier diese Beats:\n"+items.map((b,i)=>`${i+1}. ${b.title}${b.artist?" ("+b.artist+")":""} – ${b.bpm} BPM, ${b.key} – Version: ${versionOf(b.id)} (${versionPrice(versionOf(b.id))} €)${b.usedIn?" (benutzt in "+b.usedIn+")":""}${b.note?" – Hinweis: Vocals nicht cleared":""}`).join("\n")+`\nGesamt: ${total} €\nGeht das so klar?`;
  try{await navigator.clipboard.writeText(text);$("notice").textContent="Nachricht kopiert. Jetzt DM an @kayz01x öffnen, Nachricht einfügen und senden."}
  catch(e){$("notice").textContent="Kopieren ging nicht – bitte nochmal auf „Nachricht kopieren“ tippen."}}
@@ -2193,4 +2193,5 @@ document.addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)setT
 document.addEventListener("play",e=>{if(e.target.id==="audio"&&true)setTheme(document.body.dataset.playerColor==="friend"?"lila":document.body.dataset.playerColor==="fav"?"orange":"gruen")},true);
 document.addEventListener("pause",e=>{if(e.target.id==="audio")setTheme("gruen")},true);
 document.addEventListener("ended",e=>{if(e.target.id==="audio")setTheme("gruen")},true);
+</script><script>if(new Date()>new Date("2027-01-03T23:59:59")){document.querySelectorAll("p").forEach(e=>{if(e.textContent.includes("20% Rabatt"))e.remove()})}
 </script></body></html>
