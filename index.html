@@ -952,7 +952,9 @@ body[data-player-color="own"] #player .dl{background:#39FF14!important;color:#03
 body[data-player-color="fav"] #player .dl{background:#FF8A00!important;color:#1A0D00!important}
 body[data-player-color="friend"] #player .dl{background:#A855F7!important;color:#fff!important}</style><style>.baldWeg{background:#A855F7!important;color:#fff!important;box-shadow:0 0 8px rgba(168,85,247,.8),0 0 18px rgba(168,85,247,.4)!important;text-shadow:0 0 8px rgba(168,85,247,.8)!important}</style><style>.baldWeg{background:#C084FC!important;box-shadow:0 0 6px rgba(192,132,252,.55)!important}</style><style>body[data-theme="gruen"]{--accent:#39FF14!important;background-color:#020403!important}
 body[data-theme="orange"]{--accent:#FF8A00!important}
-body[data-theme="lila"]{--accent:#A855F7!important}</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
+body[data-theme="lila"]{--accent:#A855F7!important}</style><style>body[data-player-color="own"] #pTitle{color:#39FF14!important}
+body[data-player-color="fav"] #pTitle{color:#FF8A00!important}
+body[data-player-color="friend"] #pTitle{color:#A855F7!important}</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
 (function(){
 const el=document.getElementById("neonEdge"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let active=null,raf=0,token=0,cache=new Map(),sparks=[],sparkCtx=null,themeFav=false,waveTimer=0,waveStart=0,waveDir=null,lastTap=null;document.addEventListener("pointerdown",e=>{lastTap={x:e.clientX,y:e.clientY,t:performance.now()}},{passive:true,capture:true});
@@ -1978,7 +1980,7 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   if(!cv._grad||cv._gradW!==w){
    // Verlauf: aussen Mint/abgedunkelt -> am Play-Button sattes Neon-Grün/Lime
    const g=c.createLinearGradient(flip?w:0,0,flip?0:w,0);
-   const favOn=document.body.classList.contains("fav-on"),friendOn=document.body.classList.contains("friend-on");g.addColorStop(0,friendOn?"rgba(0,217,255,.55)":favOn?"rgba(255,138,0,.55)":"rgba(0,229,160,.55)");
+   const favOn=document.body.dataset.playerColor==="fav",friendOn=document.body.dataset.playerColor==="friend";g.addColorStop(0,friendOn?"rgba(0,217,255,.55)":favOn?"rgba(255,138,0,.55)":"rgba(0,229,160,.55)");
    g.addColorStop(.55,friendOn?"rgba(168,85,247,.92)":favOn?"rgba(255,138,0,.92)":"rgba(43,255,98,.92)");
    g.addColorStop(1,friendOn?"#d8f7ff":favOn?"#ffd02b":"#8dff57");
    cv._grad=g;cv._gradW=w;
