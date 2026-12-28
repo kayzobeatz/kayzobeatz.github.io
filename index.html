@@ -1986,12 +1986,9 @@ $("volBtn").onclick=()=>{const v=+$("volume").value;
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv._grad=null}const _mode=typeof current!=="undefined"&&current&&current.friend?"friend":typeof current!=="undefined"&&current&&[51,47,1,2,7].includes(current.id)?"fav":"own";if(cv._fav!==_mode){cv._fav=_mode;cv._grad=null}
   const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
   if(!cv._grad||cv._gradW!==w){
-   // Verlauf: aussen Mint/abgedunkelt -> am Play-Button sattes Neon-Grün/Lime
-   const g=c.createLinearGradient(flip?w:0,0,flip?0:w,0);
-   const favOn=typeof current!=="undefined"&&current&&[51,47,1,2,7].includes(current.id),friendOn=typeof current!=="undefined"&&current&&!!current.friend;g.addColorStop(0,friendOn?"rgba(168,85,247,.55)":favOn?"rgba(255,138,0,.55)":"rgba(57,255,20,.55)");
-   g.addColorStop(.55,friendOn?"rgba(168,85,247,.92)":favOn?"rgba(255,138,0,.92)":"rgba(57,255,20,.92)");
-   g.addColorStop(1,friendOn?"#C084FC":favOn?"#FFB02B":"#39FF14");
-   cv._grad=g;cv._gradW=w;
+   // Deckende Farbe des geladenen Beats (nicht Tab-Theme): Freunde lila, Favorites orange, eigene gruen
+   const favOn=typeof current!=="undefined"&&current&&[51,47,1,2,7].includes(current.id),friendOn=typeof current!=="undefined"&&current&&!!current.friend;
+   cv._grad=friendOn?"#A855F7":favOn?"#FF8A00":"#39FF14";cv._gradW=w;
   }
   return{c,w,h};
  }
@@ -2016,19 +2013,13 @@ $("volBtn").onclick=()=>{const v=+$("volume").value;
    const pk=peak[i0]*(1-f)+peak[i1]*f;
    const x=x0+i*step;
    const bh=Math.max(3,Math.pow(v,.92)*maxH);
-   // Glow-Schicht (breiter, transparent) statt teurem shadowBlur
-   if(v>.04){c.globalAlpha=.16+.22*v;c.fillStyle=document.body.classList.contains("friend-on")?"#A855F7":document.body.classList.contains("fav-on")?"#ff8a00":"#39FF14";
-    bar(c,x-1.5,mid-bh/2-1.5,bw+3,bh+3,(bw+3)/2)}
-   // Hauptbalken mit Verlauf
-   c.globalAlpha=v>.02?1:.30;c.fillStyle=cv._grad;
+   // Hauptbalken deckend in der Farbe des geladenen Beats, kein Glow/Kern in Tab-Farbe
+   c.globalAlpha=1;c.fillStyle=cv._grad;
    bar(c,x,mid-bh/2,bw,bh,bw/2);
-   // Heller Kern in der Mitte = Glas-/Neon-Look
-   if(v>.05){c.globalAlpha=.28+.5*v;c.fillStyle="#ffffff";
-    bar(c,x+1,mid-bh/2+1,1,Math.max(2,bh-2),.5)}
-   // Peak-Kappen oben/unten, fallen langsam nach
+   // Peak-Kappen oben/unten in derselben Beat-Farbe, fallen langsam nach
    if(pk>.06&&pk>v+.015){
     const py=Math.pow(pk,.92)*maxH/2;
-    c.globalAlpha=.85;c.fillStyle="#ffffff";
+    c.globalAlpha=1;c.fillStyle=cv._grad;
     bar(c,x,mid-py-2,bw,2,1);bar(c,x,mid+py,bw,2,1);
    }
   }
@@ -2209,4 +2200,10 @@ document.addEventListener("ended",e=>{if(e.target.id==="audio")setTheme("gruen")
 #gate #gateMsg{min-height:18px;margin:4px 0}
 #gate #gateForm>button{min-height:48px}
 #gate #gateForm>div:last-child{margin-top:10px!important}
+</style><style>/* Waveform + NEU-Badge: Farbe des Beats, nicht des Tabs */
+#waveL,#waveR{mix-blend-mode:normal!important;filter:none!important;opacity:1!important}
+#themeSweep,#favWave,#flameWave{z-index:1!important}
+li.beat:not(.favBeat):not(.friendBeat) .newBadge{background:#39FF14!important;color:#04150a!important;text-shadow:0 0 6px rgba(57,255,20,.55),0 0 14px rgba(57,255,20,.25)!important;box-shadow:0 0 6px rgba(57,255,20,.55),0 0 14px rgba(57,255,20,.25)!important}
+li.beat.favBeat .newBadge{background:#FF8A00!important;color:#1a0d00!important;text-shadow:0 0 6px rgba(255,138,0,.55),0 0 14px rgba(255,138,0,.25)!important;box-shadow:0 0 6px rgba(255,138,0,.55),0 0 14px rgba(255,138,0,.25)!important}
+li.beat.friendBeat .newBadge{background:#A855F7!important;color:#fff!important;text-shadow:0 0 6px rgba(168,85,247,.55),0 0 14px rgba(168,85,247,.25)!important;box-shadow:0 0 6px rgba(168,85,247,.55),0 0 14px rgba(168,85,247,.25)!important}
 </style></body></html>
