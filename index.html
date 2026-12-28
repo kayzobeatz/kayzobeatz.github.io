@@ -1983,7 +1983,7 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   if(!cv._grad||cv._gradW!==w){
    // Verlauf: aussen Mint/abgedunkelt -> am Play-Button sattes Neon-Grün/Lime
    const g=c.createLinearGradient(flip?w:0,0,flip?0:w,0);
-   const favOn=document.body.dataset.playerColor==="fav",friendOn=document.body.dataset.playerColor==="friend";g.addColorStop(0,friendOn?"rgba(168,85,247,.55)":favOn?"rgba(255,138,0,.55)":"rgba(57,255,20,.55)");
+   const favOn=typeof current!=="undefined"&&current&&[51,47,1,2,7].includes(current.id),friendOn=typeof current!=="undefined"&&current&&!!current.friend;g.addColorStop(0,friendOn?"rgba(168,85,247,.55)":favOn?"rgba(255,138,0,.55)":"rgba(57,255,20,.55)");
    g.addColorStop(.55,friendOn?"rgba(168,85,247,.92)":favOn?"rgba(255,138,0,.92)":"rgba(57,255,20,.92)");
    g.addColorStop(1,friendOn?"#C084FC":favOn?"#FFB02B":"#39FF14");
    cv._grad=g;cv._gradW=w;
