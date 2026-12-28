@@ -1053,29 +1053,29 @@ if(window._gateDecoded){const d=window._gateDecoded,idx=Math.min(d.level.length-
 for(let i=0;i<64;i++){const j=Math.min(d.level.length-1,idx+Math.floor(i/4));let v=(i<10?d.low[j]:d.level[j])*(i<8?1.12:i>54?.88:1);if(v>1)v=1;if(v>.03)live=true;const k=1-Math.exp(-dt/(v>level[i]?.008:.055));level[i]+=(v-level[i])*k}}
 if(live)silentSince=Date.now();
 window._gateData=new Uint8Array(256);
-if(live||Date.now()-silentSince<1200){for(let i=0;i<256;i++)window._gateData[i]=Math.round(level[Math.floor(i/256*63)]*255)}
+if(live){for(let i=0;i<256;i++)window._gateData[i]=Math.round(level[Math.floor(i/256*63)]*255)}
 else{for(let i=0;i<256;i++)window._gateData[i]=90+Math.abs(Math.sin(Date.now()/180+i*.35))*140}
 gateDraw(cv,null)})(performance.now())}
 function gatePlay(btn,src){let li=btn.closest("li"),icon=btn.querySelector(".coverIcon"),cv=li.querySelector(".gateWave"),fav=GATE_FAV_IDS.includes(+li.dataset.beatId),bpm=+li.dataset.bpm||120;li.classList.toggle("favBeat",fav);
 if(window._gatePlaying&&gateIcon===icon){gateStop();return}
 gateStop(true);document.body.classList.toggle("fav-on",fav);try{window.kayzoEdge&&kayzoEdge.wave(fav)}catch(e){}const token=window._gateToken;
-if(!gateAudio){gateAudio=document.createElement("audio");gateAudio.setAttribute("playsinline","");gateAudio.preload="auto";document.body.appendChild(gateAudio);gateAudio.addEventListener("pause",()=>{if(window._gatePlaying&&window._gateLive&&!window._gateIntentionalPause&&!window._gateStarting)gateStop()});gateAudio.addEventListener("playing",()=>{if(window._gatePlaying&&!gateAudio.muted){window._gateLive=true;window._gateStarting=false;clearTimeout(window._gateStartTimer)}});gateAudio.addEventListener("play",()=>{window._gateIntentionalPause=false;try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}if("mediaSession" in navigator)try{navigator.mediaSession.playbackState="playing"}catch(e){}})}
+if(!gateAudio){gateAudio=document.createElement("audio");gateAudio.setAttribute("playsinline","");gateAudio.preload="auto";gateAudio.style.cssText="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";(document.getElementById("gate")||document.body).appendChild(gateAudio);gateAudio.addEventListener("pause",()=>{if(window._gatePlaying&&window._gateLive&&!window._gateIntentionalPause&&!window._gateStarting)gateStop()});gateAudio.addEventListener("playing",()=>{if(window._gatePlaying&&!gateAudio.muted){window._gateLive=true;window._gateStarting=false;clearTimeout(window._gateStartTimer)}});gateAudio.addEventListener("play",()=>{window._gateIntentionalPause=false;try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}if("mediaSession" in navigator)try{navigator.mediaSession.playbackState="playing"}catch(e){}})}
 try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){}
-gateAudio.muted=true;
+gateAudio.muted=false;gateAudio.volume=1;
 if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:btn.getAttribute("aria-label"),artist:"kayzo"})}catch(e){}
-window._gateDecoded=null;decode(src).then(d=>{if(token===window._gateToken)window._gateDecoded=d}).catch(()=>{});window._gatePlaying=cv;window._gateStarting=true;window._gateLive=false;li.classList.add("playing");icon.innerHTML=GATE_PAUSE;gateIcon=icon;clearTimeout(window._gateTimer);window._gateTimer=setTimeout(()=>{if(token===window._gateToken)gateStop()},17000);gateStartAnim(token,cv);
-gateAudio.src=src;try{gateAudio.load()}catch(e){}
+window._gateDecoded=null;setTimeout(()=>{if(token===window._gateToken)decode(src).then(d=>{if(token===window._gateToken)window._gateDecoded=d}).catch(()=>{})},700);window._gatePlaying=cv;window._gateStarting=true;window._gateLive=false;li.classList.add("playing");icon.innerHTML=GATE_PAUSE;gateIcon=icon;clearTimeout(window._gateTimer);window._gateTimer=setTimeout(()=>{if(token===window._gateToken)gateStop()},17000);gateStartAnim(token,cv);
+gateAudio.src=src+"#t=15";try{gateAudio.load()}catch(e){}
 const pr=gateAudio.play();if(pr&&pr.catch)pr.catch(()=>{});
 let started=false;
 const begin=()=>{if(started||token!==window._gateToken||window._gatePlaying!==cv)return;started=true;gateAudio.muted=false;
 const ensurePlay=()=>{if(token===window._gateToken&&window._gatePlaying===cv&&gateAudio.paused){const p=gateAudio.play();if(p&&p.catch)p.catch(()=>{})}};
 ensurePlay();setTimeout(ensurePlay,350);
-clearTimeout(window._gateStartTimer);window._gateStartTimer=setTimeout(()=>{if(token!==window._gateToken||window._gatePlaying!==cv)return;if(gateAudio.paused&&!window._gateLive)gateStop();else{window._gateLive=true;window._gateStarting=false}},3000);
+clearTimeout(window._gateStartTimer);window._gateStartTimer=setTimeout(()=>{if(token!==window._gateToken||window._gatePlaying!==cv)return;if(!gateAudio.paused){window._gateLive=true;window._gateStarting=false}},3000);
 try{window.kayzoEdge&&kayzoEdge.start(gateAudio,src,bpm,fav?"255,138,0":"43,255,98",fav,false,"preview")}catch(e){}
 clearTimeout(window._gateTimer);window._gateTimer=setTimeout(()=>{if(token===window._gateToken&&window._gatePlaying===cv)gateStop()},15000)};
 const seekAndBegin=()=>{if(token!==window._gateToken)return;let done=false;const finish=()=>{if(!done){done=true;begin()}};
-gateAudio.addEventListener("seeked",finish,{once:true});try{gateAudio.currentTime=15}catch(e){}
-if(Math.abs(gateAudio.currentTime-15)<.05&&gateAudio.readyState>=3)finish();else setTimeout(finish,900)};
+if(gateAudio.currentTime>=14){finish();return}gateAudio.addEventListener("seeked",finish,{once:true});try{gateAudio.currentTime=15}catch(e){}
+if(gateAudio.currentTime>=14)finish();else setTimeout(finish,900)};
 if(gateAudio.readyState>=1)seekAndBegin();else gateAudio.addEventListener("loadedmetadata",seekAndBegin,{once:true});
 }
 try{window.kayzoEdge&&kayzoEdge.preload("beats/%5BDonDeno%20x%20BSD%20x%20Matteozz%20Type%5D%20Drop%20103%20%23Cm%20%40kayzo%20%40Aight08.mp3");setTimeout(()=>{try{window.kayzoEdge&&kayzoEdge.preload("beats/%5BMatteozz%20x%20BSD%20Type%5D%20Free%20112%20%23Am%20%40kayzo%20%40Banksy.mp3")}catch(e){}},250)}catch(e){}
