@@ -927,7 +927,17 @@ body:not(.fav-on) #pTitle,body:not(.fav-on) #pSub,body:not(.fav-on) #pInfo{color
 #player .cover,#player canvas,#player button{transition:transform .3s ease,opacity .3s ease!important}
 #seekWrap,#volWrap,#verWrap,#lyricsBtn{transition:opacity .3s ease!important;overflow:visible!important}</style><style>.bigplay{aspect-ratio:1!important;flex-shrink:0!important;border-radius:50%!important}
 #player.playerSnap{transition:height .3s ease!important}
-.pcover{aspect-ratio:1!important;flex-shrink:0!important}</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
+.pcover{aspect-ratio:1!important;flex-shrink:0!important}</style><style>/* Farbthemen */
+body{--accent:#2DFF62}
+body.friend-on{--accent:#A855F7;--accent2:#C084FC;--on:#1E0733;--ice:#A855F7;--ice2:#C084FC;--ice-on:#fff;background-color:#0B0514}
+body.friend-on #player,body.friend-on #lyricsView{--accent:#A855F7;--accent2:#C084FC;--on:#1E0733}
+body.friend-on #pTitle,body.friend-on #lvTitle{color:#A855F7!important}
+li.beat.friendBeat .tname,li.beat.friendBeat .bpm{color:#A855F7!important}
+li.beat.friendBeat .dl{background:#A855F7!important;color:#fff!important}
+#tabFriend.on{background:#A855F7!important;color:#fff!important}
+.songTitle{color:#2DFF62!important}
+body{transition:--accent 1s ease,background-color 1s ease}
+</style></head><body><div id="neonEdge" aria-hidden="true"></div><div id="favWave" aria-hidden="true"></div><canvas id="flameWave" aria-hidden="true"></canvas><div id="edgeDebug" hidden></div><script>
 (function(){
 const el=document.getElementById("neonEdge"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let active=null,raf=0,token=0,cache=new Map(),sparks=[],sparkCtx=null,themeFav=false,waveTimer=0,waveStart=0,waveDir=null,lastTap=null;document.addEventListener("pointerdown",e=>{lastTap={x:e.clientX,y:e.clientY,t:performance.now()}},{passive:true,capture:true});
@@ -1312,7 +1322,7 @@ function visible(){const q=$("search").value.trim(),range=RANGES.find(r=>r[0]===
   :s==="bpmAsc"?a.bpm-b.bpm||a.title.localeCompare(b.title,"de"):s==="bpmDesc"?b.bpm-a.bpm||a.title.localeCompare(b.title,"de")
   :s==="artistAsc"?(a.artist||"ZZZ").localeCompare(b.artist||"ZZZ","de")||a.title.localeCompare(b.title,"de"):s==="key"?a.key.localeCompare(b.key,"de")||a.title.localeCompare(b.title,"de"):a.order-b.order);
  return spotifyOverBald(list)}
-function render(){
+function render(){if(!current){document.body.classList.toggle("fav-on",cat==="fav");document.body.classList.toggle("friend-on",cat==="friend")}
  $("tabBeat").classList.toggle("on",cat==="beat");$("tabFav").classList.toggle("on",cat==="fav");$("tabFriend").classList.toggle("on",cat==="friend");
  document.querySelectorAll("#typeChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.t===typeF));
  document.querySelectorAll("#bpmChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.b===bpmF));
