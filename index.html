@@ -1978,7 +1978,7 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;
   const dpr=Math.min(window.devicePixelRatio||1,3);
   const W=Math.round(w*dpr),H=Math.round(h*dpr);
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv._grad=null}const _mode=document.body.classList.contains("friend-on")?"friend":document.body.classList.contains("fav-on")?"fav":"";if(cv._fav!==_mode){cv._fav=_mode;cv._grad=null}
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv._grad=null}const _mode=typeof current!=="undefined"&&current&&current.friend?"friend":typeof current!=="undefined"&&current&&[51,47,1,2,7].includes(current.id)?"fav":"own";if(cv._fav!==_mode){cv._fav=_mode;cv._grad=null}
   const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
   if(!cv._grad||cv._gradW!==w){
    // Verlauf: aussen Mint/abgedunkelt -> am Play-Button sattes Neon-Grün/Lime
@@ -2018,12 +2018,12 @@ $("volBtn").onclick=()=>{ensureAudioGraph();const v=+$("volume").value;
    c.globalAlpha=v>.02?1:.30;c.fillStyle=cv._grad;
    bar(c,x,mid-bh/2,bw,bh,bw/2);
    // Heller Kern in der Mitte = Glas-/Neon-Look
-   if(v>.05){c.globalAlpha=.28+.5*v;c.fillStyle="#eaffef";
+   if(v>.05){c.globalAlpha=.28+.5*v;c.fillStyle="#ffffff";
     bar(c,x+1,mid-bh/2+1,1,Math.max(2,bh-2),.5)}
    // Peak-Kappen oben/unten, fallen langsam nach
    if(pk>.06&&pk>v+.015){
     const py=Math.pow(pk,.92)*maxH/2;
-    c.globalAlpha=.85;c.fillStyle="#c9ffd6";
+    c.globalAlpha=.85;c.fillStyle="#ffffff";
     bar(c,x,mid-py-2,bw,2,1);bar(c,x,mid+py,bw,2,1);
    }
   }
