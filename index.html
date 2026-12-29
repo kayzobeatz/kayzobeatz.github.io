@@ -2148,7 +2148,7 @@ $("volBtn").onclick=()=>{const v=+$("volume").value;
   if(!cv._ctx)cv._ctx=cv.getContext("2d");
   if(force||!cv._w||now-(cv._sizeAt||0)>250){
    cv._sizeAt=now;
-   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;
+   const w=cv.clientWidth||Math.max(64,(cv.parentElement?cv.parentElement.clientWidth:390)/5),h=cv.clientHeight||44;
    const dpr=Math.min(window.devicePixelRatio||1,innerWidth<=700?1.5:2);
    if(cv._w!==w||cv._h!==h||cv._dpr!==dpr){cv._w=w;cv._h=h;cv._dpr=dpr;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   }
@@ -2171,7 +2171,7 @@ $("volBtn").onclick=()=>{const v=+$("volume").value;
    const v=level[i0]*(1-f)+level[i1]*f;
    const pk=peak[i0]*(1-f)+peak[i1]*f;
    const x=x0+i*step;
-   const bh=Math.max(3,Math.pow(v,1.12)*maxH);
+   const bh=Math.max(4,Math.pow(v,1.05)*maxH);
    if(c.roundRect)c.roundRect(x,mid-bh/2,bw,bh,bw/2);else c.rect(x,mid-bh/2,bw,bh);
    if(pk>.06&&pk>v+.015){
     const py=Math.pow(pk,.92)*maxH/2;
@@ -2226,17 +2226,10 @@ $("volBtn").onclick=()=>{const v=+$("volume").value;
    for(let i=0;i<NB;i++){level[i]*=k;peak[i]=Math.max(level[i],peak[i]-dt*.7)}
   }
  }
- function tick(now){
-  try{
-   if($("player").hidden||audio.ended){stop();return}
-   if(audio.paused){stop(false);return}
-   const dt=Math.min(.05,Math.max(.001,(now-lastT)/1000||.016));lastT=now;
-   sample(dt);drawOne(L,false,now);drawOne(R,true,now);
-  }catch(e){running=false;window.kayzoRaf.remove("main-wave");setTimeout(start,300)}
- }
- function start(){if(!audio.paused&&!audio.ended&&current){if(!running)lastT=performance.now();running=true;window.kayzoRaf.add("main-wave",tick)}}
- function stop(flat){
-  window.kayzoRaf.remove("main-wave");
+ let rafId=0,watchdog=0,lastDrawAt=0;
+  function tick(now){rafId=0;try{if(audio.ended||!current){stop();return}if(audio.paused){stop(false);return}const dt=Math.min(.05,Math.max(.001,(now-lastT)/1000||.016));lastT=now;lastDrawAt=now;sample(dt);drawOne(L,false,now,true);drawOne(R,true,now,true);if(running)rafId=requestAnimationFrame(tick)}catch(e){running=false;setTimeout(start,300)}}
+  function start(){if(audio.paused||audio.ended||!current)return;if(!running){lastT=performance.now();running=true}if(!rafId)rafId=requestAnimationFrame(tick);if(!watchdog)watchdog=setInterval(()=>{if(!audio.paused&&!audio.ended&&current&&(performance.now()-lastDrawAt>350||!rafId)){running=true;lastT=performance.now();sample(.033);drawOne(L,false,performance.now(),true);drawOne(R,true,performance.now(),true);if(!rafId)rafId=requestAnimationFrame(tick)}},250)}
+  function stop(flat){if(rafId)cancelAnimationFrame(rafId);rafId=0;if(watchdog){clearInterval(watchdog);watchdog=0}
   if(!running)return;
   running=false;
   // Pause (flat===false): letztes Waveform-Bild stehen lassen statt
@@ -2291,7 +2284,7 @@ const THEMES=[["gruen","Grün"],["blau","Blau"],["rot","Rot"],["lila","Lila"]];
 function applyTheme(t,sweep){document.documentElement.dataset.theme=t;if(sweep){const sw=document.getElementById("themeSweep");if(sw){sw.classList.remove("run");void sw.offsetWidth;sw.classList.add("run")}}const n=(THEMES.find(x=>x[0]===t)||THEMES[0])[1];const el=document.getElementById("themeName");if(el)el.textContent=n;try{localStorage.setItem("kayzo-theme",t)}catch(e){}}
 applyTheme("gruen");
 
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=2027").catch(()=>{})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=2028",{updateViaCache:"none"}).catch(()=>{})}
 </script>
 
 
@@ -2397,7 +2390,7 @@ document.addEventListener("ended",e=>{if(e.target.id==="audio")setTheme("gruen")
 #gate #gateForm>button{min-height:48px}
 #gate #gateForm>div:last-child{margin-top:10px!important}
 </style><style>/* Waveform + NEU-Badge: Farbe des Beats, nicht des Tabs */
-#waveL,#waveR{mix-blend-mode:normal!important;filter:none!important;opacity:1!important}
+#waveL,#waveR{mix-blend-mode:normal!important;filter:none!important;opacity:1!important}@media(max-width:700px){#player .controls{grid-template-columns:minmax(64px,1fr) 40px 54px 40px minmax(64px,1fr)!important;column-gap:6px!important}#player .wave{display:block!important;width:100%!important;min-width:64px!important;height:44px!important}}
 #themeSweep,#favWave,#flameWave{z-index:3!important}
 li.beat:not(.favBeat):not(.friendBeat) .newBadge{background:#39FF14!important;color:#04150a!important;text-shadow:0 0 6px rgba(57,255,20,.55),0 0 14px rgba(57,255,20,.25)!important;box-shadow:0 0 6px rgba(57,255,20,.55),0 0 14px rgba(57,255,20,.25)!important}
 li.beat.favBeat .newBadge{background:#FF8A00!important;color:#1a0d00!important;text-shadow:0 0 6px rgba(255,138,0,.55),0 0 14px rgba(255,138,0,.25)!important;box-shadow:0 0 6px rgba(255,138,0,.55),0 0 14px rgba(255,138,0,.25)!important}
