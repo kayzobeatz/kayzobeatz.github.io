@@ -19,7 +19,7 @@ jobs:
           entry='{\"id\":58,\"title\":\"Samba\",\"uploaded\":\"2026-12-30\",\"artist\":\"Saliou x Jazeek Type\",\"co\":\"Aight08\",\"bpm\":120,\"key\":\"F Minor\",\"usedIn\":\"\",\"usedUrl\":\"\",\"file\":\"beats/%5BSaliou%20x%20Jazeek%20Type%5D%20Samba%20120%20%23Fm%20%40kayzo%20%40Aight08.mp3\",\"order\":-11},'
           rep('{\"id\":57,\"title\":\"Drift\"', entry+'{\"id\":57,\"title\":\"Drift\"')
           rep('const BEAT_COVERS={\"Drift\":', 'const BEAT_COVERS={\"Samba\":\"covers/beats/samba.webp\",\"Drift\":')
-          rep('[\"Drift\",', '[\"Samba\",\"Drift\",')
+          rep('\"Free\", \"Drift\",', '\"Free\", \"Samba\", \"Drift\",')
           rep('[57,56,55]', '[58,57,56]')
           rep('Beats (52)', 'Beats (53)')
           rep('2032', '2033', 2)
