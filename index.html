@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="kayzo-version" content="2026-12-30-1607-samba-id58">
+<meta name="kayzo-version" content="2026-12-30-1632-footer-social-mobile">
 <script>window.coverRetry=function(img){var t=+(img.dataset.try||0);if(t<3){img.dataset.try=t+1;var base=img.dataset.src||img.src.split('&r=')[0];if(base.indexOf('.webp')>-1&&!img.dataset.fbk){img.dataset.fbk=1;base=base.replace('.webp','.jpg');img.dataset.src=base;img.src=base;return}img.dataset.src=base;setTimeout(function(){img.src=base+'&r='+(t+1)+'-'+Date.now()},400*(t+1))}else{img.onerror=null;img.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Crect width=%27120%27 height=%27120%27 fill=%27%23101510%27/%3E%3Ctext x=%2760%27 y=%2768%27 font-family=%27Arial%27 font-size=%2728%27 font-weight=%27900%27 fill=%27%2339ff6a%27 text-anchor=%27middle%27%3EK%3C/text%3E%3C/svg%3E'}};window.coverOk=function(img){img.classList.add('coverLoaded')};</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});document.addEventListener("dblclick",function(ev){ev.preventDefault()},{passive:false});</script>
 <meta property="og:image" content="https://kayzobeatz.github.io/logo.webp?v=0124"><meta name="twitter:card" content="summary_large_image"><title>kayzo Beats</title>
 <meta name="description" content="Hör dir die neuesten Beats an und markiere deine Favoriten.">
@@ -2284,7 +2284,7 @@ const THEMES=[["gruen","Grün"],["blau","Blau"],["rot","Rot"],["lila","Lila"]];
 function applyTheme(t,sweep){document.documentElement.dataset.theme=t;if(sweep){const sw=document.getElementById("themeSweep");if(sw){sw.classList.remove("run");void sw.offsetWidth;sw.classList.add("run")}}const n=(THEMES.find(x=>x[0]===t)||THEMES[0])[1];const el=document.getElementById("themeName");if(el)el.textContent=n;try{localStorage.setItem("kayzo-theme",t)}catch(e){}}
 applyTheme("gruen");
 
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=2033",{updateViaCache:"none"}).catch(()=>{})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js?v=2034",{updateViaCache:"none"}).catch(()=>{})}
 </script>
 
 
@@ -2458,4 +2458,4 @@ body[data-player-color] #lvDone,body[data-player-color] #lvPlay,body[data-player
 #pTitle .vocalsBadge,#npTitle .vocalsBadge{margin-left:8px}
 .mTitle .vocalsBadge{margin-left:8px;vertical-align:middle}
 @media(max-width:640px){#list li.beat:not(.songBeat) .beatFlags .beatNote{height:16px!important;max-height:16px!important;line-height:16px!important}.vocalsBadge{font-size:9px;padding:0 6px;margin-left:6px;height:18px;max-height:18px;line-height:16px}}
-</style></body></html>
+</style><style>/* Footer-Social-Abstände nur Handy (Hauptseite), PC unverändert */@media(max-width:640px){section[aria-label="Kontakt"] .foot{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;row-gap:10px!important;column-gap:0!important}section[aria-label="Kontakt"] .footSocials{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px 22px!important;width:100%!important;max-width:100%!important}section[aria-label="Kontakt"] .footSocials a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;gap:8px!important;padding:0 2px!important;white-space:nowrap!important}section[aria-label="Kontakt"] .footSocials .ico{flex:none!important;margin:0!important}}</style></body></html>
