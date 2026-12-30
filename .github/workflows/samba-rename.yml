@@ -26,8 +26,8 @@ jobs:
           rep('2026-12-30-1554-pinfo-bpm-key', '2026-12-30-1607-samba-id58')
           p.write_text(s)
           q=pathlib.Path('sw.js'); t=q.read_text()
-          assert t.count('kayzo-v32-2032')==1
-          q.write_text(t.replace('kayzo-v32-2032','kayzo-v33-2033'))
+          assert t.count('kayzo-beats-v32-2032')==1
+          q.write_text(t.replace('kayzo-beats-v32-2032','kayzo-beats-v33-2033'))
           PY
           git mv 'beats/2D228A15-C4B6-4919-B211-F41125E35931-Samba 120 #Fm @kayzo @Aight08.mp3' 'beats/[Saliou x Jazeek Type] Samba 120 #Fm @kayzo @Aight08.mp3'
           git mv covers/beats/samba-cover.jpg covers/beats/samba.jpg
