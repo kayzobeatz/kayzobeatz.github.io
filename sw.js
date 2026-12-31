@@ -1,4 +1,4 @@
-const CACHE='kayzo-beats-v33-2038';
+const CACHE='kayzo-beats-v34-2039';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{
